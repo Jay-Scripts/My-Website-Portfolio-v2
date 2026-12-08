@@ -1,26 +1,163 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-newsreader);
+  --font-heading: var(--font-geist-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-signal: var(--signal);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Two themes, same structure: paper + ink by day, near-black + bone by night, one orange signal.
+   Light-mode orange is darker so text stays above 4.5:1 contrast. */
+:root {
+  --background: #f4f1ea;
+  --foreground: #141412;
+  --signal: #ad3a0a;
+  --card: #ebe7de;
+  --card-foreground: #141412;
+  --popover: #f4f1ea;
+  --popover-foreground: #141412;
+  --primary: #ad3a0a;
+  --primary-foreground: #ffffff;
+  --secondary: #e6e2d8;
+  --secondary-foreground: #141412;
+  --muted: #e6e2d8;
+  --muted-foreground: #5f5b53;
+  --accent: #e6e2d8;
+  --accent-foreground: #141412;
+  --destructive: #c4262b;
+  --border: rgb(20 20 18 / 14%);
+  --input: rgb(20 20 18 / 18%);
+  --ring: #ad3a0a;
+  --radius: 0.25rem;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0e0e0c;
+  --foreground: #ece8df;
+  --signal: #ff5b1f;
+  --card: #161614;
+  --card-foreground: #ece8df;
+  --popover: #161614;
+  --popover-foreground: #ece8df;
+  --primary: #ff5b1f;
+  --primary-foreground: #0e0e0c;
+  --secondary: #1c1c19;
+  --secondary-foreground: #ece8df;
+  --muted: #1c1c19;
+  --muted-foreground: #9a968c;
+  --accent: #1c1c19;
+  --accent-foreground: #ece8df;
+  --destructive: #e5484d;
+  --border: rgb(236 232 223 / 12%);
+  --input: rgb(236 232 223 / 16%);
+  --ring: #ff5b1f;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  /* Anchor jumps land below the fixed header. */
+  section[id] {
+    scroll-margin-top: 4rem;
+  }
+  ::selection {
+    background: var(--signal);
+    color: var(--background);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Underline that draws in on hover */
+.link-draw {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.link-draw:hover,
+.link-draw:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* Theme switch: the new theme is revealed by a circle from the toggle (see ThemeToggle). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* The shockwave: a glowing band on the circle's edge. Its radius is a registered property so it
+   can animate; a scaled element would shrink the glow to nothing early on. */
+@property --wave {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.theme-ring {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--x) var(--y),
+    transparent calc(var(--wave) - 140px),
+    color-mix(in oklab, var(--signal) 20%, transparent) calc(var(--wave) - 24px),
+    color-mix(in oklab, var(--signal) 70%, transparent) calc(var(--wave) - 4px),
+    var(--signal) calc(var(--wave) - 1px),
+    transparent var(--wave)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* The one content column: every section sits on these left/right edges. */
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 88rem;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
 }

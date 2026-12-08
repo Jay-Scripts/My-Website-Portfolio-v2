@@ -1,69 +1,328 @@
 import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Hero } from "@/components/hero";
+import { ProjectShowcase } from "@/components/project-showcase";
+import { ResponsivePlayground } from "@/components/responsive-playground";
+import { SiteHeader } from "@/components/site-header";
+import { about, certificates, experience, journey, practices, projects, site } from "@/content";
+import { cn } from "@/lib/utils";
+
+function SectionHead({ id, index, title }: { id: string; index: string; title: string }) {
+  return (
+    <header className="mb-10 flex items-baseline justify-between border-b pb-5 sm:mb-14">
+      <h2 id={id} className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl md:text-5xl">
+        {title}
+      </h2>
+      <span aria-hidden className="font-mono text-xs text-muted-foreground">
+        ({index})
+      </span>
+    </header>
+  );
+}
+
+const certCount = certificates.reduce((n, g) => n + g.items.length, 0);
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <>
+      <SiteHeader />
+
+      <main id="main">
+        <Hero />
+
+        <section id="work" aria-labelledby="work-title" className="wrap py-20 sm:py-32">
+          <SectionHead id="work-title" index="01" title="Selected work" />
+          <ol>
+            {projects.map((p, i) => (
+              <li key={p.title} className="border-b">
+                <article className="group relative grid gap-6 py-8 transition-colors sm:py-10 md:grid-cols-12 md:px-4 md:hover:bg-card">
+                  <p aria-hidden className="flex gap-4 font-mono text-xs text-muted-foreground md:col-span-1 md:flex-col md:gap-2">
+                    <span>{String(i + 1).padStart(2, "0")}</span>
+                    <span>{p.year}</span>
+                  </p>
+
+                  <div className="md:col-span-6">
+                    <p className="mb-2 font-mono text-xs tracking-[0.15em] text-muted-foreground uppercase">{p.kind}</p>
+                    <h3 className="flex items-start gap-3 text-2xl font-semibold tracking-[-0.02em] md:text-4xl">
+                      {p.href ? (
+                        // The title link stretches over the whole row, so the row is one tap target.
+                        <a href={p.href} target="_blank" rel="noreferrer" className="after:absolute after:inset-0">
+                          {p.title}
+                        </a>
+                      ) : (
+                        p.title
+                      )}
+                      {p.href && (
+                        <ArrowUpRight
+                          aria-hidden
+                          className="mt-1 size-5 shrink-0 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-signal md:size-6"
+                        />
+                      )}
+                    </h3>
+                    <p className="mt-4 max-w-xl text-muted-foreground">{p.problem}</p>
+                    <p className="mt-2 max-w-xl">{p.built}</p>
+                    <p className="mt-4 font-serif text-lg text-signal italic">{p.result}</p>
+                    <ul aria-label="Built with" className="mt-5 flex flex-wrap gap-2">
+                      {p.stack.map((s) => (
+                        <li key={s}>
+                          <Badge variant="outline" className="font-mono">
+                            {s}
+                          </Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="md:col-span-5">
+                    <ProjectShowcase project={p} index={i} />
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ol>
+          <a
+            href={site.github}
+            target="_blank"
+            rel="me noreferrer"
+            className="link-draw mt-8 inline-flex items-center gap-2 py-3 font-mono text-xs tracking-[0.15em] text-muted-foreground uppercase hover:text-foreground"
+          >
+            More on GitHub <ArrowUpRight aria-hidden className="size-4" />
+          </a>
+        </section>
+
+        <section id="craft" aria-labelledby="craft-title" className="wrap py-20 sm:py-32">
+          <SectionHead id="craft-title" index="02" title="Responsive by default" />
+          <p className="mb-10 max-w-2xl text-lg text-muted-foreground sm:text-xl">
+            Don&apos;t take my word for it. This is the site you&apos;re on, running live. Drag the orange handle
+            and watch the layout rebuild itself for every screen.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+          <div className="hidden md:block">
+            <ResponsivePlayground />
+          </div>
+          <p className="border-l-2 border-signal pl-4 font-serif text-xl italic md:hidden">
+            You&apos;re already looking at the phone layout. Open this page on a laptop to drag it from 320 px to
+            full width.
+          </p>
+
+          <ol className="mt-16 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+            {practices.map((p, i) => (
+              <li key={p.title} className="border-t pt-5">
+                <article>
+                  <p aria-hidden className="font-mono text-xs text-signal">
+                    {String(i + 1).padStart(2, "0")}
+                  </p>
+                  <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em]">{p.title}</h3>
+                  <p className="mt-1 text-muted-foreground">{p.text}</p>
+                </article>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="journey" aria-labelledby="journey-title" className="wrap py-20 sm:py-32">
+          <SectionHead id="journey-title" index="03" title="The climb" />
+          <p className="mb-12 max-w-2xl text-lg text-muted-foreground sm:text-xl">
+            95 public repositories, from a POS in plain CSS to Next.js in production. Every step is on GitHub.
+          </p>
+          <ol className="relative grid gap-10 md:grid-cols-3 md:gap-0">
+            {/* The rail that ties the years together. */}
+            <span aria-hidden className="absolute top-[0.55rem] right-0 left-0 hidden h-px bg-border md:block" />
+            {journey.map((j, i) => (
+              <li key={j.year} className="group relative md:pr-10">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "relative mb-6 hidden size-[1.1rem] rounded-full border-2 border-signal bg-background md:block",
+                    i === journey.length - 1 && "bg-signal motion-safe:animate-pulse"
+                  )}
+                />
+                <article className="border-l-2 border-border pl-5 transition-colors group-hover:border-signal md:border-0 md:pl-0">
+                  <p className="text-[clamp(3.5rem,7vw,6rem)] leading-none font-semibold tracking-[-0.06em] text-foreground/15 transition-colors duration-300 group-hover:text-signal">
+                    <time dateTime={j.year}>{j.year}</time>
+                  </p>
+                  <h3 className="mt-3 text-xl font-semibold tracking-[-0.02em]">{j.title}</h3>
+                  <p className="mt-2 text-muted-foreground">{j.text}</p>
+                  <ul aria-label="Stack that year" className="mt-4 flex flex-wrap gap-2">
+                    {j.stack.map((s) => (
+                      <li key={s}>
+                        <Badge variant="outline" className="font-mono">
+                          {s}
+                        </Badge>
+                      </li>
+                    ))}
+                  </ul>
+                  <ul aria-label="Repositories" className="mt-4">
+                    {j.repos.map((r) => (
+                      <li key={r.name}>
+                        <a
+                          href={r.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="link-draw inline-flex items-center gap-1 py-1.5 font-mono text-xs text-muted-foreground hover:text-foreground"
+                        >
+                          {r.name} <ArrowUpRight aria-hidden className="size-3" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="about" aria-labelledby="about-title" className="wrap py-20 sm:py-32">
+          <SectionHead id="about-title" index="04" title="About" />
+          <div className="grid gap-10 md:grid-cols-12 md:gap-16">
+            <figure className="relative mx-auto aspect-[4/5] w-full max-w-xs overflow-hidden rounded-md bg-card md:col-span-4 md:max-w-none">
+              <Image
+                src={about.portrait}
+                alt={`Portrait of ${site.name}`}
+                fill
+                sizes="(min-width: 768px) 30vw, 320px"
+                className="object-contain object-bottom"
+              />
+            </figure>
+            <div className="md:col-span-8">
+              <p className="font-serif text-2xl leading-snug italic md:text-3xl">{about.text}</p>
+              <dl className="mt-12 grid grid-cols-2 gap-8 lg:grid-cols-4">
+                {about.stack.map((g) => (
+                  <div key={g.group}>
+                    <dt className="mb-3 font-mono text-xs tracking-[0.15em] text-signal uppercase">{g.group}</dt>
+                    {g.items.map((item) => (
+                      <dd key={item} className="text-muted-foreground">
+                        {item}
+                      </dd>
+                    ))}
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-12 border-t pt-6">
+                <h3 className="font-mono text-xs tracking-[0.15em] text-signal uppercase">Education</h3>
+                <p className="mt-3 text-xl font-semibold">{about.education.degree}</p>
+                <p className="text-muted-foreground">
+                  {about.education.school}, {about.education.place} · {about.education.dates}
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="experience" aria-labelledby="experience-title" className="wrap py-20 sm:py-32">
+          <SectionHead id="experience-title" index="05" title="Experience" />
+          <ol>
+            {experience.map((e) => (
+              <li key={e.role + e.dates} className="border-b">
+                <article className="grid gap-2 py-8 md:grid-cols-12 md:gap-6">
+                  <p className="font-mono text-xs text-muted-foreground md:col-span-3">{e.dates}</p>
+                  <h3 className="text-xl font-semibold md:col-span-4">
+                    {e.role} <span className="block font-normal text-muted-foreground">{e.company}</span>
+                  </h3>
+                  <p className="text-muted-foreground md:col-span-5">{e.result}</p>
+                </article>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="certificates" aria-labelledby="certificates-title" className="wrap py-20 sm:py-32">
+          <SectionHead id="certificates-title" index="06" title="Certificates" />
+          <p className="mb-12 max-w-xl text-muted-foreground">
+            {certCount} certificates and awards. Each one opens the original scan.
+          </p>
+          <div className="grid gap-x-16 gap-y-14 md:grid-cols-2">
+            {certificates.map((g) => (
+              <section key={g.group} aria-labelledby={`cert-${g.group}`}>
+                <h3
+                  id={`cert-${g.group}`}
+                  className="mb-2 flex justify-between font-mono text-xs tracking-[0.15em] text-signal uppercase"
+                >
+                  {g.group} <span className="text-muted-foreground">{g.items.length}</span>
+                </h3>
+                <ul>
+                  {g.items.map((c) => (
+                    <li key={c.file} className="border-b">
+                      <a
+                        href={c.file}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="group flex items-start justify-between gap-4 py-4"
+                      >
+                        <span>
+                          <span className="block font-medium transition-colors group-hover:text-signal">{c.title}</span>
+                          <span className="mt-1 block text-sm text-muted-foreground">
+                            {c.issuer} · {c.date}
+                          </span>
+                        </span>
+                        <ArrowUpRight
+                          aria-hidden
+                          className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-signal"
+                        />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </section>
+
+        <section id="contact" aria-labelledby="contact-title" className="wrap py-20 sm:py-32">
+          <SectionHead id="contact-title" index="07" title="Contact" />
+          <p className="max-w-xl text-lg text-muted-foreground sm:text-xl">
+            Hiring a full-stack engineer? Email me or grab my résumé.
+          </p>
+          <address className="not-italic">
+            <a
+              href={`mailto:${site.email}`}
+              className="link-draw mt-8 inline-block text-[clamp(1.25rem,5.2vw,4.5rem)] leading-tight font-semibold tracking-[-0.04em] break-all hover:text-signal sm:mt-10"
+            >
+              {site.email}
+            </a>
+          </address>
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <a href={site.resume} className={cn(buttonVariants({ size: "lg" }), "h-12 px-6 text-sm")}>
+              Download résumé
+            </a>
+            {site.links.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                target="_blank"
+                rel="me noreferrer"
+                className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 px-6 text-sm")}
+              >
+                {l.label}
+                <ArrowUpRight aria-hidden />
+              </a>
+            ))}
+          </div>
+        </section>
       </main>
-    </div>
+
+      <footer className="wrap flex flex-col justify-between gap-2 border-t py-6 font-mono text-xs tracking-[0.15em] text-muted-foreground uppercase sm:flex-row sm:items-center">
+        <p>
+          © {site.year} {site.name}
+        </p>
+        <nav aria-label="Elsewhere">
+          <ul className="flex gap-6">
+            {site.links.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} target="_blank" rel="me noreferrer" className="link-draw inline-block py-3 hover:text-foreground">
+                  {l.label}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href={site.resume} className="link-draw inline-block py-3 hover:text-foreground">
+                Résumé
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </footer>
+    </>
   );
 }
