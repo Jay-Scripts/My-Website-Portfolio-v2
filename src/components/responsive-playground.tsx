@@ -79,9 +79,15 @@ export function ResponsivePlayground() {
             <span className="ml-3 truncate font-mono text-[10px] text-muted-foreground">cornelio-portfolio · live</span>
           </div>
           <iframe
-            src="/#work"
+            src="/"
             title="This portfolio, rendered live at the chosen width"
             loading="lazy"
+            // Scroll only the frame to Work: a "/#work" fragment also scrolls this page to the frame.
+            onLoad={(e) => {
+              const w = e.currentTarget.contentWindow;
+              const top = w?.document.getElementById("work")?.getBoundingClientRect().top;
+              if (w && top !== undefined) w.scrollTo({ top: top + w.scrollY, behavior: "instant" });
+            }}
             className={`h-[calc(100%-1.75rem)] w-full ${dragging ? "pointer-events-none" : ""}`}
           />
         </div>

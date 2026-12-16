@@ -4,7 +4,7 @@ Goal of this site: land a **full-stack software engineer** role. Every change mu
 easier to find (SEO), faster to judge (a recruiter gives it ~30 s) or nicer to use on a phone.
 
 Stack: Next.js (App Router) + TypeScript, Tailwind v4, shadcn/ui (base-ui), next-themes,
-react-three-fiber + drei (hero only), motion. All copy lives in `src/content.ts`.
+motion, and one 2D-canvas scene in the hero (`cover-reel.tsx`, the project covers on a 3D ring). All copy lives in `src/content.ts`.
 
 ## SEO (always)
 
@@ -34,8 +34,8 @@ react-three-fiber + drei (hero only), motion. All copy lives in `src/content.ts`
 
 - Animate only `transform` and `opacity`. Never animate layout (width, height, top, margin).
 - Respect `prefers-reduced-motion`: `useReducedMotion()` in motion, `motion-safe:` in Tailwind.
-- WebGL stays in the hero only, loaded with `next/dynamic` (`ssr: false`), paused off-screen,
-  with a CSS fallback. No new 3D scene without asking.
+- The animated canvas stays in the hero only, loaded with `next/dynamic` (`ssr: false`), paused
+  off-screen, drawn once under reduced motion. No new 3D scene or WebGL without asking.
 - No scroll-triggered fade-in on every block (it reads as a template and delays content).
 - A new dependency needs a reason a few lines of code can't cover.
 
@@ -51,7 +51,7 @@ react-three-fiber + drei (hero only), motion. All copy lives in `src/content.ts`
 
 - Two themes, one set of tokens in `src/app/globals.css` (`:root` = light, `.dark` = dark).
   Use token classes (`bg-background`, `text-muted-foreground`, `text-signal`), never raw hex in
-  components (the 3D scene and OG image are the only exceptions).
+  components (the hero reel and OG image are the only exceptions).
 - Text contrast at least 4.5:1 in both themes. Check new colours before using them.
 - No purple/violet gradients, glassmorphism or emoji bullets.
 

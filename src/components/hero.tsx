@@ -1,17 +1,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
-import { motion, useMotionValue, useReducedMotion } from "motion/react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { useTheme } from "next-themes";
 import { ArrowDownRight, RotateCcw } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { site } from "@/content";
+import { projects, site } from "@/content";
 import { useInFrame } from "@/components/responsive-playground";
 
-// WebGL only loads in the browser, after the text is on screen.
-const SystemGraph = dynamic(() => import("./system-graph"), { ssr: false });
+// The cover reel only loads in the browser, after the text is on screen.
+const CoverReel = dynamic(() => import("./cover-reel"), { ssr: false });
 
 const ease = [0.2, 0.7, 0.2, 1] as const;
 
@@ -26,15 +26,6 @@ const T = {
   fade: 2.05, // wireframe hands over
 };
 const GLYPHS = "{}<>/=;:_#01";
-
-const LOG = [
-  ["$", "next build", ""],
-  ["✓", "compiled", "TypeScript · strict"],
-  ["✓", "prerendered", "static HTML"],
-  ["✓", "responsive", "320 px and up"],
-  ["✓", "themes", "light · dark"],
-  ["✓", "semantic", "landmarks · one h1"],
-];
 
 // "*word*" in the tagline becomes the serif accent.
 function Tagline({ text }: { text: string }) {
@@ -202,114 +193,6 @@ function Blueprint({ boxes }: { boxes: Box[] }) {
   );
 }
 
-const noop = () => () => {};
-const domReady = () => {
-  const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-  return Math.round(nav?.domContentLoadedEventEnd ?? 0);
-};
-
-function BuildLog({ still, onReplay }: { still: boolean; onReplay: () => void }) {
-  // A real number: how long this page took to be ready in this visitor's browser.
-  const ms = useSyncExternalStore(noop, domReady, () => 0);
-  const step = (i: number) =>
-    still ? {} : { initial: { opacity: 0, x: -6 }, animate: { opacity: 1, x: 0 }, transition: { duration: 0.2, delay: 0.1 + i * 0.2 } };
-
-  return (
-    // On phones the 3D runs behind the log: a solid backing keeps the small text readable.
-    <div className="w-fit bg-background/75 pr-2 font-mono text-[11px] leading-5 text-muted-foreground md:bg-transparent">
-      <ol aria-hidden className="grid grid-cols-[auto_auto_1fr] gap-x-3">
-        {LOG.map(([mark, name, note], i) => (
-          <motion.li key={name} {...step(i)} className="col-span-3 grid grid-cols-subgrid">
-            <span className="text-signal">{mark}</span>
-            <span className="text-foreground">{name}</span>
-            <span>{note}</span>
-          </motion.li>
-        ))}
-        <motion.li {...step(LOG.length + 3)} className="col-span-3 grid grid-cols-subgrid">
-          <span className="mt-[7px] size-1.5 rounded-full bg-signal motion-safe:animate-pulse" />
-          <span className="text-foreground">ready</span>
-          <span>{ms ? `DOM in ${ms} ms` : "live"}</span>
-        </motion.li>
-      </ol>
-      {!still && (
-        <motion.button
-          {...step(LOG.length + 4)}
-          type="button"
-          onClick={onReplay}
-          className="link-draw -ml-0.5 inline-flex h-11 items-center gap-2 tracking-[0.15em] uppercase hover:text-foreground"
-        >
-          <RotateCcw aria-hidden className="size-3" />
-          Replay intro
-        </motion.button>
-      )}
-    </div>
-  );
-}
-
-/** Mouse only: a crosshair with coordinates, and hovering a block outlines it like devtools. */
-function Inspector({ section, boxes, ready }: { section: RefObject<HTMLElement | null>; boxes: Box[]; ready: boolean }) {
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const [on, setOn] = useState(false);
-  const [hit, setHit] = useState<Box | null>(null);
-  const readout = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const el = section.current;
-    if (!el || !ready) return;
-    const move = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      const r = el.getBoundingClientRect();
-      const px = e.clientX - r.left;
-      const py = e.clientY - r.top;
-      x.set(px);
-      y.set(py);
-      if (readout.current) readout.current.textContent = `x ${Math.round(px)}  y ${Math.round(py)}`;
-      setOn(true);
-      // Smallest box under the cursor wins, so text beats the 3D canvas.
-      const under = boxes
-        .filter((b) => px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h)
-        .sort((a, b) => a.w * a.h - b.w * b.h)[0];
-      setHit(under ?? null);
-    };
-    const leave = () => setOn(false);
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerleave", leave);
-    return () => {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerleave", leave);
-    };
-  }, [section, boxes, ready, x, y]);
-
-  return (
-    <div
-      aria-hidden
-      className={cn(
-        "pointer-events-none absolute inset-0 z-10 transition-opacity duration-300",
-        on && ready ? "opacity-100" : "opacity-0"
-      )}
-    >
-      <motion.span style={{ x }} className="absolute inset-y-0 left-0 w-px bg-foreground/10" />
-      <motion.span style={{ y }} className="absolute inset-x-0 top-0 h-px bg-foreground/10" />
-      <motion.span
-        style={{ x, y }}
-        className="absolute top-0 left-0 pt-3 pl-3 font-mono text-[11px] whitespace-pre text-muted-foreground"
-      >
-        <span ref={readout} />
-      </motion.span>
-      {hit && (
-        <>
-          <span
-            className="absolute border border-signal bg-signal/5"
-            style={{ left: hit.x, top: hit.y, width: hit.w, height: hit.h }}
-          />
-          <Label box={hit} />
-        </>
-      )}
-    </div>
-  );
-}
-
 export function Hero() {
   const still = useReducedMotion() ?? false;
   const { resolvedTheme } = useTheme();
@@ -317,38 +200,24 @@ export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const [onScreen, setOnScreen] = useState(true);
   const [run, setRun] = useState(0);
-  const [ready, setReady] = useState(false);
 
   const h1 = useRef<HTMLHeadingElement>(null);
   const copy = useRef<HTMLParagraphElement>(null);
   const actions = useRef<HTMLDivElement>(null);
   const facts = useRef<HTMLUListElement>(null);
-  const canvas = useRef<HTMLDivElement>(null);
   const boxes = useBoxes(ref, [
-    [canvas, "<canvas> WebGL"],
     [h1, "<h1>"],
     [copy, "<p>"],
     [actions, "<a> × 2"],
     [facts, "<ul>"],
   ]);
 
-  // Stop rendering the 3D when the hero is scrolled away: saves battery on phones.
+  // Stop rendering the reel when the hero is scrolled away: saves battery on phones.
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting));
     io.observe(ref.current!);
     return () => io.disconnect();
   }, []);
-
-  // The inspector waits until the intro has handed over.
-  useEffect(() => {
-    const id = setTimeout(() => setReady(true), still ? 0 : (T.fade + 0.5) * 1000);
-    return () => clearTimeout(id);
-  }, [run, still]);
-
-  const replay = () => {
-    setReady(false);
-    setRun((r) => r + 1);
-  };
 
   const show = (delay: number) =>
     still
@@ -362,21 +231,33 @@ export function Hero() {
       aria-labelledby="hero-title"
       className="relative flex min-h-svh flex-col justify-end overflow-hidden pt-24 pb-10 sm:pb-16"
     >
-      <motion.div
-        ref={canvas}
-        initial={still ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.1 }}
-        className="absolute inset-0 opacity-50 md:left-1/3 md:opacity-100"
-      >
-        {/* Inside the playground frame the 3D is skipped: one WebGL scene per screen is enough. */}
-        {!inFrame && <SystemGraph animate={!still && onScreen} dark={resolvedTheme !== "light"} run={run} />}
-      </motion.div>
-      {/* On phones the 3D sits behind the text: fade it out where the text is. */}
+      <div className="absolute inset-0">
+        {/* Inside the playground frame the reel is skipped: one animated scene per screen is enough. */}
+        {!inFrame && <CoverReel animate={!still && onScreen} dark={resolvedTheme !== "light"} run={run} />}
+      </div>
+      {/* The reel sits behind the text on phones and short screens: fade it out where the text is. */}
       <div aria-hidden className="absolute inset-0 bg-linear-to-t from-background via-background/80 via-45% to-transparent md:hidden" />
+      <div aria-hidden className="absolute inset-0 hidden bg-linear-to-r from-background from-10% to-transparent to-55% md:block" />
 
-      <div key={`log-${run}`} className="wrap absolute inset-x-0 top-20 z-20 sm:top-24 md:flex md:justify-end [@media(max-height:44rem)]:hidden">
-        <BuildLog still={still} onReplay={replay} />
+      {/* Under the ring, clear of the highlights row (which only leaves room for this from xl up). */}
+      <div key={`cap-${run}`} className="wrap pointer-events-none absolute inset-x-0 bottom-16 z-20 hidden justify-end xl:flex">
+        <motion.div
+          {...show(T.fade)}
+          className="pointer-events-auto flex flex-col items-end font-mono text-[11px] leading-5 text-muted-foreground"
+        >
+          <span>the work, before you even scroll</span>
+          <span>{projects.length} shipped projects · move to turn the ring</span>
+          {!still && (
+            <button
+              type="button"
+              onClick={() => setRun((r) => r + 1)}
+              className="link-draw inline-flex h-11 items-center gap-2 tracking-[0.15em] uppercase hover:text-foreground"
+            >
+              <RotateCcw aria-hidden className="size-3" />
+              Replay intro
+            </button>
+          )}
+        </motion.div>
       </div>
 
       <div key={run} className="wrap relative">
@@ -432,7 +313,6 @@ export function Hero() {
       </div>
 
       {!still && <Blueprint key={`bp-${run}`} boxes={boxes} />}
-      <Inspector section={ref} boxes={boxes} ready={ready} />
     </section>
   );
 }

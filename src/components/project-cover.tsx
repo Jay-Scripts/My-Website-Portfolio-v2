@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
-import type { Cover, Module } from "@/content";
+import type { Cover, Module, Project } from "@/content";
 
 const ease = [0.65, 0, 0.35, 1] as const;
 
@@ -67,8 +67,12 @@ function PhoneCard({ src }: { src: string }) {
   );
 }
 
-const deckFrames = (cover: Cover, gallery: Module[]) =>
+export const deckFrames = (cover: Cover, gallery: Module[]) =>
   (cover.frames ?? [0, 1, 2]).map((i) => gallery[i]).filter(Boolean);
+
+/** The small label in a cover's top-left corner (also used by the hero reel). */
+export const coverLabel = (p: Project) =>
+  `${p.cover.label ?? (p.cover.device === "phone" ? "Mobile app" : "Web app")} · ${p.year}`;
 
 function Deck({
   frames,
@@ -112,39 +116,6 @@ function Deck({
   );
 }
 
-// LAF has no screenshots yet: a typographic cover that "rewrites" the stack.
-function TypeCover() {
-  const still = useReducedMotion() ?? false;
-  const loop = still ? { duration: 0 } : { duration: 0.7, ease, repeat: Infinity, repeatDelay: 3.3 };
-  return (
-    <div className="absolute inset-0 flex flex-col justify-center px-[9%] font-semibold tracking-[-0.04em]">
-      <span className="relative w-fit text-[clamp(1.75rem,5vw,3.25rem)] leading-none opacity-50">
-        WordPress
-        <motion.span
-          aria-hidden
-          className="absolute top-1/2 left-0 h-[3px] w-full origin-left bg-current"
-          initial={{ scaleX: still ? 1 : 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ ...loop, delay: still ? 0 : 0.6 }}
-        />
-      </span>
-      <span className="mt-3 block overflow-hidden text-[clamp(2.5rem,8vw,5.25rem)] leading-[0.95]">
-        <motion.span
-          className="block"
-          initial={{ y: still ? 0 : "105%" }}
-          animate={{ y: 0 }}
-          transition={{ ...loop, delay: still ? 0 : 1.2 }}
-        >
-          Next.js
-        </motion.span>
-      </span>
-      <span className="mt-4 font-mono text-[10px] font-normal tracking-[0.2em] uppercase opacity-70">
-        TypeScript · Tailwind · Accessible
-      </span>
-    </div>
-  );
-}
-
 export function ProjectCover({
   cover,
   gallery,
@@ -162,7 +133,7 @@ export function ProjectCover({
 }) {
   const [hover, setHover] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const frames = gallery && cover.device !== "type" ? deckFrames(cover, gallery) : [];
+  const frames = gallery ? deckFrames(cover, gallery) : [];
   const { front, still } = useDeck(frames.length, ref);
   const body = (
     <>
@@ -181,7 +152,7 @@ export function ProjectCover({
         {label}
       </span>
 
-      {frames.length ? (
+      {frames.length > 0 && (
         <>
           <Deck frames={frames} phone={cover.device === "phone"} front={front} still={still} hover={hover} />
           {/* The module in front, ticking with the deck. */}
@@ -198,8 +169,6 @@ export function ProjectCover({
             </motion.span>
           </span>
         </>
-      ) : (
-        <TypeCover />
       )}
 
       {onOpen && gallery && (

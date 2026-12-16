@@ -48,8 +48,10 @@ export type Cover = {
   // Fixed colours, the same in light and dark theme (like a printed cover).
   ground: string;
   accent: string;
-  // browser: stacked app windows; phone: three handsets; type: typographic cover (no screenshots).
-  device: "browser" | "phone" | "type";
+  // browser: stacked app windows; phone: three handsets.
+  device: "browser" | "phone";
+  // Top-left label before the year; defaults to "Web app" or "Mobile app" from the device.
+  label?: string;
   // Indexes into the gallery shown on the cover.
   frames?: number[];
 };
@@ -150,13 +152,26 @@ export const projects: Project[] = [
     slug: "laf",
     title: "LAF Website Modernization",
     kind: "Little Ark Foundation",
-    problem: "The foundation's WordPress site was slow and hard to maintain.",
-    built: "A rebuild in Next.js and TypeScript, redesigned for speed, accessibility and easier upkeep.",
-    result: "WordPress replaced with a modern Next.js codebase",
-    stack: ["Next.js", "TypeScript", "Tailwind CSS"],
+    problem: "The foundation's WordPress site was slow, hard to maintain and could not take donations online.",
+    built:
+      "A rebuild in Next.js and TypeScript with online giving through PayPal and Xendit (one-time, monthly and annual), payment webhooks stored in Postgres, a contact form sent through Resend, a live Facebook feed and impact numbers read from a Google Sheet.",
+    result: "WordPress replaced by a Next.js site that takes donations, live at littlearkfoundation.org",
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "PostgreSQL", "Drizzle ORM", "PayPal & Xendit"],
     year: "2026",
     href: "https://github.com/Jay-Scripts/LAF-Website-Modernization",
-    cover: { ground: "#0f2a1d", accent: "#9fe8bf", device: "type" },
+    cover: { ground: "#0f2a1d", accent: "#9fe8bf", device: "browser", label: "Website" },
+    gallery: shots("laf", [
+      { role: "Public", title: "Home", text: "A full-bleed hero with the foundation's promise and a Give Hope button in every header." },
+      { role: "Donor", title: "Give Hope", text: "The donation start page, with bed nights, rides and meals pulled live from the foundation's Google Sheet." },
+      { role: "Donor", title: "Donate from the Philippines", text: "One-time, monthly or annual gifts through Xendit checkout, with bank transfer and GCash QR beside it." },
+      { role: "Public", title: "Facebook feed", text: "The foundation's latest Facebook posts, fetched from the Graph API so the page never goes stale." },
+      { role: "Public", title: "Video library", text: "News features and stories from YouTube, embedded so they load only when played." },
+      { role: "Public", title: "Contact", text: "A validated contact form that emails the team's shared inbox through Resend." },
+      { role: "Public", title: "The Ark", text: "The story of how one family's fight with illness became the foundation's mission." },
+      { role: "Public", title: "Our Voyage", text: "The foundation's work with children in cancer treatment, told through its own families." },
+      { role: "Public", title: "Get on Board", text: "Every way to help in one place: give, volunteer, partner or advocate." },
+      { role: "Public", title: "Transparency", text: "Registration details and reports that show donors and partners where support goes." },
+    ]),
   },
 ];
 
