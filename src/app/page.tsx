@@ -139,7 +139,7 @@ export default function Home() {
                   )}
                 />
                 <article className="border-l-2 border-border pl-5 transition-colors group-hover:border-signal md:border-0 md:pl-0">
-                  <p className="text-[clamp(3.5rem,7vw,6rem)] leading-none font-semibold tracking-[-0.06em] text-foreground/15 transition-colors duration-300 group-hover:text-signal">
+                  <p className="text-[clamp(3.5rem,7vw,6rem)] leading-none font-semibold tracking-[-0.06em] text-muted-foreground transition-colors duration-300 group-hover:text-signal">
                     <time dateTime={j.year}>{j.year}</time>
                   </p>
                   <h3 className="mt-3 text-xl font-semibold tracking-[-0.02em]">{j.title}</h3>

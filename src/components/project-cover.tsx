@@ -210,8 +210,8 @@ export function ProjectCover({
       onBlur={() => setHover(false)}
       className={className}
       style={style}
-      aria-label={`Open ${title}: ${gallery?.length ?? 0} modules and walkthrough`}
     >
+      <span className="sr-only">{`Open ${title}: ${gallery?.length ?? 0} modules and walkthrough`}</span>
       {body}
     </button>
     </div>
