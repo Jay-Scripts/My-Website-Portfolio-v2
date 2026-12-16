@@ -46,12 +46,23 @@ const edge = (x: number, y: number, w: number, h: number, u: number) => {
   return [x, y + h - (s - w)];
 };
 
-type Reel = { cover: Cover; title: string; label: string; frames: { img: HTMLImageElement; title: string }[] };
+// A screen: its bitmap once fetched and decoded.
+type Pic = { bmp?: ImageBitmap };
+type Reel = { cover: Cover; title: string; label: string; frames: { img: Pic; title: string }[] };
 
 // Screens go through the Next image optimizer, so the canvas loads ~800 px WebP, not the 1600 px originals.
-const load = (src: string, w = 828) => Object.assign(new Image(), { src: `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75` });
-
-const ready = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
+// createImageBitmap decodes off the main thread; drawing a plain <img> the first time decodes it in a long task.
+const load = (src: string, w = 828, onReady?: () => void) => {
+  const pic: Pic = {};
+  fetch(`/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`)
+    .then((r) => r.blob())
+    .then((b) => createImageBitmap(b))
+    .then(
+      (bmp) => ((pic.bmp = bmp), onReady?.()),
+      () => {} // a screen that fails to load keeps its cover's ground colour
+    );
+  return pic;
+};
 
 export default function CoverReel({
   animate,
@@ -82,14 +93,14 @@ export default function CoverReel({
     const sans = css.getPropertyValue("--font-geist-sans").trim() || "sans-serif";
     const mono = css.getPropertyValue("--font-geist-mono").trim() || "monospace";
 
+    // A paused reel redraws once each screen arrives.
+    const arrived = () => (live.current.dirty = true);
     const reels: Reel[] = projects.map((p) => ({
       cover: p.cover,
       title: p.title,
       label: coverLabel(p),
-      frames: deckFrames(p.cover, p.gallery ?? []).map((m) => ({ img: load(m.src), title: m.title })),
+      frames: deckFrames(p.cover, p.gallery ?? []).map((m) => ({ img: load(m.src, 828, arrived), title: m.title })),
     }));
-    // A paused reel redraws once each screen arrives.
-    reels.forEach((r) => r.frames.forEach((f) => f.img.addEventListener("load", () => (live.current.dirty = true))));
     const sheet = () => Object.assign(document.createElement("canvas"), { width: CW, height: CH });
     const covers = reels.map(sheet);
 
@@ -116,27 +127,33 @@ export default function CoverReel({
       return c;
     };
     let bases = reels.map(paintBase);
+    // What each cover was last composed from; compose skips a cover whose key has not changed (most frames).
+    const drawn = reels.map(() => "");
     document.fonts?.ready.then(() => {
       bases = reels.map(paintBase);
+      drawn.fill("");
       live.current.dirty = true;
     });
 
     // The moving layer: the deck shuffles every 3.2 s like ProjectCover.
     const compose = (i: number, t: number) => {
       const r = reels[i];
+      const n = r.frames.length;
+      const s = Math.max(0, t - LAND);
+      const step = Math.floor(s / 3.2);
+      const p = step ? io((s - step * 3.2) / 0.9) : 1;
+      const key = `${step}:${p < 1 ? p : 1}:${r.frames.filter((f) => f.img.bmp).length}`;
+      if (drawn[i] === key) return;
+      drawn[i] = key;
       const c = covers[i].getContext("2d")!;
       const k = CW / 560;
       c.clearRect(0, 0, CW, CH);
       c.drawImage(bases[i], 0, 0);
       c.fillStyle = r.cover.accent;
       const phone = r.cover.device === "phone";
-      const n = r.frames.length;
       if (!n) return; // a project without screens shows its bare cover
-      const s = Math.max(0, t - LAND);
-      const step = Math.floor(s / 3.2);
       const front = step % n;
       const prev = (front - 1 + n) % n;
-      const p = step ? io((s - step * 3.2) / 0.9) : 1;
       // [x, y, scale, opacity] per deck slot, as browserSlots / phoneSlots in project-cover.tsx.
       const slots = phone
         ? [[0, 0, 1, 1], [1.05, 0.08, 0.84, 0.85], [-1.05, 0.08, 0.84, 0.85]]
@@ -168,7 +185,7 @@ export default function CoverReel({
           c.beginPath();
           c.roundRect(3 * k, 3 * k, cw - 6 * k, chh - 6 * k, 15.2 * k);
           c.clip();
-          if (ready(f.img)) c.drawImage(f.img, 3 * k, 3 * k, cw - 6 * k, chh - 6 * k);
+          if (f.img.bmp) c.drawImage(f.img.bmp, 3 * k, 3 * k, cw - 6 * k, chh - 6 * k);
         } else {
           c.fillStyle = "#f5f5f5";
           c.fillRect(0, 0, cw, 16 * k);
@@ -178,9 +195,10 @@ export default function CoverReel({
             c.arc(11 * k + d * 10 * k, 8 * k, 3 * k, 0, 7);
             c.fill();
           }
-          if (ready(f.img)) {
-            const sh = Math.min(f.img.naturalHeight, (f.img.naturalWidth * 9) / 16);
-            c.drawImage(f.img, 0, 0, f.img.naturalWidth, sh, 0, 16 * k, cw, (cw * 9) / 16);
+          const bmp = f.img.bmp;
+          if (bmp) {
+            const sh = Math.min(bmp.height, (bmp.width * 9) / 16);
+            c.drawImage(bmp, 0, 0, bmp.width, sh, 0, 16 * k, cw, (cw * 9) / 16);
           }
         }
         c.restore();
@@ -356,7 +374,7 @@ export default function CoverReel({
         if (t > c.t0 + FLY) landed[c.shot.card]++;
       }
       const tile = (shot: (typeof shots)[number], x: number, y: number, ang: number, s: number, alpha: number) => {
-        const { img } = shot;
+        const img = shot.img.bmp;
         g.save();
         g.globalAlpha = alpha;
         g.translate(x, y);
@@ -367,10 +385,10 @@ export default function CoverReel({
         g.clip();
         g.fillStyle = reels[shot.card].cover.ground;
         g.fillRect(-tw / 2, -th / 2, tw, th);
-        if (ready(img)) {
+        if (img) {
           // Cover-crop from the top, where a screen's header and main content sit.
-          const sw = Math.min(img.naturalWidth, img.naturalHeight * (tw / th));
-          g.drawImage(img, (img.naturalWidth - sw) / 2, 0, sw, (sw * th) / tw, -tw / 2, -th / 2, tw, th);
+          const sw = Math.min(img.width, img.height * (tw / th));
+          g.drawImage(img, (img.width - sw) / 2, 0, sw, (sw * th) / tw, -tw / 2, -th / 2, tw, th);
         }
         g.restore();
       };
