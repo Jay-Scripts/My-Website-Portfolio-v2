@@ -4,10 +4,10 @@ import dynamic from "next/dynamic";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { useTheme } from "next-themes";
-import { ArrowDownRight, RotateCcw } from "lucide-react";
+import { ArrowDownRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { projects, site } from "@/content";
+import { site } from "@/content";
 import { useInFrame } from "@/components/responsive-playground";
 
 // The cover reel only loads in the browser, after the text is on screen.
@@ -111,12 +111,11 @@ export function Hero() {
   const inFrame = useInFrame();
   const ref = useRef<HTMLElement>(null);
   const [onScreen, setOnScreen] = useState(true);
-  const [run, setRun] = useState(0);
-  // One clock for the reel's intro and the text below, set on load and on every replay.
+  // One clock for the reel's intro and the text below, set on load.
   const born = useRef(0);
   useEffect(() => {
     born.current = performance.now();
-  }, [run]);
+  }, []);
 
   // Stop rendering the reel when the hero is scrolled away: saves battery on phones.
   useEffect(() => {
@@ -135,46 +134,24 @@ export function Hero() {
       ref={ref}
       id="top"
       aria-labelledby="hero-title"
-      className="relative flex min-h-svh flex-col justify-end overflow-hidden pt-24 pb-10 sm:pb-16"
+      className="relative flex min-h-svh touch-pan-y touch-pinch-zoom flex-col justify-end overflow-hidden pt-24 pb-10 sm:pb-16"
     >
       <div className="absolute inset-0">
         {/* Inside the playground frame the reel is skipped: one animated scene per screen is enough. */}
-        {!inFrame && <CoverReel animate={!still && onScreen} dark={resolvedTheme !== "light"} run={run} since={born} />}
+        {!inFrame && <CoverReel animate={!still && onScreen} dark={resolvedTheme !== "light"} since={born} surface={ref} />}
       </div>
       {/* The reel sits behind the text on phones and short screens: fade it out where the text is,
           but only once the full-screen intro has handed over. */}
       <motion.div
-        key={`fade-${run}`}
         aria-hidden
-        className="absolute inset-0"
+        className="pointer-events-none absolute inset-0"
         {...(still ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.6, delay: INTRO + 0.4 } })}
       >
         <div className="absolute inset-0 bg-linear-to-t from-background via-background/80 via-45% to-transparent md:hidden" />
         <div className="absolute inset-0 hidden bg-linear-to-r from-background from-10% to-transparent to-55% md:block" />
       </motion.div>
 
-      {/* Under the ring, clear of the highlights row (which only leaves room for this from xl up). */}
-      <div key={`cap-${run}`} className="wrap pointer-events-none absolute inset-x-0 bottom-16 z-20 hidden justify-end xl:flex">
-        <motion.div
-          {...show(T.fade)}
-          className="pointer-events-auto flex flex-col items-end font-mono text-[11px] leading-5 text-muted-foreground"
-        >
-          <span>the work, before you even scroll</span>
-          <span>{projects.length} shipped projects · move to turn the ring</span>
-          {!still && (
-            <button
-              type="button"
-              onClick={() => setRun((r) => r + 1)}
-              className="link-draw inline-flex h-11 items-center gap-2 tracking-[0.15em] uppercase hover:text-foreground"
-            >
-              <RotateCcw aria-hidden className="size-3" />
-              Replay intro
-            </button>
-          )}
-        </motion.div>
-      </div>
-
-      <div key={run} className="wrap relative">
+      <div className="wrap relative">
         <h1 id="hero-title" className="flex w-fit flex-col">
           <span className="sr-only">{site.name} — </span>
           <Name still={still} />

@@ -8,7 +8,8 @@ import { projects, type Cover } from "@/content";
 // On load it plays a full-screen intro: a chalk line draws across the screen and breaks into the outlines of a wall,
 // every real project screen develops inside it in a diagonal wave, then the wall empties one project per beat: the ring
 // turns that project's cover to the front, its screens spiral in one by one with sparks, the cover prints in, pops with a
-// glow and a floor shockwave, and the caption counts its screens. Then the ring rests on each cover and turns to the next.
+// glow and a floor shockwave, and the caption counts its screens. Then the ring rests on each cover and turns to the next;
+// a drag or swipe on the ring turns it by hand and it snaps so a cover faces front.
 // Raw colours are allowed here (scene exception).
 
 const CW = 880; // one cover, 16:11, drawn offscreen and wrapped onto the ring in strips
@@ -55,14 +56,15 @@ const ready = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
 export default function CoverReel({
   animate,
   dark,
-  run = 0,
   since,
+  surface,
 }: {
   animate: boolean;
   dark: boolean;
-  run?: number;
   /** When the hero mounted (performance.now()), so the intro runs on the same clock as the hero text even if this loads late. */
   since?: RefObject<number>;
+  /** The element that hears drags and swipes (the hero section): only those that start on the ring turn it. */
+  surface: RefObject<HTMLElement | null>;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const live = useRef({ animate, dark, dirty: true });
@@ -74,7 +76,8 @@ export default function CoverReel({
   useEffect(() => {
     const canvas = ref.current;
     const g = canvas?.getContext("2d");
-    if (!canvas || !g) return;
+    const area = surface.current;
+    if (!canvas || !g || !area) return;
     const css = getComputedStyle(document.documentElement);
     const sans = css.getPropertyValue("--font-geist-sans").trim() || "sans-serif";
     const mono = css.getPropertyValue("--font-geist-mono").trim() || "monospace";
@@ -222,14 +225,54 @@ export default function CoverReel({
     const ro = new ResizeObserver(fit);
     ro.observe(canvas);
 
-    // The ring leans toward the pointer (mouse or finger) while it is over the hero.
-    let px = 0;
-    let lean = 0;
-    const move = (e: PointerEvent) => {
+    // After the intro the ring sits at `pos` (in quarter turns) and eases to `goal`, a whole number, so a cover faces front.
+    // It turns on its own every 4 s of idle; a drag or swipe on the ring turns it by hand.
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let pos = 0;
+    let goal = 0;
+    let idle = LAND;
+    let clock = 0;
+    let drag: { x: number; from: number } | null = null;
+    const ring = { x: 0, y: 0, s: 1 };
+    // On the ring: its covers, side cards and floor track, but not a link or button that happens to sit over it.
+    const free = (e: PointerEvent) => {
       const box = canvas.getBoundingClientRect();
-      px = e.clientY >= box.top && e.clientY <= box.bottom ? ((e.clientX - box.left) / box.width) * 2 - 1 : 0;
+      return (
+        clock > LAND &&
+        Math.abs(e.clientX - box.left - ring.x) < ring.s * 1.25 &&
+        Math.abs(e.clientY - box.top - ring.y) < ring.s * 0.8 &&
+        !(e.target as Element).closest("a,button,input,textarea,select,label")
+      );
     };
-    window.addEventListener("pointermove", move, { passive: true });
+    // A grab hand over the ring; everywhere else the normal cursor stays.
+    const aim = (e: PointerEvent) => (area.style.cursor = drag ? "grabbing" : free(e) ? "grab" : "");
+    const down = (e: PointerEvent) => {
+      if (!free(e) || e.button > 0) return;
+      if (e.pointerType === "mouse") e.preventDefault(); // no text selection while dragging
+      drag = { x: e.clientX, from: pos };
+      area.setPointerCapture(e.pointerId);
+      area.style.cursor = "grabbing";
+    };
+    const move = (e: PointerEvent) => {
+      aim(e);
+      if (!drag) return;
+      pos = drag.from - (e.clientX - drag.x) / (ring.s * 1.5);
+      live.current.dirty = true;
+    };
+    // A short drag is enough to bring the next cover round; a cancelled touch (the page scrolled instead) keeps the goal.
+    const up = (e: PointerEvent) => {
+      if (!drag) return;
+      if (e.type === "pointerup") goal = Math.round(pos + 0.4 * Math.sign(pos - drag.from));
+      if (still) pos = goal;
+      drag = null;
+      idle = clock;
+      aim(e);
+      live.current.dirty = true;
+    };
+    area.addEventListener("pointerdown", down);
+    area.addEventListener("pointermove", move);
+    area.addEventListener("pointerup", up);
+    area.addEventListener("pointercancel", up);
 
     const n = reels.length;
     const beat = (i: number) => COLLAPSE + i * BEAT;
@@ -247,16 +290,21 @@ export default function CoverReel({
       const S = (small ? Math.min(W * 0.36, H * 0.17) : Math.min(H * 0.4, W * 0.25)) * pop;
       const cx = small ? W * 0.5 : W * 0.75;
       const cy = small ? H * 0.2 : H * 0.3;
+      Object.assign(ring, { x: cx, y: cy, s: S });
       const cT = Math.cos(TILT);
       const sT = Math.sin(TILT);
-      lean += (px * 0.8 - lean) * 0.04;
       // Intro: one beat per project with its cover in front; at the end of each beat the ring turns to the next.
       const b = Math.max(0, t - COLLAPSE) / BEAT;
       const k = Math.floor(b);
       const intro = Math.min(n, k + ez((b - k - 0.8) / 0.2));
-      const ph = Math.max(0, t - LAND) / 4;
-      const step = Math.floor(ph);
-      const rot = -(intro + step + ez((ph - step - 0.7) / 0.3)) * (Math.PI / 2) - lean;
+      const dt = Math.min(0.1, Math.max(0, t - clock));
+      clock = t;
+      if (!still && !drag && t - idle > 4) {
+        goal = Math.round(goal) + 1;
+        idle = t;
+      }
+      if (!drag) pos += (goal - pos) * (1 - Math.exp(-dt * 5));
+      const rot = -(intro + pos) * (Math.PI / 2);
       const proj = ([x, y, z]: number[]) => {
         const f = F / (F - z);
         return [cx + x * S * f, cy + (y * cT + z * sT) * S * f, f, z];
@@ -487,7 +535,6 @@ export default function CoverReel({
       g.globalAlpha = 1;
     };
 
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const start = performance.now();
     let raf = 0;
     const loop = (now: number) => {
@@ -501,9 +548,13 @@ export default function CoverReel({
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      window.removeEventListener("pointermove", move);
+      area.removeEventListener("pointerdown", down);
+      area.removeEventListener("pointermove", move);
+      area.removeEventListener("pointerup", up);
+      area.removeEventListener("pointercancel", up);
+      area.style.cursor = "";
     };
-  }, [run, since]);
+  }, [since, surface]);
 
   return <canvas ref={ref} aria-hidden className="block size-full" />;
 }
