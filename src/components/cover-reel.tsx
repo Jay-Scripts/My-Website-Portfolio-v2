@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { coverLabel, deckFrames } from "@/components/project-cover";
 import { projects, type Cover } from "@/content";
 
 // The hero scene: every project cover (same composition as ProjectCover) on a 3D ring, drawn on a 2D canvas.
-// On load the covers fall in flipping and bend onto the ring, and a shockwave runs across the floor;
-// then the ring rests on each cover and turns to the next. Raw colours are allowed here (scene exception).
+// On load it plays a full-screen intro: a chalk line draws across the screen and breaks into the outlines of a wall,
+// every real project screen develops inside it in a diagonal wave, then the wall empties one project per beat: the ring
+// turns that project's cover to the front, its screens spiral in one by one with sparks, the cover prints in, pops with a
+// glow and a floor shockwave, and the caption counts its screens. Then the ring rests on each cover and turns to the next.
+// Raw colours are allowed here (scene exception).
 
 const CW = 880; // one cover, 16:11, drawn offscreen and wrapped onto the ring in strips
 const CH = 605;
@@ -18,17 +21,49 @@ const STRIPS = 64;
 
 const ez = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - (1 - x) ** 3);
 const io = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
-const back = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.6 * (x - 1) ** 3 + 1.6 * (x - 1) ** 2);
 const pad = (n: number) => String(n).padStart(2, "0");
+
+// Intro timeline, in seconds. The chalk line draws for FILL, its left end launches first and the right end LAUNCH later,
+// each grain flies FLIGHT to a tile's outline. Screens develop from DEVELOP; from COLLAPSE each project gets one BEAT
+// (its screens fly FLY each, then its cover pops); the ring is whole at LAND. Keep Hero's INTRO a little before LAND.
+const DUST = 3000;
+const FILL = 0.4;
+const LAUNCH = 0.25;
+const FLIGHT = 0.6;
+const DEVELOP = 1;
+const COLLAPSE = 2.1;
+const BEAT = 0.85;
+const FLY = 0.35;
+const LAND = COLLAPSE + BEAT * projects.length;
+
+// A point at u (0..1) around a rectangle's edge, clockwise from the top-left corner.
+const edge = (x: number, y: number, w: number, h: number, u: number) => {
+  let s = u * 2 * (w + h);
+  if (s < w) return [x + s, y];
+  if ((s -= w) < h) return [x + w, y + s];
+  if ((s -= h) < w) return [x + w - s, y + h];
+  return [x, y + h - (s - w)];
+};
 
 type Reel = { cover: Cover; title: string; label: string; frames: { img: HTMLImageElement; title: string }[] };
 
 // Screens go through the Next image optimizer, so the canvas loads ~800 px WebP, not the 1600 px originals.
-const load = (src: string) => Object.assign(new Image(), { src: `/_next/image?url=${encodeURIComponent(src)}&w=828&q=75` });
+const load = (src: string, w = 828) => Object.assign(new Image(), { src: `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75` });
 
 const ready = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
 
-export default function CoverReel({ animate, dark, run = 0 }: { animate: boolean; dark: boolean; run?: number }) {
+export default function CoverReel({
+  animate,
+  dark,
+  run = 0,
+  since,
+}: {
+  animate: boolean;
+  dark: boolean;
+  run?: number;
+  /** When the hero mounted (performance.now()), so the intro runs on the same clock as the hero text even if this loads late. */
+  since?: RefObject<number>;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   const live = useRef({ animate, dark, dirty: true });
 
@@ -94,7 +129,7 @@ export default function CoverReel({ animate, dark, run = 0 }: { animate: boolean
       const phone = r.cover.device === "phone";
       const n = r.frames.length;
       if (!n) return; // a project without screens shows its bare cover
-      const s = Math.max(0, t - 2);
+      const s = Math.max(0, t - LAND);
       const step = Math.floor(s / 3.2);
       const front = step % n;
       const prev = (front - 1 + n) % n;
@@ -156,6 +191,21 @@ export default function CoverReel({ animate, dark, run = 0 }: { animate: boolean
       c.letterSpacing = "0px";
     };
 
+    // The wall: every gallery screen, shuffled so projects mix, as small 384 px thumbnails.
+    const shots = projects
+      .flatMap((p, card) => (p.gallery ?? []).map((m) => ({ card, img: load(m.src, 384), spin: (Math.random() - 0.5) * 1.2 })))
+      .sort(() => Math.random() - 0.5);
+    const dust = Array.from({ length: DUST }, (_, k) => ({
+      f: k / DUST,
+      cell: Math.random(),
+      u: Math.random(),
+      jy: (Math.random() - 0.5) * 6,
+      arc: (Math.random() - 0.5) * 0.5,
+      size: 1 + Math.random() * 1.2,
+      a: 0.3 + Math.random() * 0.7,
+      hot: k % 7 === 0,
+    }));
+
     let W = 0;
     let H = 0;
     const fit = () => {
@@ -181,6 +231,9 @@ export default function CoverReel({ animate, dark, run = 0 }: { animate: boolean
     };
     window.addEventListener("pointermove", move, { passive: true });
 
+    const n = reels.length;
+    const beat = (i: number) => COLLAPSE + i * BEAT;
+
     const draw = (t: number) => {
       const ink = live.current.dark
         ? { bg: "14,14,12", fg: "236,232,223", sig: "255,91,31" }
@@ -188,38 +241,123 @@ export default function CoverReel({ animate, dark, run = 0 }: { animate: boolean
       reels.forEach((_, i) => compose(i, t));
       g.clearRect(0, 0, W, H);
       const small = W < 768;
+      // The whole ring pops once more as the intro ends.
+      const pop = 1 + 0.04 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - LAND) / 0.4)));
       // On phones the ring sits small in the space above the name.
-      const S = small ? Math.min(W * 0.36, H * 0.17) : Math.min(H * 0.4, W * 0.25);
+      const S = (small ? Math.min(W * 0.36, H * 0.17) : Math.min(H * 0.4, W * 0.25)) * pop;
       const cx = small ? W * 0.5 : W * 0.75;
       const cy = small ? H * 0.2 : H * 0.3;
       const cT = Math.cos(TILT);
       const sT = Math.sin(TILT);
       lean += (px * 0.8 - lean) * 0.04;
-      const ph = Math.max(0, t - 2.4) / 4;
+      // Intro: one beat per project with its cover in front; at the end of each beat the ring turns to the next.
+      const b = Math.max(0, t - COLLAPSE) / BEAT;
+      const k = Math.floor(b);
+      const intro = Math.min(n, k + ez((b - k - 0.8) / 0.2));
+      const ph = Math.max(0, t - LAND) / 4;
       const step = Math.floor(ph);
-      const rot = -(step + ez((ph - step - 0.7) / 0.3)) * (Math.PI / 2) - lean;
+      const rot = -(intro + step + ez((ph - step - 0.7) / 0.3)) * (Math.PI / 2) - lean;
       const proj = ([x, y, z]: number[]) => {
         const f = F / (F - z);
         return [cx + x * S * f, cy + (y * cT + z * sT) * S * f, f, z];
       };
-
-      // Each card: where it lands on the ring, and where it falls from (flat, far above, spinning).
-      const cards = reels.map((_, i) => {
+      const centre = (i: number) => {
         const a = (i * Math.PI) / 2 + rot;
-        const u = (t - 0.15 - i * 0.17) / 1.35;
-        return { i, a, p: back(u), phi: a + 4 * Math.PI * (1 - ez(u)), fx: (i - 1.5) * 0.3, fy: -3.2 - i * 0.35, fz: -4.5, z: 0 };
-      });
-      type Card = (typeof cards)[number];
-      const pose = (c: Card, x: number) => {
-        const ring = [Math.sin(c.a + x / R) * R, 0, Math.cos(c.a + x / R) * R];
-        if (c.p === 1) return ring;
-        const flat = [c.fx + Math.cos(c.phi) * x, c.fy, c.fz - Math.sin(c.phi) * x];
-        return ring.map((v, m) => flat[m] + (v - flat[m]) * c.p);
+        return proj([Math.sin(a) * R, 0, Math.cos(a) * R]);
       };
+      // A cover pops toward the viewer once its last screen has landed.
+      const bump = (i: number) => Math.sin(Math.PI * Math.min(1, Math.max(0, (t - beat(i) - 0.6) / 0.35)));
+
+      const cards = reels.map((_, i) => ({ i, a: (i * Math.PI) / 2 + rot, z: 0, r: R * (1 + 0.15 * bump(i)) }));
+      type Card = (typeof cards)[number];
+      const pose = (c: Card, x: number) => [Math.sin(c.a + x / R) * c.r, 0, Math.cos(c.a + x / R) * c.r];
       cards.forEach((c) => (c.z = pose(c, 0)[2]));
       cards.sort((a, b) => a.z - b.z);
 
-      // Floor: the track under the ring, and two shockwaves as the covers land.
+      // The wall fills the whole hero: 3 columns on phones, up to 6 on wide screens, rows to the bottom edge.
+      const cols = small ? 3 : W < 1280 ? 5 : 6;
+      const gap = small ? 6 : 10;
+      const tw = (W - gap * (cols + 1)) / cols;
+      const th = tw * 0.62;
+      const rows = Math.ceil(H / (th + gap));
+      const oy = (H - rows * (th + gap) + gap) / 2;
+      const cells =
+        t < LAND + 0.6 && shots.length
+          ? Array.from({ length: cols * rows }, (_, m) => {
+              const col = m % cols;
+              const row = Math.floor(m / cols);
+              const x = gap + col * (tw + gap);
+              const y = oy + row * (th + gap);
+              return {
+                x,
+                y,
+                shot: shots[m % shots.length],
+                wave: (col / cols + (rows - 1 - row) / rows) / 2, // 0 at bottom-left, 1 at top-right
+                dd: Math.hypot(x + tw / 2 - cx, y + th / 2 - cy), // nearest the ring leaves first
+                t0: 0, // when it leaves the wall
+              };
+            })
+          : [];
+      // Each project's screens leave during the first part of its beat, so every screen visibly lands in its own cover.
+      const count = reels.map(() => 0);
+      const seen = reels.map(() => 0);
+      const landed = reels.map(() => 0);
+      cells.forEach((c) => count[c.shot.card]++);
+      for (const c of [...cells].sort((a, b) => a.dd - b.dd)) {
+        c.t0 = beat(c.shot.card) + (seen[c.shot.card]++ / count[c.shot.card]) * 0.3;
+        if (t > c.t0 + FLY) landed[c.shot.card]++;
+      }
+      const tile = (shot: (typeof shots)[number], x: number, y: number, ang: number, s: number, alpha: number) => {
+        const { img } = shot;
+        g.save();
+        g.globalAlpha = alpha;
+        g.translate(x, y);
+        g.rotate(ang);
+        g.scale(s, s);
+        g.beginPath();
+        g.roundRect(-tw / 2, -th / 2, tw, th, 4);
+        g.clip();
+        g.fillStyle = reels[shot.card].cover.ground;
+        g.fillRect(-tw / 2, -th / 2, tw, th);
+        if (ready(img)) {
+          // Cover-crop from the top, where a screen's header and main content sit.
+          const sw = Math.min(img.naturalWidth, img.naturalHeight * (tw / th));
+          g.drawImage(img, (img.naturalWidth - sw) / 2, 0, sw, (sw * th) / tw, -tw / 2, -th / 2, tw, th);
+        }
+        g.restore();
+      };
+      const burst = (x: number, y: number, age: number, sparks: number, reach: number, size: number) => {
+        if (age <= 0 || age >= 1) return;
+        g.globalAlpha = 1 - age;
+        for (let m = 0; m < sparks; m++) {
+          const dir = (m / sparks) * Math.PI * 2 + age * 0.6;
+          const r = ez(age) * reach * (0.6 + (m % 4) * 0.15);
+          g.fillStyle = `rgb(${m % 3 ? ink.fg : ink.sig})`;
+          g.fillRect(x + Math.cos(dir) * r, y + Math.sin(dir) * r * 0.6, size, size);
+        }
+        g.globalAlpha = 1;
+      };
+
+      // Screens still waiting on the wall sit behind the ring, dimmed so the project in play stands out.
+      for (const c of cells) {
+        const dv = ez((t - DEVELOP - c.wave * 0.5) / 0.45);
+        if (dv && t < c.t0) tile(c.shot, c.x + tw / 2, c.y + th / 2, 0, 0.94 + 0.06 * dv, dv * (1 - 0.35 * ez((t - COLLAPSE + 0.3) / 0.4)));
+      }
+
+      // Each cover's landing: a glow behind it.
+      for (let i = 0; i < n; i++) {
+        const fl = (t - beat(i) - 0.55) / 0.6;
+        if (fl <= 0 || fl >= 1) continue;
+        const [gx, gy] = centre(i);
+        const rad = S * 1.2;
+        const glow = g.createRadialGradient(gx, gy, 0, gx, gy, rad);
+        glow.addColorStop(0, `rgba(${ink.sig},${0.35 * (1 - ez(fl))})`);
+        glow.addColorStop(1, `rgba(${ink.sig},0)`);
+        g.fillStyle = glow;
+        g.fillRect(gx - rad, gy - rad, rad * 2, rad * 2);
+      }
+
+      // Floor: the track under the ring, a shockwave per landing cover and a wider one as the intro ends.
       const floor = (r: number, color: string, width: number) => {
         g.strokeStyle = color;
         g.lineWidth = width;
@@ -232,22 +370,28 @@ export default function CoverReel({ animate, dark, run = 0 }: { animate: boolean
         }
         g.stroke();
       };
-      floor(R * 1.04, `rgba(${ink.fg},${0.14 * ez((t - 1.2) / 0.8)})`, 1);
-      [1.45, 1.7].forEach((t0, w) => {
-        const e = (t - t0) / 1.3;
-        if (e > 0 && e < 1) floor(R * (1.04 + ez(e) * 1.4), `rgba(${ink.sig},${(1 - e) * (w ? 0.5 : 0.9)})`, 2.5 - w);
-      });
+      floor(R * 1.04, `rgba(${ink.fg},${0.14 * ez((t - COLLAPSE) / 0.6)})`, 1);
+      for (let i = 0; i < n; i++) {
+        const e = (t - beat(i) - 0.6) / 1.1;
+        if (e > 0 && e < 1) floor(R * (1.04 + ez(e) * 1.2), `rgba(${ink.sig},${(1 - e) * 0.8})`, 2);
+      }
+      const end = (t - LAND) / 1.4;
+      if (end > 0 && end < 1) floor(R * (1.04 + ez(end) * 1.8), `rgba(${ink.sig},${(1 - end) * 0.5})`, 1.5);
 
       for (const c of cards) {
         const src = covers[c.i];
-        g.globalAlpha = Math.min(1, Math.max(0, (t - 0.15 - c.i * 0.17) * 4));
+        const grow = 1 + 0.1 * bump(c.i);
         for (let j = 0; j < STRIPS; j++) {
+          // A cover prints in as its screens arrive, middle strip first: strips unfold from half height and fade up.
+          const q = ez((t - beat(c.i) - 0.3 - Math.abs(j / STRIPS - 0.5) * 0.25) / 0.3);
+          if (!q) continue;
+          g.globalAlpha = q;
           const A = proj(pose(c, j / STRIPS - 0.5));
           const B = proj(pose(c, (j + 1) / STRIPS - 0.5));
           const f = (A[2] + B[2]) / 2;
           const z = (A[3] + B[3]) / 2;
           const y = cy + (pose(c, (j + 0.5) / STRIPS - 0.5)[1] * cT + z * sT) * S * f;
-          const hh = (CARD_H / 2) * S * f;
+          const hh = (CARD_H / 2) * S * f * (0.5 + 0.5 * q) * grow;
           // Whole-pixel edges: neighbouring strips meet exactly, so the dimming layer never doubles up at a seam.
           const left = Math.round(Math.min(A[0], B[0]));
           const w = Math.round(Math.max(A[0], B[0])) - left;
@@ -260,21 +404,85 @@ export default function CoverReel({ animate, dark, run = 0 }: { animate: boolean
           // Cards turning away fade toward the background.
           g.fillStyle = `rgba(${ink.bg},${Math.min(0.85, Math.max(0, (1 - (z / R + 1) / 2) * 0.75))})`;
           g.fillRect(left, y - hh, w, hh * 2);
+          if (q < 1) {
+            // The print head: a bright edge on the unfolding strip.
+            g.fillStyle = `rgba(${ink.sig},${1 - q})`;
+            g.fillRect(left, y - hh - 1, w, 2);
+            g.fillRect(left, y + hh - 1, w, 2);
+          }
         }
       }
-
       g.globalAlpha = 1;
-      if (small) return; // each cover already carries its label; the caption would crowd the name
+
+      // Screens in flight: each lights up as it leaves the wall and spirals into its project's cover,
+      // with two echoes a beat behind it, and sparks where it lands.
+      for (const c of cells) {
+        if (t < c.t0) continue;
+        const [qx, qy, f] = centre(c.shot.card);
+        const vx = c.x + tw / 2 - qx;
+        const vy = c.y + th / 2 - qy;
+        const { spin } = c.shot;
+        for (const [lag, fade] of [[0.08, 0.15], [0.04, 0.3], [0, 1]]) {
+          const cp = io((t - c.t0 - lag) / FLY);
+          if (cp === 1 || (lag && !cp)) continue;
+          // Spiral: the offset from the cover turns as it shrinks, so screens sweep around it.
+          const turn = spin * 2.5 * cp;
+          const r = 1 - cp;
+          const x = qx + (vx * Math.cos(turn) - vy * Math.sin(turn)) * r;
+          const y = qy + (vx * Math.sin(turn) + vy * Math.cos(turn)) * r;
+          tile(c.shot, x, y, spin * cp, 1 - cp * (1 - (S * 0.3 * f) / tw), fade * (1 - ez((cp - 0.7) / 0.3)));
+        }
+        burst(qx, qy, (t - c.t0 - FLY) / 0.5, 9, S * 0.45, 2);
+      }
+      // The cover's pop: a wide ring of sparks around it.
+      for (let i = 0; i < n; i++) {
+        const [gx, gy] = centre(i);
+        burst(gx, gy, (t - beat(i) - 0.6) / 0.7, 28, S * 0.95, 2.5);
+      }
+
+      // The chalk: a dusty line draws across the screen, breaks up into the tile outlines, and fades as each screen develops.
+      const fill = Math.min(t / FILL, 1);
+      for (const d of t < COLLAPSE ? dust : []) {
+        if (d.f > fill || !cells.length) continue;
+        const c = cells[Math.floor(d.cell * cells.length)];
+        const fade = 1 - ez((t - DEVELOP - 0.3 - c.wave * 0.5) / 0.4);
+        if (fade <= 0) continue;
+        const bx = d.f * W;
+        const by = H / 2 + d.jy;
+        const p = io((t - FILL - d.f * LAUNCH) / FLIGHT);
+        const [ex, ey] = edge(c.x, c.y, tw, th, d.u);
+        g.globalAlpha = d.a * fade;
+        g.fillStyle = `rgb(${d.hot ? ink.sig : ink.fg})`;
+        g.fillRect(bx + (ex - bx) * p, by + (ey - by) * p - Math.sin(Math.PI * p) * d.arc * H * 0.3, d.size, d.size);
+      }
+
+      // Caption under the ring: the project in front and, during the intro, its screens counting up as they land.
+      // On phones it shows only during the intro; afterwards the name sits there and each cover carries its own label.
+      const tally = 1 - ez((t - LAND) / 0.4);
+      const shown = ez((t - COLLAPSE) / 0.4) * (small ? tally : 1);
+      g.globalAlpha = shown;
+      if (!shown) return;
       const front = cards[cards.length - 1];
       const fz = F / (F - R);
-      const ly = cy + ((CARD_H / 2) * cT + R * sT) * S * fz + 34;
-      g.globalAlpha = ez((t - 1.6) / 0.6);
+      const ly = cy + ((CARD_H / 2) * cT + R * sT) * S * fz + (small ? 22 : 34);
       g.font = `11px ${mono}`;
       g.textAlign = "center";
+      const name = `${reels[front.i].title} · ${reels[front.i].label}`.toUpperCase();
+      const total = projects[front.i].gallery?.length ?? 0;
+      // A backing plate so the caption stays readable over the wall.
+      const plate = g.measureText(name).width + 28;
+      g.fillStyle = `rgba(${ink.bg},${0.85 * tally})`;
+      g.fillRect(cx - plate / 2, ly - 18, plate, total ? 66 : 46);
       g.fillStyle = `rgb(${ink.sig})`;
-      g.fillText(`${pad(front.i + 1)} / ${pad(reels.length)}`, cx, ly);
+      g.fillText(`${pad(front.i + 1)} / ${pad(n)}`, cx, ly);
       g.fillStyle = `rgba(${ink.fg},.85)`;
-      g.fillText(`${reels[front.i].title} · ${reels[front.i].label}`.toUpperCase(), cx, ly + 20);
+      g.fillText(name, cx, ly + 20);
+      if (total && tally) {
+        const got = count[front.i] ? Math.round((total * landed[front.i]) / count[front.i]) : total;
+        g.globalAlpha = shown * tally;
+        g.fillStyle = `rgb(${ink.sig})`;
+        g.fillText(`${pad(got)} / ${pad(total)} SCREENS`, cx, ly + 40);
+      }
       g.textAlign = "left";
       g.globalAlpha = 1;
     };
@@ -287,7 +495,7 @@ export default function CoverReel({ animate, dark, run = 0 }: { animate: boolean
       // Paused (off-screen or reduced motion): draw once, then only again after a resize or theme change.
       if (!W || (!live.current.animate && !live.current.dirty)) return;
       live.current.dirty = false;
-      draw(still ? 30 : (now - start) / 1000);
+      draw(still ? 30 : (now - (since?.current || start)) / 1000);
     };
     raf = requestAnimationFrame(loop);
     return () => {
@@ -295,7 +503,7 @@ export default function CoverReel({ animate, dark, run = 0 }: { animate: boolean
       ro.disconnect();
       window.removeEventListener("pointermove", move);
     };
-  }, [run]);
+  }, [run, since]);
 
   return <canvas ref={ref} aria-hidden className="block size-full" />;
 }
