@@ -51,7 +51,7 @@ function BrowserCard({ src }: { src: string }) {
         ))}
       </div>
       <div className="relative aspect-[16/9]">
-        <Image src={src} alt="" fill sizes="(min-width: 768px) 32vw, 80vw" className="object-cover object-top" />
+        <Image src={src} alt="" fill sizes="(min-width: 768px) 24vw, 58vw" className="object-cover object-top" />
       </div>
     </div>
   );
@@ -61,7 +61,7 @@ function PhoneCard({ src }: { src: string }) {
   return (
     <div className="rounded-[1.1rem] bg-neutral-950 p-[3px] shadow-[0_24px_50px_-12px_rgb(0_0_0/0.6)] ring-1 ring-white/10">
       <div className="relative aspect-[9/20] overflow-hidden rounded-[0.95rem] bg-white">
-        <Image src={src} alt="" fill sizes="(min-width: 768px) 12vw, 30vw" className="object-cover object-top" />
+        <Image src={src} alt="" fill sizes="(min-width: 768px) 8vw, 20vw" className="object-cover object-top" />
       </div>
     </div>
   );
