@@ -102,6 +102,10 @@
   }
   html {
     @apply font-sans;
+  }
+  /* Smooth only for in-page link clicks (the link has focus). A page opened at /#work jumps there at once:
+     a smooth scroll on load keeps the browser from ever recording the largest paint (LCP). */
+  html:focus-within {
     scroll-behavior: smooth;
   }
   body {
@@ -156,7 +160,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html,
+  html:focus-within {
     scroll-behavior: auto;
   }
   *,
