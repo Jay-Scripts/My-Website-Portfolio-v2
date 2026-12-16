@@ -32,6 +32,19 @@
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
+  /* The hero name: a letter that has finished scrambling pops into place. */
+  --animate-pop: pop 0.38s ease-out;
+  @keyframes pop {
+    0% {
+      transform: scale(0.55);
+    }
+    60% {
+      transform: scale(1.14);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
 }
 
 /* Two themes, same structure: paper + ink by day, near-black + bone by night, one orange signal.

@@ -18,15 +18,14 @@ const ease = [0.2, 0.7, 0.2, 1] as const;
 // The reel plays its full-screen intro first; the text starts as the last project lands (just before LAND in cover-reel.tsx).
 const INTRO = 4.6;
 
-// Then the text builds: the name compiles letter by letter, then the tagline, actions and caption follow.
+// Then the text builds: the name decodes letter by letter, then the tagline, actions and facts follow.
 const T = {
-  glyph: INTRO + 0.55, // first letter starts compiling
-  stagger: 0.022, // between letters
-  flicker: 0.3, // how long a letter shows code glyphs
-  copy: INTRO + 1.25, // tagline, then buttons and facts
-  fade: INTRO + 2.05, // caption under the ring
+  glyph: INTRO + 0.55, // first letter starts scrambling
+  stagger: 0.035, // between letters
+  flicker: 0.35, // how long a letter scrambles before it lands
+  copy: INTRO + 1.5, // tagline, then buttons and facts
 };
-const GLYPHS = "{}<>/=;:_#01";
+const GLYPHS = "{}<>/=;#$%&*?01ABXZ";
 
 // "*word*" in the tagline becomes the serif accent.
 function Tagline({ text }: { text: string }) {
@@ -41,12 +40,21 @@ function Tagline({ text }: { text: string }) {
   );
 }
 
-/** The name, compiled: each letter flickers through code glyphs, then rises into place. */
+/** The name, decoded: each letter scrambles through random characters in its own place, then lands and pops. */
 function Name({ still }: { still: boolean }) {
-  const glyphs = useRef<(HTMLSpanElement | null)[]>([]);
+  const letters = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
-    if (still) return;
+    const els = letters.current.filter((el): el is HTMLSpanElement => el !== null);
+    // A letter is hidden (wait), shows a random character in its own text (scramble), then its real letter (done).
+    // While scrambling, a slot keeps its letter's width (measured as it starts, once the web font is in) so the line never jumps.
+    const set = (el: HTMLSpanElement, s: string, text: string) => {
+      if (s === "scramble" && !el.style.width) el.style.width = `${el.getBoundingClientRect().width}px`;
+      if (s === "done") el.style.width = "";
+      el.dataset.s = s;
+      el.firstChild!.nodeValue = text;
+    };
+    if (still) return void els.forEach((el) => set(el, "done", el.dataset.ch!));
     const start = performance.now();
     let raf = 0;
     let last = 0;
@@ -54,13 +62,14 @@ function Name({ still }: { still: boolean }) {
       const t = (now - start) / 1000;
       if (now - last > 55) {
         last = now;
-        glyphs.current.forEach((el, k) => {
+        els.forEach((el, k) => {
           const from = T.glyph + k * T.stagger;
-          if (el) el.textContent = t >= from && t < from + T.flicker ? GLYPHS[Math.floor(Math.random() * GLYPHS.length)] : "";
+          if (t < from || el.dataset.s === "done") return;
+          if (t < from + T.flicker) set(el, "scramble", GLYPHS[Math.floor(Math.random() * GLYPHS.length)]);
+          else set(el, "done", el.dataset.ch!);
         });
       }
-      if (t < T.glyph + glyphs.current.length * T.stagger + T.flicker) raf = requestAnimationFrame(tick);
-      else glyphs.current.forEach((el) => el && (el.textContent = ""));
+      if (els.some((el) => el.dataset.s !== "done")) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
@@ -71,7 +80,7 @@ function Name({ still }: { still: boolean }) {
     <span
       key={i}
       aria-hidden
-      className="block overflow-hidden pb-[0.06em] text-[clamp(2.75rem,12.5vw,8.5rem)] leading-[0.88] font-semibold tracking-[-0.05em]"
+      className="block pb-[0.06em] text-[clamp(2.75rem,12.5vw,8.5rem)] leading-[0.88] font-semibold tracking-[-0.05em]"
     >
       {line.split(" ").map((word, w) => (
         <Fragment key={w}>
@@ -80,21 +89,16 @@ function Name({ still }: { still: boolean }) {
             {[...word].map((ch, c) => {
               const n = k++;
               return (
-                <span key={c} className="relative inline-block">
-                  <motion.span
-                    className="inline-block"
-                    initial={still ? false : { y: "105%" }}
-                    animate={{ y: 0 }}
-                    transition={{ duration: 0.6, ease, delay: T.glyph + n * T.stagger + T.flicker - 0.1 }}
-                  >
-                    {ch}
-                  </motion.span>
-                  <span
-                    ref={(el) => {
-                      glyphs.current[n] = el;
-                    }}
-                    className="absolute inset-0 grid place-items-center font-mono text-[0.42em] font-normal tracking-normal text-signal"
-                  />
+                <span
+                  key={c}
+                  ref={(el) => {
+                    letters.current[n] = el;
+                  }}
+                  data-s="wait"
+                  data-ch={ch}
+                  className="inline-block text-center motion-safe:data-[s=wait]:opacity-0 data-[s=scramble]:text-signal motion-safe:data-[s=done]:animate-pop"
+                >
+                  {ch}
                 </span>
               );
             })}
