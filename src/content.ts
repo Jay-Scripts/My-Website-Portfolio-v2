@@ -173,6 +173,30 @@ export const projects: Project[] = [
       { role: "Public", title: "Transparency", text: "Registration details and reports that show donors and partners where support goes." },
     ]),
   },
+  {
+    slug: "grc-queue",
+    title: "GRC Queuing System",
+    kind: "Global Reciprocal Colleges",
+    problem: "Students waited in long, unordered lines at the registrar, cashier and admission offices with no idea when they would be served.",
+    built:
+      "A queuing system with a visitor kiosk, a clerk window that calls the next number, and a now-serving display with a chime. Each department gets numbered tickets in batches; the next ticket is assigned inside a locked database transaction so two windows never take the same number. Super-admins manage departments, windows, staff accounts and filterable reports with Excel export.",
+    result: "Three offices on one live queue, from kiosk to display",
+    stack: ["PHP", "MySQL", "JavaScript", "jQuery", "Tailwind CSS"],
+    year: "2025",
+    href: "https://github.com/Jay-Scripts/Grc-Queuing-System-File-Manual",
+    cover: { ground: "#24261b", accent: "#e9d68c", device: "browser", frames: [4, 3, 8] },
+    gallery: shots("grc-queue", [
+      { role: "Visitor", title: "Kiosk", text: "The welcome screen students see before they join a queue." },
+      { role: "Visitor", title: "Choose department", text: "Registrar, Cashier or Admission, read from the departments the admin set up." },
+      { role: "Visitor", title: "Ticket", text: "The ticket screen design a student sees once they have joined a department's line." },
+      { role: "Clerk", title: "Service window", text: "The clerk starts a session, then moves to the next number or calls the current one again." },
+      { role: "Display", title: "Now serving", text: "A screen in the office shows each window's current number, refreshes every second and chimes on a call." },
+      { role: "Admin", title: "Windows", text: "Every service window with its department and the clerk assigned to it." },
+      { role: "Admin", title: "Departments", text: "Offices with their ticket batch size and the image shown on the kiosk." },
+      { role: "Admin", title: "Staff accounts", text: "Super-admin and clerk accounts with hashed passwords, a department and an active status." },
+      { role: "Admin", title: "Reports", text: "Every served ticket, filterable by window, batch, date and department, with Excel export." },
+    ]),
+  },
 ];
 
 export const about = {
