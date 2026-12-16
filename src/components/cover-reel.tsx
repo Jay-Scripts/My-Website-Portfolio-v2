@@ -229,14 +229,16 @@ export default function CoverReel({
 
     let W = 0;
     let H = 0;
+    let px = 1; // canvas pixels per CSS pixel
     const fit = () => {
       const box = canvas.getBoundingClientRect();
       const d = Math.min(window.devicePixelRatio || 1, 2);
       W = box.width;
       H = box.height;
-      canvas.width = W * d;
-      canvas.height = H * d;
-      g.setTransform(d, 0, 0, d, 0, 0);
+      canvas.width = Math.round(W * d);
+      canvas.height = Math.round(H * d);
+      px = W ? canvas.width / W : d;
+      g.setTransform(px, 0, 0, H ? canvas.height / H : d, 0, 0);
       live.current.dirty = true;
     };
     fit();
@@ -458,15 +460,17 @@ export default function CoverReel({
           const z = (A[3] + B[3]) / 2;
           const y = cy + (pose(c, (j + 0.5) / STRIPS - 0.5)[1] * cT + z * sT) * S * f;
           const hh = (CARD_H / 2) * S * f * (0.5 + 0.5 * q) * grow;
-          // Whole-pixel edges: neighbouring strips meet exactly, so the dimming layer never doubles up at a seam.
-          const left = Math.round(Math.min(A[0], B[0]));
-          const w = Math.round(Math.max(A[0], B[0])) - left;
+          // Edges on whole canvas pixels (not CSS pixels: on a 2x screen those fall mid-pixel), and the image drawn on
+          // the same edges as the dimming layer: neighbouring strips meet exactly, with no gap line and no double dimming.
+          const snap = (x: number) => Math.round(x * px) / px;
+          const left = snap(Math.min(A[0], B[0]));
+          const w = snap(Math.max(A[0], B[0])) - left;
           if (!w) continue;
           // A strip whose ends have swapped is the card's back.
           if (B[0] <= A[0]) {
             g.fillStyle = reels[c.i].cover.ground;
             g.fillRect(left, y - hh, w, hh * 2);
-          } else g.drawImage(src, (j / STRIPS) * CW, 0, CW / STRIPS, CH, A[0], y - hh, w, hh * 2);
+          } else g.drawImage(src, (j / STRIPS) * CW, 0, CW / STRIPS, CH, left, y - hh, w, hh * 2);
           // Cards turning away fade toward the background.
           g.fillStyle = `rgba(${ink.bg},${Math.min(0.85, Math.max(0, (1 - (z / R + 1) / 2) * 0.75))})`;
           g.fillRect(left, y - hh, w, hh * 2);
