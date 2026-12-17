@@ -26,7 +26,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 // Intro timeline, in seconds. The chalk line draws for FILL, its left end launches first and the right end LAUNCH later,
 // each grain flies FLIGHT to a tile's outline. Screens develop from DEVELOP; from COLLAPSE each project gets one BEAT
-// (its screens fly FLY each, then its cover pops); the ring is whole at LAND. Hero's INTRO repeats COLLAPSE and BEAT: change it with them.
+// (its screens fly FLY each, then its cover pops); the ring is whole at LAND. Hero's INTRO repeats COLLAPSE, BEAT and the 5 s cap: change it with them.
 const DUST = 3000;
 const FILL = 0.4;
 const LAUNCH = 0.25;
@@ -36,6 +36,8 @@ const COLLAPSE = 2.1;
 const BEAT = 0.85;
 const FLY = 0.35;
 const LAND = COLLAPSE + BEAT * projects.length;
+// However many projects, the intro plays in at most 5 s of real time; after LAND the clock runs at normal speed.
+const SPEED = Math.max(1, LAND / 5);
 
 // A point at u (0..1) around a rectangle's edge, clockwise from the top-left corner.
 const edge = (x: number, y: number, w: number, h: number, u: number) => {
@@ -564,7 +566,8 @@ export default function CoverReel({
       // Paused (off-screen or reduced motion): draw once, then only again after a resize or theme change.
       if (!W || (!live.current.animate && !live.current.dirty)) return;
       live.current.dirty = false;
-      draw(still ? 30 : (now - (since?.current || start)) / 1000);
+      const real = (now - (since?.current || start)) / 1000;
+      draw(still ? 30 : Math.min(real * SPEED, real + LAND - LAND / SPEED));
     };
     raf = requestAnimationFrame(loop);
     return () => {

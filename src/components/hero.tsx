@@ -17,7 +17,7 @@ const ease = [0.2, 0.7, 0.2, 1] as const;
 
 // The reel plays its full-screen intro first; the text starts as the last project lands,
 // 0.9 s before LAND = COLLAPSE (2.1) + BEAT (0.85) × projects in cover-reel.tsx, so it grows with each new project.
-const INTRO = 2.1 + 0.85 * projects.length - 0.9;
+const INTRO = Math.min(2.1 + 0.85 * projects.length, 5) - 0.9;
 
 // Then the text builds: the name decodes letter by letter, then the tagline, actions and facts follow.
 const T = {
