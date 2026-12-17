@@ -145,7 +145,7 @@ export const projects: Project[] = [
     gallery: shots("smart-pos", [
       { role: "Kiosk", title: "Self-service menu", text: "Customers browse drinks by category and build their own order without queuing at the counter." },
       { role: "Kiosk", title: "Drink builder", text: "Each drink takes a size, add-ons, ice and sugar level, and the price updates with every option." },
-      { role: "Cashier", title: "Payment", text: "The cashier takes cash or e-payment on a keypad, applies discounts and sees the change due." },
+      { role: "Cashier", title: "Payment", text: "The cashier takes cash or e-payment on a keypad, applies discounts once a manager approves them, and sees the change due." },
       { role: "Cashier", title: "Receipt", text: "A printed receipt with the VAT breakdown and a QR code that leads to the rating form." },
       { role: "Barista", title: "Order queue", text: "Live tickets for every paid order. The barista marks each one served as it leaves the bar." },
       { role: "Customer display", title: "Now serving", text: "A screen in the store shows which order numbers are being prepared and which are ready." },
@@ -153,6 +153,7 @@ export const projects: Project[] = [
       { role: "Manager", title: "Overview", text: "Daily sales, transaction count, payment methods and top-selling products at a glance." },
       { role: "Manager", title: "Stock control", text: "Ingredients and add-ons with quantity and expiry status, plus restock, edit and delete." },
       { role: "Manager", title: "Stock history", text: "Every stock change is logged, including the automatic FIFO deductions made by each order." },
+      { role: "Manager", title: "Staff roles", text: "Managers give each staff member one or more roles (Barista, Cashier, Manager), and each station's login checks for its role." },
     ]),
   },
   {
@@ -178,6 +179,7 @@ export const projects: Project[] = [
       { role: "Admin", title: "Fleet", text: "Every vehicle with its live status, plus add, edit and delete for the fleet." },
       { role: "Admin", title: "Reports", text: "Penalty, maintenance and monthly sales reports, ready to print." },
       { role: "Admin", title: "Dashboard", text: "Active reservations, available cars, monthly income and the most-rented cars." },
+      { role: "Admin", title: "Accounts approval", text: "New customer accounts stay inactive until an admin checks the uploaded ID and sets them active or declines them." },
     ]),
   },
   {
