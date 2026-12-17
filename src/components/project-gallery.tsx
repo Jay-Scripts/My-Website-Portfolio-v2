@@ -20,8 +20,12 @@ export function ProjectGallery({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const modules = project.gallery ?? [];
+  const all = project.gallery ?? [];
   const still = useReducedMotion() ?? false;
+  // Each role with how many modules it opens, in gallery order.
+  const roles = [...new Map(all.map((m) => [m.role, all.filter((x) => x.role === m.role).length]))];
+  const [role, setRole] = useState<string | null>(null);
+  const modules = role ? all.filter((m) => m.role === role) : all;
   const [[index, dir], setPage] = useState<[number, number]>([0, 1]);
   const [tab, setTab] = useState<"modules" | "video">("modules");
   const rail = useRef<HTMLUListElement>(null);
@@ -76,7 +80,7 @@ export function ProjectGallery({
                     />
                   )}
                   <span className={cn("relative", tab === t && "text-primary-foreground")}>
-                    {t === "modules" ? `Modules · ${modules.length}` : "Walkthrough"}
+                    {t === "modules" ? `Modules · ${all.length}` : "Walkthrough"}
                   </span>
                 </button>
               ))}
@@ -169,6 +173,28 @@ export function ProjectGallery({
             </div>
 
             <div className="border-t px-4 pt-4 sm:px-6">
+              {roles.length > 1 && (
+                <ul aria-label="Filter modules by role" className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 font-mono text-[11px] tracking-[0.15em] uppercase">
+                  {[[null, all.length] as const, ...roles].map(([r, n]) => (
+                    <li key={r ?? "all"} className="shrink-0">
+                      <button
+                        type="button"
+                        aria-pressed={role === r}
+                        onClick={() => {
+                          setRole(r);
+                          setPage([0, 1]);
+                        }}
+                        className={cn(
+                          "min-h-11 rounded-md border px-3 transition-colors",
+                          role === r ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        {r ?? "All"} · {n}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <div aria-live="polite" className="grid gap-x-8 gap-y-1 sm:grid-cols-[auto_1fr] sm:items-baseline">
                 <p className="font-mono text-[11px] tracking-[0.15em] text-signal uppercase">
                   {String(index + 1).padStart(2, "0")} / {String(modules.length).padStart(2, "0")} · {current.role}
