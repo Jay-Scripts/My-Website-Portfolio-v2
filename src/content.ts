@@ -81,9 +81,6 @@ const shots = (slug: string, items: (Omit<Module, "src" | "mobile"> & { phone?: 
     return { ...m, src: `${base}.webp`, ...(phone && { mobile: `${base}-mobile.webp` }) };
   });
 
-// Roles that open every BloodNetwork module.
-const all = ["Admin", "Full access"];
-
 export const projects: Project[] = [
   {
     slug: "bloodnetwork-web",
@@ -97,20 +94,20 @@ export const projects: Project[] = [
     year: "2026",
     href: "https://www.bloodnetwork.net/",
     cover: { ground: "#2b0b10", accent: "#ff9b9b", device: "browser", frames: [0, 6, 11] },
-    // Roles and grants as configured in the app's Settings → Staff sub-roles. Admin and Full access open everything.
+    // Roles and grants from the app's Settings → Staff sub-roles. Admin and Full access (every module) and Default are left out.
     gallery: shots("bloodnetwork-web", [
-      { phone: true, role: "Management", access: [...all, "BloodBank Staff", "MBD Nurse", "Blood Screening Technician"], title: "Dashboard", text: "Donors, available units, expiring stock and pending requests, with donation-versus-request trends and units by blood type." },
-      { phone: true, role: "Management", access: [...all, "Phlebotomist", "Default", "MBD Nurse"], title: "Donors", text: "Every donor with blood type, eligibility and contact details, searchable and filterable. Names and contacts are blurred here." },
-      { phone: true, role: "Operations", access: [...all, "Phlebotomist", "Default", "MBD Nurse"], title: "Events", text: "Blood drives with registration rate, completion and attendance, top locations and a monthly trend." },
-      { phone: true, role: "Operations", access: [...all, "Medical Doctor", "Phlebotomist", "MBD Nurse"], title: "Health screenings", text: "Vital signs and an eligibility decision for every donor before collection; the Medical Doctor role opens only this module." },
-      { phone: true, role: "Operations", access: [...all, "MBD Medtech", "Phlebotomist", "MBD Nurse"], title: "Collection", text: "Each donation from a donor cleared at blood testing, logged as completed, low volume or unsuccessful, with who screened, tested and collected." },
-      { phone: true, role: "Operations", access: [...all, "Phlebotomist", "Blood Screening Technician"], title: "Processing", text: "Each collected unit split into components, with reactive and damaged units held back from stock." },
-      { phone: true, role: "Operations", access: [...all, "BloodBank Staff", "MBD Nurse", "Blood Screening Technician"], title: "Inventory", text: "Unit-level stock by component and blood type, with barcodes, storage locations and expiry alerts." },
-      { phone: true, role: "Operations", access: [...all, "BloodBank Staff", "MBD Nurse", "Blood Screening Technician"], title: "Blood requests", text: "Hospital requests from pending through crossmatch, release and transfusion, with stock checked against each one." },
-      { phone: true, role: "Operations", access: [...all, "BloodBank Staff", "MBD Nurse", "Blood Screening Technician"], title: "Transfusion record", text: "Each patient's reserved, transfused and incompatible units in one place." },
-      { phone: true, role: "Operations", access: [...all, "BloodBank Staff"], title: "Billing ledger", text: "Crossmatch charges batched per request, marked ready and approved for billing; only BloodBank Staff hold both billing grants." },
-      { phone: true, role: "Management", access: [...all, "BloodBank Staff", "MBD Nurse", "Blood Screening Technician"], title: "Reports", text: "Monthly donation and blood drive reports, with donor records and questionnaire PDFs to download." },
-      { phone: true, role: "Administration", access: all, title: "Staff sub-roles", text: "The access panel: admins build sub-roles from permission keys, and every page and API checks them in a request proxy." },
+      { phone: true, role: "Management", access: ["BloodBank Staff", "MBD Nurse", "Blood Screening Technician"], title: "Dashboard", text: "Donors, available units, expiring stock and pending requests, with donation-versus-request trends and units by blood type." },
+      { phone: true, role: "Management", access: ["Phlebotomist", "MBD Nurse"], title: "Donors", text: "Every donor with blood type, eligibility and contact details, searchable and filterable. Names and contacts are blurred here." },
+      { phone: true, role: "Operations", access: ["Phlebotomist", "MBD Nurse"], title: "Events", text: "Blood drives with registration rate, completion and attendance, top locations and a monthly trend." },
+      { phone: true, role: "Operations", access: ["Medical Doctor", "Phlebotomist", "MBD Nurse"], title: "Health screenings", text: "Vital signs and an eligibility decision for every donor before collection; the Medical Doctor role opens only this module." },
+      { phone: true, role: "Operations", access: ["MBD Medtech", "Phlebotomist", "MBD Nurse"], title: "Collection", text: "Each donation from a donor cleared at blood testing, logged as completed, low volume or unsuccessful, with who screened, tested and collected." },
+      { phone: true, role: "Operations", access: ["Phlebotomist", "Blood Screening Technician"], title: "Processing", text: "Each collected unit split into components, with reactive and damaged units held back from stock." },
+      { phone: true, role: "Operations", access: ["BloodBank Staff", "MBD Nurse", "Blood Screening Technician"], title: "Inventory", text: "Unit-level stock by component and blood type, with barcodes, storage locations and expiry alerts." },
+      { phone: true, role: "Operations", access: ["BloodBank Staff", "MBD Nurse", "Blood Screening Technician"], title: "Blood requests", text: "Hospital requests from pending through crossmatch, release and transfusion, with stock checked against each one." },
+      { phone: true, role: "Operations", access: ["BloodBank Staff", "MBD Nurse", "Blood Screening Technician"], title: "Transfusion record", text: "Each patient's reserved, transfused and incompatible units in one place." },
+      { phone: true, role: "Operations", access: ["BloodBank Staff"], title: "Billing ledger", text: "Crossmatch charges batched per request, marked ready and approved for billing; only BloodBank Staff hold both billing grants." },
+      { phone: true, role: "Management", access: ["BloodBank Staff", "MBD Nurse", "Blood Screening Technician"], title: "Reports", text: "Monthly donation and blood drive reports, with donor records and questionnaire PDFs to download." },
+      { phone: true, role: "Administration", access: [], title: "Staff sub-roles", text: "The access panel: admins build sub-roles from permission keys, and every page and API checks them in a request proxy." },
     ]),
   },
   {

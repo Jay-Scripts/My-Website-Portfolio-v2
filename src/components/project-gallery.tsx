@@ -209,11 +209,11 @@ export function ProjectGallery({
                   >
                     <h3 className="text-xl font-semibold tracking-[-0.02em]">{current.title}</h3>
                     <p className="mt-1 max-w-2xl text-muted-foreground">{current.text}</p>
-                    {current.access && (
+                    {current.access?.length ? (
                       <p className="mt-2 max-w-2xl font-mono text-[11px] tracking-[0.15em] text-muted-foreground uppercase">
                         Opened by {current.access.join(" · ")}
                       </p>
-                    )}
+                    ) : null}
                   </motion.div>
                 </div>
               </div>
