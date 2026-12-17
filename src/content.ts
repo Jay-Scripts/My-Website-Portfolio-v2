@@ -42,7 +42,8 @@ export const site = {
   ],
 };
 
-export type Module = { src: string; role: string; title: string; text: string };
+// `mobile`: the same screen captured on a 390 px phone, shown beside the desktop one.
+export type Module = { src: string; mobile?: string; role: string; title: string; text: string };
 
 export type Cover = {
   // Fixed colours, the same in light and dark theme (like a printed cover).
@@ -72,8 +73,12 @@ export type Project = {
   video?: string;
 };
 
-const shots = (slug: string, items: Omit<Module, "src">[]): Module[] =>
-  items.map((m, i) => ({ ...m, src: `/projects/${slug}/${slug}-${String(i + 1).padStart(2, "0")}.webp` }));
+// `phone: true` adds the "-mobile" capture of the same screen.
+const shots = (slug: string, items: (Omit<Module, "src" | "mobile"> & { phone?: boolean })[]): Module[] =>
+  items.map(({ phone, ...m }, i) => {
+    const base = `/projects/${slug}/${slug}-${String(i + 1).padStart(2, "0")}`;
+    return { ...m, src: `${base}.webp`, ...(phone && { mobile: `${base}-mobile.webp` }) };
+  });
 
 export const projects: Project[] = [
   {
@@ -203,24 +208,24 @@ export const projects: Project[] = [
     kind: "Freelance project",
     problem: "A classmate's systems architecture project needed a working enrollment system for a public high school: online forms, document uploads and a registrar side to review them.",
     built:
-      "A three-step enrollment wizard (student details, contacts, scanned requirements) that carries the LRN between steps in the session and files each student's uploads in their own folder. Students check their status by LRN and get a QR code once approved. The registrar moves applicants from pending to approved to enrolled, closes the school year in one action, promotes or repeats returning students and prints a certificate of enrollment.",
+      "A three-step enrollment wizard (student details, contacts, scanned requirements) that carries the LRN between steps in the session and files each student's uploads in their own folder. Students check their status by LRN and get a QR code once approved. The registrar moves applicants from pending to approved to enrolled, closes the school year in one action, promotes or repeats returning students and prints a certificate of enrollment. Every student and registrar screen works from a 390 px phone up to a desktop monitor.",
     result: "My first freelance build: a whole school year, from application to certificate",
     stack: ["PHP", "MySQL", "JavaScript", "HTML", "CSS"],
     year: "2024",
     cover: { ground: "#262019", accent: "#9fd99a", device: "browser", frames: [8, 3, 6] },
     gallery: shots("tsis-enrollment", [
-      { role: "Student", title: "Home", text: "The school's landing page and the way in to enrollment." },
-      { role: "Student", title: "Sign in as", text: "One screen splits students from the registrar." },
-      { role: "Student", title: "New or returning", text: "Returning students check their status; new students start the enrollment form." },
-      { role: "Student", title: "Enrollment form", text: "LRN, name, birthday and grade level; the age fills in from the birthday." },
-      { role: "Student", title: "Contacts", text: "Address, phone, email and a guardian to reach, saved against the LRN from the step before." },
-      { role: "Student", title: "Requirements", text: "Photo, Form 137, Form 138, good moral and birth certificate, uploaded into the student's own folder." },
-      { role: "Student", title: "Check status", text: "Search by LRN to see the application; an approved student gets a QR code to show the registrar." },
-      { role: "Registrar", title: "Admin menu", text: "Pending, approved, enrolled and un-enrolled students, one list each." },
-      { role: "Registrar", title: "Pending", text: "Each new application with its details and uploaded documents, approved or declined in one click." },
-      { role: "Registrar", title: "Approved", text: "Approved students, searchable by LRN, waiting to be marked enrolled." },
-      { role: "Registrar", title: "Enrolled", text: "This year's enrolled students, with certificate printing and an end-of-school-year reset." },
-      { role: "Registrar", title: "Un-enrolled", text: "After the school year closes, each returning student is promoted a grade or repeats it." },
+      { phone: true, role: "Student", title: "Home", text: "The school's landing page and the way in to enrollment." },
+      { phone: true, role: "Student", title: "Sign in as", text: "One screen splits students from the registrar." },
+      { phone: true, role: "Student", title: "New or returning", text: "Returning students check their status; new students start the enrollment form." },
+      { phone: true, role: "Student", title: "Enrollment form", text: "LRN, name, birthday and grade level; the age fills in from the birthday." },
+      { phone: true, role: "Student", title: "Contacts", text: "Address, phone, email and a guardian to reach, saved against the LRN from the step before." },
+      { phone: true, role: "Student", title: "Requirements", text: "Photo, Form 137, Form 138, good moral and birth certificate, uploaded into the student's own folder." },
+      { phone: true, role: "Student", title: "Check status", text: "Search by LRN to see the application; an approved student gets a QR code to show the registrar." },
+      { phone: true, role: "Registrar", title: "Admin menu", text: "Pending, approved, enrolled and un-enrolled students, one list each." },
+      { phone: true, role: "Registrar", title: "Pending", text: "Each new application with its details and uploaded documents, approved or declined in one click." },
+      { phone: true, role: "Registrar", title: "Approved", text: "Approved students, searchable by LRN, waiting to be marked enrolled." },
+      { phone: true, role: "Registrar", title: "Enrolled", text: "This year's enrolled students, with certificate printing and an end-of-school-year reset." },
+      { phone: true, role: "Registrar", title: "Un-enrolled", text: "After the school year closes, each returning student is promoted a grade or repeats it." },
       { role: "Registrar", title: "Certificate", text: "A certificate of enrollment generated from the student's record, ready to sign and print." },
     ]),
   },

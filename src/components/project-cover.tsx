@@ -155,6 +155,24 @@ export function ProjectCover({
       {frames.length > 0 && (
         <>
           <Deck frames={frames} phone={cover.device === "phone"} front={front} still={still} hover={hover} />
+          {/* Web apps with phone captures: the front screen's phone view stands in front of the deck. */}
+          {cover.device === "browser" && frames.some((m) => m.mobile) && (
+            <div className="absolute right-[9%] bottom-[9%] z-10 w-[15%]">
+              {frames.map((m, i) =>
+                m.mobile ? (
+                  <motion.div
+                    key={m.mobile}
+                    className={i === frames.findIndex((f) => f.mobile) ? "relative" : "absolute inset-0"}
+                    initial={false}
+                    animate={{ opacity: i === front ? 1 : 0, y: hover ? "-4%" : "0%" }}
+                    transition={still ? { duration: 0 } : { duration: 0.9, ease }}
+                  >
+                    <PhoneCard src={m.mobile} />
+                  </motion.div>
+                ) : null
+              )}
+            </div>
+          )}
           {/* The module in front, ticking with the deck. */}
           <span aria-hidden className="absolute top-4 right-4 overflow-hidden text-right font-mono text-[10px] tracking-[0.2em] uppercase">
             <motion.span

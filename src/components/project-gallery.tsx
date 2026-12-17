@@ -120,16 +120,31 @@ export function ProjectGallery({
                     if (info.offset.x < -80) go(index + 1);
                     if (info.offset.x > 80) go(index - 1);
                   }}
-                  className="absolute inset-0 cursor-grab p-3 active:cursor-grabbing sm:p-6"
+                  className="absolute inset-0 flex cursor-grab items-center justify-center gap-6 p-3 active:cursor-grabbing sm:p-6"
                 >
-                  <Image
-                    src={current.src}
-                    alt={`${project.title}: ${current.role}, ${current.title}`}
-                    fill
-                    sizes="(min-width: 1152px) 1100px, 100vw"
-                    className="pointer-events-none object-contain p-3 drop-shadow-xl sm:p-6"
-                    priority
-                  />
+                  {/* With a phone capture: both side by side; on a phone screen only the phone one. */}
+                  <div className={cn("relative h-full min-w-0 flex-1", current.mobile && "hidden sm:block")}>
+                    <Image
+                      src={current.src}
+                      alt={`${project.title}: ${current.role}, ${current.title}${current.mobile ? " on desktop" : ""}`}
+                      fill
+                      sizes="(min-width: 1152px) 1100px, 100vw"
+                      className="pointer-events-none object-contain drop-shadow-xl"
+                      priority
+                    />
+                  </div>
+                  {current.mobile && (
+                    <div className="relative aspect-[390/844] h-full shrink-0">
+                      <Image
+                        src={current.mobile}
+                        alt={`${project.title}: ${current.role}, ${current.title} on a phone`}
+                        fill
+                        sizes="(min-width: 640px) 260px, 60vw"
+                        className="pointer-events-none rounded-[10px] object-contain drop-shadow-xl"
+                        priority
+                      />
+                    </div>
+                  )}
                 </motion.div>
               </AnimatePresence>
 
