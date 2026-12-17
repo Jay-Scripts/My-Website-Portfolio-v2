@@ -35,8 +35,10 @@ export const site = {
     "PostgreSQL",
     "PHP",
     "MySQL",
+    "Drizzle ORM",
     "Expo React Native",
     "Tailwind CSS",
+    "Playwright",
     "Responsive web design",
     "REST APIs",
   ],
@@ -190,9 +192,9 @@ export const projects: Project[] = [
     kind: "Freelance project",
     problem: "Bookings, vehicles and payments were tracked apart, so rental records clashed.",
     built:
-      "Role-based system for customers, admins and rental agents with live vehicle availability, an admin analytics dashboard and email confirmations through Nodemailer.",
+      "Role-based system for customers, admins and rental agents with live vehicle availability, an admin analytics dashboard and email confirmations through PHPMailer.",
     result: "Three role-based apps sharing one booking lifecycle",
-    stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS", "Nodemailer"],
+    stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS", "PHPMailer", "Dompdf"],
     year: "2025",
     cover: { ground: "#13212b", accent: "#f2996b", device: "browser", frames: [0, 3, 14] },
     video: "/videos/car-rental.mp4",
@@ -312,10 +314,20 @@ export const about = {
   text: "I'm a full-stack developer from Manila. I build the whole feature: the schema, the API, and an interface that works as well on a budget phone as on a wide monitor. Four years at a support desk is why I design screens that don't need one.",
   portrait: "/portrait.png",
   stack: [
-    { group: "Frontend", items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "shadcn/ui"] },
-    { group: "Backend & data", items: ["Supabase", "PostgreSQL", "Node.js", "REST APIs", "PHP & MySQL"] },
-    { group: "Mobile", items: ["Expo", "React Native", "Mobile-first CSS"] },
-    { group: "Workflow", items: ["Git & GitHub", "Agile sprints", "Vercel", "Claude Code"] },
+    // Only what a shipped project uses (see each project's `stack`).
+    {
+      group: "Frontend",
+      items: ["TypeScript", "JavaScript", "React", "Next.js", "Expo React Native", "Tailwind CSS", "shadcn/ui", "HTML & CSS", "jQuery", "Chart.js & Recharts"],
+    },
+    {
+      group: "Backend",
+      items: ["Node.js", "PHP", "REST APIs", "Supabase Auth", "Role-based access", "PayPal & Xendit", "Resend & PHPMailer", "Dompdf"],
+    },
+    { group: "Database", items: ["PostgreSQL", "Supabase", "Neon", "MySQL", "Drizzle ORM", "Schema design"] },
+    {
+      group: "Tools",
+      items: ["Git & GitHub", "VS Code", "Vercel", "Vitest & Playwright", "ESLint & Prettier", "Android Studio", "Claude Code", "Agile sprints"],
+    },
   ],
   education: {
     degree: "BS Information Technology",
