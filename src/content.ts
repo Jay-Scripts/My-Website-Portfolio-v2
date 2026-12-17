@@ -35,7 +35,6 @@ export const site = {
     "PostgreSQL",
     "PHP",
     "MySQL",
-    "Drizzle ORM",
     "Expo React Native",
     "Tailwind CSS",
     "Playwright",
@@ -241,7 +240,7 @@ export const projects: Project[] = [
     built:
       "A rebuild in Next.js and TypeScript with online giving through PayPal and Xendit (one-time, monthly and annual), payment webhooks stored in Postgres, a contact form sent through Resend, a live Facebook feed and impact numbers read from a Google Sheet. Every page works from a 390 px phone up to a desktop monitor.",
     result: "WordPress replaced by a Next.js site that takes donations, live at littlearkfoundation.org",
-    stack: ["Next.js", "TypeScript", "Tailwind CSS", "PostgreSQL", "Drizzle ORM", "PayPal & Xendit"],
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "PostgreSQL", "PayPal & Xendit"],
     year: "2026",
     href: "https://www.littlearkfoundation.org/",
     cover: { ground: "#0f2a1d", accent: "#9fe8bf", device: "browser", label: "Website" },
@@ -323,10 +322,10 @@ export const about = {
       group: "Backend",
       items: ["Node.js", "PHP", "REST APIs", "Supabase Auth", "Role-based access", "PayPal & Xendit", "Resend & PHPMailer", "Dompdf"],
     },
-    { group: "Database", items: ["PostgreSQL", "Supabase", "Neon", "MySQL", "Drizzle ORM", "Schema design"] },
+    { group: "Database", items: ["PostgreSQL", "Supabase", "MySQL", "Schema design"] },
     {
       group: "Tools",
-      items: ["Git & GitHub", "VS Code", "Vercel", "Vitest & Playwright", "ESLint & Prettier", "Android Studio", "Claude Code", "Agile sprints"],
+      items: ["Git & GitHub", "VS Code", "Vercel", "Vitest & Playwright", "ESLint & Prettier", "Android Studio", "Claude Code", "Codex", "Agile sprints"],
     },
   ],
   education: {
