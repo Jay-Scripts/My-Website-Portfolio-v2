@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -13,10 +13,13 @@ const ease = [0.2, 0.7, 0.2, 1] as const;
 
 export function ProjectGallery({
   project,
+  from,
   open,
   onOpenChange,
 }: {
   project: Project;
+  /** The clicked cover's box: the pop-up grows out of it. */
+  from?: DOMRect;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -27,7 +30,8 @@ export function ProjectGallery({
   const roles = [...new Set(all.flatMap((m) => m.access ?? [m.role]))].map((r) => [r, all.filter((m) => opens(m, r)).length] as const);
   const [role, setRole] = useState<string | null>(null);
   const modules = role ? all.filter((m) => opens(m, role)) : all;
-  const [[index, dir], setPage] = useState<[number, number]>([0, 1]);
+  // dir 0 = the first screen after opening: it pops up instead of sliding.
+  const [[index, dir], setPage] = useState<[number, number]>([0, 0]);
   const [tab, setTab] = useState<"modules" | "video">("modules");
   const rail = useRef<HTMLUListElement>(null);
   const current = modules[index];
@@ -42,12 +46,34 @@ export function ProjectGallery({
     rail.current?.children[index]?.scrollIntoView({ block: "nearest", inline: "center", behavior: still ? "auto" : "smooth" });
   }, [index, still]);
 
+  // The pop-up starts as the cover, on top of it, and springs to its own size and place.
+  const grow = useCallback(
+    (el: HTMLElement | null) => {
+      if (!el || !from || still) return;
+      const r = el.getBoundingClientRect();
+      animate(
+        el,
+        {
+          x: [from.left + from.width / 2 - (r.left + r.width / 2), 0],
+          y: [from.top + from.height / 2 - (r.top + r.height / 2), 0],
+          scale: [from.width / r.width, 1],
+          opacity: [0.4, 1],
+        },
+        { type: "spring", bounce: 0.18, duration: 0.65 }
+      );
+    },
+    [from, still]
+  );
+
   if (!current) return null;
   const phone = project.cover.device === "phone";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        ref={grow}
+        // Its own open animation would fight the grow; closing keeps the stock fade.
+        style={open && from && !still ? { animation: "none" } : undefined}
         className="flex h-[min(94svh,900px)] max-w-[calc(100%-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-6xl"
         onKeyDown={(e) => {
           if (tab !== "modules") return;
@@ -105,19 +131,20 @@ export function ProjectGallery({
         ) : (
           <>
             <div className="relative min-h-0 flex-1 overflow-hidden bg-muted">
-              <AnimatePresence initial={false} custom={dir} mode="popLayout">
+              <AnimatePresence custom={dir} mode="popLayout">
                 <motion.div
                   key={current.src}
                   custom={dir}
                   variants={{
-                    enter: (d: number) => ({ x: `${d * 18}%`, opacity: 0, scale: 0.97 }),
-                    center: { x: 0, opacity: 1, scale: 1 },
+                    enter: (d: number) =>
+                      d ? { x: `${d * 18}%`, opacity: 0, scale: 0.97 } : { y: "12%", opacity: 0, scale: 0.6, rotate: -3 },
+                    center: { x: 0, y: 0, rotate: 0, opacity: 1, scale: 1 },
                     exit: (d: number) => ({ x: `${d * -18}%`, opacity: 0, scale: 0.97 }),
                   }}
                   initial="enter"
                   animate="center"
                   exit="exit"
-                  transition={{ duration: still ? 0 : 0.45, ease }}
+                  transition={still ? { duration: 0 } : dir ? { duration: 0.45, ease } : { type: "spring", bounce: 0.35, duration: 0.7, delay: 0.25 }}
                   drag="x"
                   dragConstraints={{ left: 0, right: 0 }}
                   dragElastic={0.2}
@@ -220,7 +247,14 @@ export function ProjectGallery({
 
               <ul ref={rail} aria-label="Modules" className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-4">
                 {modules.map((m, i) => (
-                  <li key={m.src} className="shrink-0">
+                  <motion.li
+                    key={m.src}
+                    className="shrink-0"
+                    // The rail deals itself in after the main screen lands.
+                    initial={still ? false : { opacity: 0, y: 24, scale: 0.7 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ type: "spring", bounce: 0.4, duration: 0.5, delay: 0.45 + Math.min(i, 12) * 0.035 }}
+                  >
                     <button
                       type="button"
                       onClick={() => go(i)}
@@ -241,7 +275,7 @@ export function ProjectGallery({
                         />
                       )}
                     </button>
-                  </li>
+                  </motion.li>
                 ))}
               </ul>
             </div>
