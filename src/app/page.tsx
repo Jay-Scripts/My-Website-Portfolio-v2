@@ -6,7 +6,7 @@ import { Hero } from "@/components/hero";
 import { ProjectShowcase } from "@/components/project-showcase";
 import { ResponsivePlayground } from "@/components/responsive-playground";
 import { SiteHeader } from "@/components/site-header";
-import { StackTower } from "@/components/stack-tower";
+import { StackDrawing } from "@/components/stack-drawing";
 import { about, certificates, experience, journey, practices, projects, site } from "@/content";
 import { cn } from "@/lib/utils";
 
@@ -188,7 +188,6 @@ export default function Home() {
             </figure>
             <div className="md:col-span-8">
               <p className="font-serif text-2xl leading-snug italic md:text-3xl">{about.text}</p>
-              <StackTower groups={about.stack} />
               <div className="mt-12 border-t pt-6">
                 <h3 className="font-mono text-xs tracking-[0.15em] text-signal uppercase">Education</h3>
                 <p className="mt-3 text-xl font-semibold">{about.education.degree}</p>
@@ -197,6 +196,14 @@ export default function Home() {
                 </p>
               </div>
             </div>
+          </div>
+
+          <div className="mt-20 border-t pt-6 sm:mt-28">
+            <h3 className="font-mono text-xs tracking-[0.15em] text-signal uppercase">The stack</h3>
+            <p className="mt-3 mb-12 max-w-2xl font-serif text-2xl leading-snug italic md:text-3xl">
+              Built from the ground up: tools at the base, the screen on top.
+            </p>
+            <StackDrawing groups={about.stack} />
           </div>
         </section>
 
