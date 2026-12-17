@@ -22,10 +22,11 @@ export function ProjectGallery({
 }) {
   const all = project.gallery ?? [];
   const still = useReducedMotion() ?? false;
+  const opens = (m: (typeof all)[number], r: string) => (m.access ?? [m.role]).includes(r);
   // Each role with how many modules it opens, in gallery order.
-  const roles = [...new Map(all.map((m) => [m.role, all.filter((x) => x.role === m.role).length]))];
+  const roles = [...new Set(all.flatMap((m) => m.access ?? [m.role]))].map((r) => [r, all.filter((m) => opens(m, r)).length] as const);
   const [role, setRole] = useState<string | null>(null);
-  const modules = role ? all.filter((m) => m.role === role) : all;
+  const modules = role ? all.filter((m) => opens(m, role)) : all;
   const [[index, dir], setPage] = useState<[number, number]>([0, 1]);
   const [tab, setTab] = useState<"modules" | "video">("modules");
   const rail = useRef<HTMLUListElement>(null);
@@ -208,6 +209,11 @@ export function ProjectGallery({
                   >
                     <h3 className="text-xl font-semibold tracking-[-0.02em]">{current.title}</h3>
                     <p className="mt-1 max-w-2xl text-muted-foreground">{current.text}</p>
+                    {current.access && (
+                      <p className="mt-2 max-w-2xl font-mono text-[11px] tracking-[0.15em] text-muted-foreground uppercase">
+                        Opened by {current.access.join(" · ")}
+                      </p>
+                    )}
                   </motion.div>
                 </div>
               </div>
