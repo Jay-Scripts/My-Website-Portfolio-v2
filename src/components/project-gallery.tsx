@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -13,13 +13,10 @@ const ease = [0.2, 0.7, 0.2, 1] as const;
 
 export function ProjectGallery({
   project,
-  from,
   open,
   onOpenChange,
 }: {
   project: Project;
-  /** The clicked cover's box: the pop-up grows out of it. */
-  from?: DOMRect;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -46,34 +43,12 @@ export function ProjectGallery({
     rail.current?.children[index]?.scrollIntoView({ block: "nearest", inline: "center", behavior: still ? "auto" : "smooth" });
   }, [index, still]);
 
-  // The pop-up starts as the cover, on top of it, and springs to its own size and place.
-  const grow = useCallback(
-    (el: HTMLElement | null) => {
-      if (!el || !from || still) return;
-      const r = el.getBoundingClientRect();
-      animate(
-        el,
-        {
-          x: [from.left + from.width / 2 - (r.left + r.width / 2), 0],
-          y: [from.top + from.height / 2 - (r.top + r.height / 2), 0],
-          scale: [from.width / r.width, 1],
-          opacity: [0.4, 1],
-        },
-        { type: "spring", bounce: 0.18, duration: 0.65 }
-      );
-    },
-    [from, still]
-  );
-
   if (!current) return null;
   const phone = project.cover.device === "phone";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        ref={grow}
-        // Its own open animation would fight the grow; closing keeps the stock fade.
-        style={open && from && !still ? { animation: "none" } : undefined}
         className="flex h-[min(94svh,900px)] max-w-[calc(100%-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-6xl"
         onKeyDown={(e) => {
           if (tab !== "modules") return;

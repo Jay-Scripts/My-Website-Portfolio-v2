@@ -1,7 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { useReducedMotion } from "motion/react";
+import { GalleryLaunch } from "@/components/gallery-launch";
 import { coverLabel, ProjectCover } from "@/components/project-cover";
 import type { Project } from "@/content";
 
@@ -11,8 +13,13 @@ const ProjectGallery = dynamic(() => import("@/components/project-gallery").then
 // Cover + its gallery pop-up. Sits above the row's stretched GitHub link (z-10).
 export function ProjectShowcase({ project, index }: { project: Project; index: number }) {
   const [open, setOpen] = useState(false);
-  // Where the cover was when clicked; a new one per open also remounts the gallery so its intro replays.
+  // Where the cover was when clicked (the screens launch from there); each open remounts the gallery so its intro replays.
   const [[from, opens], setFrom] = useState<[DOMRect | null, number]>([null, 0]);
+  // The screens' flight out of the cover; the gallery opens when they land. Skipped under reduced motion.
+  const [launching, setLaunching] = useState(false);
+  const still = useReducedMotion() ?? false;
+  const landed = useCallback(() => setOpen(true), []);
+  const done = useCallback(() => setLaunching(false), []);
   return (
     <div className="relative z-10">
       <ProjectCover
@@ -21,10 +28,20 @@ export function ProjectShowcase({ project, index }: { project: Project; index: n
         index={String(index + 1).padStart(2, "0")}
         label={coverLabel(project)}
         title={project.title}
-        onOpen={project.gallery ? (r) => (setFrom([r, opens + 1]), setOpen(true)) : undefined}
+        onOpen={project.gallery ? (r) => (setFrom([r, opens + 1]), still ? setOpen(true) : setLaunching(true)) : undefined}
       />
       {project.gallery && from && (
-        <ProjectGallery key={opens} project={project} from={from} open={open} onOpenChange={setOpen} />
+        // Mounted (closed) at the click, so its code loads while the screens are in flight.
+        <ProjectGallery key={opens} project={project} open={open} onOpenChange={setOpen} />
+      )}
+      {project.gallery && from && launching && (
+        <GalleryLaunch
+          from={from}
+          modules={project.gallery}
+          phone={project.cover.device === "phone"}
+          onLanded={landed}
+          onDone={done}
+        />
       )}
     </div>
   );
