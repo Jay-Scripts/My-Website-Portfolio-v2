@@ -55,6 +55,13 @@ motion, and one 2D-canvas scene in the hero (`cover-reel.tsx`, the project cover
 - Text contrast at least 4.5:1 in both themes. Check new colours before using them.
 - No purple/violet gradients, glassmorphism or emoji bullets.
 
+## Git
+
+- Commit straight on `main` (no branches, no PRs), conventional messages with a scope
+  (`feat(work)`, `fix(hero)`). No Claude / Co-Authored-By attribution.
+- **Never push until the owner has previewed the change and says "push".** Commit, then stop and
+  say it is ready to preview (`npm run dev`), listing what is unpushed (`git log origin/main..main`).
+
 ## Before calling a change done
 
 1. `npm run lint` and `npm run build` pass.

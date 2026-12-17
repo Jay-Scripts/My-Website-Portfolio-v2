@@ -3,9 +3,11 @@
 import { useRef, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
+import { useLenis } from "lenis/react";
 import { Menu, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { glide } from "@/components/smooth-scroll";
 import { site } from "@/content";
 
 export const nav = [
@@ -68,11 +70,12 @@ function ThemeToggle() {
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const target = useRef<string | null>(null);
+  const lenis = useLenis();
 
   // Scroll after the sheet has closed, so its scroll lock can't undo the jump.
   const afterClose = (isOpen: boolean) => {
     if (isOpen || !target.current) return;
-    document.getElementById(target.current)?.scrollIntoView();
+    lenis?.scrollTo(`#${target.current}`, glide);
     history.replaceState(null, "", `#${target.current}`);
     target.current = null;
   };
