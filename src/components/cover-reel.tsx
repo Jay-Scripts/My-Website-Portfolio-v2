@@ -26,7 +26,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 // Intro timeline, in seconds. The chalk line draws for FILL, its left end launches first and the right end LAUNCH later,
 // each grain flies FLIGHT to a tile's outline. Screens develop from DEVELOP; from COLLAPSE each project gets one BEAT
-// (its screens fly FLY each, then its cover pops); the ring is whole at LAND. Keep Hero's INTRO a little before LAND.
+// (its screens fly FLY each, then its cover pops); the ring is whole at LAND. Hero's INTRO repeats COLLAPSE and BEAT: change it with them.
 const DUST = 3000;
 const FILL = 0.4;
 const LAUNCH = 0.25;
