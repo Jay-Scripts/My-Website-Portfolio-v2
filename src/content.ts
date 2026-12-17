@@ -111,7 +111,6 @@ export const projects: Project[] = [
     result: "Five interfaces kept in sync on one live order flow",
     stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS", "Chart.js"],
     year: "2025",
-    href: "https://github.com/Jay-Scripts/CAPSTONE-SMART-POS",
     cover: { ground: "#2a1b12", accent: "#f3c58f", device: "browser", frames: [0, 4, 7] },
     video: "/videos/smart-pos.mp4",
     gallery: shots("smart-pos", [
@@ -137,7 +136,6 @@ export const projects: Project[] = [
     result: "Three role-based apps sharing one booking lifecycle",
     stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS", "Nodemailer"],
     year: "2025",
-    href: "https://github.com/Jay-Scripts/CAR-RENTAL-SYSTEM-",
     cover: { ground: "#13212b", accent: "#f2996b", device: "browser", frames: [0, 1, 9] },
     video: "/videos/car-rental.mp4",
     gallery: shots("car-rental", [
@@ -163,7 +161,7 @@ export const projects: Project[] = [
     result: "WordPress replaced by a Next.js site that takes donations, live at littlearkfoundation.org",
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "PostgreSQL", "Drizzle ORM", "PayPal & Xendit"],
     year: "2026",
-    href: "https://github.com/Jay-Scripts/LAF-Website-Modernization",
+    href: "https://www.littlearkfoundation.org/",
     cover: { ground: "#0f2a1d", accent: "#9fe8bf", device: "browser", label: "Website" },
     gallery: shots("laf", [
       { phone: true, role: "Public", title: "Home", text: "A full-bleed hero with the foundation's promise and a Give Hope button in every header." },
@@ -188,7 +186,6 @@ export const projects: Project[] = [
     result: "Three offices on one live queue, from kiosk to display",
     stack: ["PHP", "MySQL", "JavaScript", "jQuery", "Tailwind CSS"],
     year: "2025",
-    href: "https://github.com/Jay-Scripts/Grc-Queuing-System-File-Manual",
     cover: { ground: "#24261b", accent: "#e9d68c", device: "browser", frames: [4, 3, 8] },
     gallery: shots("grc-queue", [
       { role: "Visitor", title: "Kiosk", text: "The welcome screen students see before they join a queue." },
