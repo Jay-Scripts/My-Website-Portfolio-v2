@@ -6,6 +6,7 @@ import { Hero } from "@/components/hero";
 import { ProjectShowcase } from "@/components/project-showcase";
 import { ResponsivePlayground } from "@/components/responsive-playground";
 import { SiteHeader } from "@/components/site-header";
+import { StackTower } from "@/components/stack-tower";
 import { about, certificates, experience, journey, practices, projects, site } from "@/content";
 import { cn } from "@/lib/utils";
 
@@ -173,7 +174,7 @@ export default function Home() {
           </ol>
         </section>
 
-        <section id="about" aria-labelledby="about-title" className="wrap py-20 sm:py-32">
+        <section id="about" aria-labelledby="about-title" className="wrap overflow-x-clip py-20 sm:py-32">
           <SectionHead id="about-title" index="04" title="About" />
           <div className="grid gap-10 md:grid-cols-12 md:gap-16">
             <figure className="relative mx-auto aspect-[4/5] w-full max-w-xs overflow-hidden rounded-md bg-card md:col-span-4 md:max-w-none">
@@ -187,18 +188,7 @@ export default function Home() {
             </figure>
             <div className="md:col-span-8">
               <p className="font-serif text-2xl leading-snug italic md:text-3xl">{about.text}</p>
-              <dl className="mt-12 grid grid-cols-2 gap-8 lg:grid-cols-4">
-                {about.stack.map((g) => (
-                  <div key={g.group}>
-                    <dt className="mb-3 font-mono text-xs tracking-[0.15em] text-signal uppercase">{g.group}</dt>
-                    {g.items.map((item) => (
-                      <dd key={item} className="text-muted-foreground">
-                        {item}
-                      </dd>
-                    ))}
-                  </div>
-                ))}
-              </dl>
+              <StackTower groups={about.stack} />
               <div className="mt-12 border-t pt-6">
                 <h3 className="font-mono text-xs tracking-[0.15em] text-signal uppercase">Education</h3>
                 <p className="mt-3 text-xl font-semibold">{about.education.degree}</p>
