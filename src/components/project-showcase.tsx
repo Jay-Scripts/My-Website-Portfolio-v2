@@ -16,10 +16,12 @@ export function ProjectShowcase({ project, index }: { project: Project; index: n
   // Where the cover was when clicked (the screens launch from there); each open remounts the gallery so its intro replays.
   const [[from, opens], setFrom] = useState<[DOMRect | null, number]>([null, 0]);
   // The screens' flight out of the cover; the gallery opens when they land. Skipped under reduced motion.
-  const [launching, setLaunching] = useState(false);
+  const [launching, setLaunching] = useState<false | "open" | "close">(false);
   const still = useReducedMotion() ?? false;
   const landed = useCallback(() => setOpen(true), []);
   const done = useCallback(() => setLaunching(false), []);
+  // Closing sends the screens back home into the cover.
+  const change = useCallback((o: boolean) => (setOpen(o), !o && !still && setLaunching("close")), [still]);
   return (
     <div className="relative z-10">
       <ProjectCover
@@ -28,14 +30,16 @@ export function ProjectShowcase({ project, index }: { project: Project; index: n
         index={String(index + 1).padStart(2, "0")}
         label={coverLabel(project)}
         title={project.title}
-        onOpen={project.gallery ? (r) => (setFrom([r, opens + 1]), still ? setOpen(true) : setLaunching(true)) : undefined}
+        onOpen={project.gallery ? (r) => (setFrom([r, opens + 1]), still ? setOpen(true) : setLaunching("open")) : undefined}
       />
       {project.gallery && from && (
         // Mounted (closed) at the click, so its code loads while the screens are in flight.
-        <ProjectGallery key={opens} project={project} open={open} onOpenChange={setOpen} />
+        <ProjectGallery key={opens} project={project} pop={!still} open={open} onOpenChange={change} />
       )}
       {project.gallery && from && launching && (
         <GalleryLaunch
+          key={launching}
+          closing={launching === "close"}
           from={from}
           modules={project.gallery}
           phone={project.cover.device === "phone"}

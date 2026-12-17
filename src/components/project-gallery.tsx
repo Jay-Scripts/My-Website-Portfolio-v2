@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -13,10 +13,13 @@ const ease = [0.2, 0.7, 0.2, 1] as const;
 
 export function ProjectGallery({
   project,
+  pop,
   open,
   onOpenChange,
 }: {
   project: Project;
+  /** Opened by the screens' burst: pop in with a bounce instead of the stock fade. */
+  pop?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -43,12 +46,22 @@ export function ProjectGallery({
     rail.current?.children[index]?.scrollIntoView({ block: "nearest", inline: "center", behavior: still ? "auto" : "smooth" });
   }, [index, still]);
 
+  const popIn = useCallback(
+    (el: HTMLElement | null) => {
+      if (el && pop && !still) animate(el, { scale: [0.55, 1], opacity: [0, 1] }, { type: "spring", bounce: 0.45, duration: 0.6 });
+    },
+    [pop, still]
+  );
+
   if (!current) return null;
   const phone = project.cover.device === "phone";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        ref={popIn}
+        // Its own open animation would fight the pop; closing keeps the stock fade.
+        style={open && pop && !still ? { animation: "none" } : undefined}
         className="flex h-[min(94svh,900px)] max-w-[calc(100%-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-6xl"
         onKeyDown={(e) => {
           if (tab !== "modules") return;
