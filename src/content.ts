@@ -197,6 +197,33 @@ export const projects: Project[] = [
       { role: "Admin", title: "Reports", text: "Every served ticket, filterable by window, batch, date and department, with Excel export." },
     ]),
   },
+  {
+    slug: "tsis-enrollment",
+    title: "TSIS Enrollment System",
+    kind: "Freelance project",
+    problem: "A classmate's systems architecture project needed a working enrollment system for a public high school: online forms, document uploads and a registrar side to review them.",
+    built:
+      "A three-step enrollment wizard (student details, contacts, scanned requirements) that carries the LRN between steps in the session and files each student's uploads in their own folder. Students check their status by LRN and get a QR code once approved. The registrar moves applicants from pending to approved to enrolled, closes the school year in one action, promotes or repeats returning students and prints a certificate of enrollment.",
+    result: "My first freelance build: a whole school year, from application to certificate",
+    stack: ["PHP", "MySQL", "JavaScript", "HTML", "CSS"],
+    year: "2024",
+    cover: { ground: "#262019", accent: "#9fd99a", device: "browser", frames: [8, 3, 6] },
+    gallery: shots("tsis-enrollment", [
+      { role: "Student", title: "Home", text: "The school's landing page and the way in to enrollment." },
+      { role: "Student", title: "Sign in as", text: "One screen splits students from the registrar." },
+      { role: "Student", title: "New or returning", text: "Returning students check their status; new students start the enrollment form." },
+      { role: "Student", title: "Enrollment form", text: "LRN, name, birthday and grade level; the age fills in from the birthday." },
+      { role: "Student", title: "Contacts", text: "Address, phone, email and a guardian to reach, saved against the LRN from the step before." },
+      { role: "Student", title: "Requirements", text: "Photo, Form 137, Form 138, good moral and birth certificate, uploaded into the student's own folder." },
+      { role: "Student", title: "Check status", text: "Search by LRN to see the application; an approved student gets a QR code to show the registrar." },
+      { role: "Registrar", title: "Admin menu", text: "Pending, approved, enrolled and un-enrolled students, one list each." },
+      { role: "Registrar", title: "Pending", text: "Each new application with its details and uploaded documents, approved or declined in one click." },
+      { role: "Registrar", title: "Approved", text: "Approved students, searchable by LRN, waiting to be marked enrolled." },
+      { role: "Registrar", title: "Enrolled", text: "This year's enrolled students, with certificate printing and an end-of-school-year reset." },
+      { role: "Registrar", title: "Un-enrolled", text: "After the school year closes, each returning student is promoted a grade or repeats it." },
+      { role: "Registrar", title: "Certificate", text: "A certificate of enrollment generated from the student's record, ready to sign and print." },
+    ]),
+  },
 ];
 
 export const about = {
