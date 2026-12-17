@@ -82,14 +82,38 @@ const shots = (slug: string, items: (Omit<Module, "src" | "mobile"> & { phone?: 
 
 export const projects: Project[] = [
   {
-    slug: "bloodnetwork",
+    slug: "bloodnetwork-web",
     title: "BloodNetwork.net",
+    kind: "Internship · Little Ark Foundation",
+    problem: "Blood banks needed one record of every unit, from the donor's screening to the patient's transfusion, shared by every staff role.",
+    built:
+      "A multi-tenant blood-bank system in Next.js and Supabase, built with a small team: donor registration and eligibility, health screening, collection, component processing, barcoded inventory with expiry alerts, hospital requests with crossmatching, billing and transfusion records. Staff permissions are checked in a request proxy, every change lands in a tenant-scoped audit log, and every screen works from a 390 px phone up to a desktop monitor.",
+    result: "Donor to transfusion in one system, live at bloodnetwork.net",
+    stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "Tailwind CSS", "Vitest & Playwright"],
+    year: "2026",
+    href: "https://www.bloodnetwork.net/",
+    cover: { ground: "#2b0b10", accent: "#ff9b9b", device: "browser", frames: [0, 4, 3] },
+    gallery: shots("bloodnetwork-web", [
+      { phone: true, role: "Staff", title: "Dashboard", text: "Donors, available units, expiring stock and pending requests, with donation-versus-request trends and units by blood type." },
+      { phone: true, role: "Staff", title: "Donors", text: "Every donor with blood type, eligibility and contact details, searchable and filterable. Names and contacts are blurred here." },
+      { phone: true, role: "Staff", title: "Events", text: "Blood drives with registration rate, completion and attendance, top locations and a monthly trend." },
+      { phone: true, role: "Lab", title: "Processing", text: "Each collected unit split into components, with reactive and damaged units held back from stock." },
+      { phone: true, role: "Lab", title: "Inventory", text: "Unit-level stock by component and blood type, with barcodes, storage locations and expiry alerts." },
+      { phone: true, role: "Distribution", title: "Blood requests", text: "Hospital requests from pending through crossmatch, release and transfusion, with stock checked against each one." },
+      { phone: true, role: "Distribution", title: "Transfusion record", text: "Each patient's reserved, transfused and incompatible units in one place." },
+      { phone: true, role: "Distribution", title: "Billing ledger", text: "Crossmatch charges batched per request and approved for billing." },
+      { phone: true, role: "Admin", title: "Reports", text: "Monthly donation and blood drive reports, with donor records and questionnaire PDFs to download." },
+    ]),
+  },
+  {
+    slug: "bloodnetwork",
+    title: "BloodNetwork.net Donor App",
     kind: "Internship · Little Ark Foundation",
     problem: "Blood donors had no simple way to book donation events or see their own history on a phone.",
     built:
-      "A responsive web dashboard and an Expo mobile app on one Supabase backend: auth with role-based access, donor event booking, donation history, analytics charts, and reports that used to be typed by hand.",
-    result: "One backend, two responsive clients, in production with a real NPO",
-    stack: ["Next.js", "TypeScript", "Expo React Native", "Supabase", "PostgreSQL"],
+      "An Expo React Native app on the same Supabase backend as the BloodNetwork.net web system: donor sign-in, event booking, donation history and milestone badges.",
+    result: "The donor side of BloodNetwork.net, in production with a real NPO",
+    stack: ["Expo React Native", "TypeScript", "Supabase", "PostgreSQL"],
     year: "2026",
     cover: { ground: "#4a0d12", accent: "#ff8a8a", device: "phone", frames: [2, 1, 4] },
     video: "/videos/bloodnetwork.mp4",
