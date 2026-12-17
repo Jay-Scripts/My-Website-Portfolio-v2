@@ -266,7 +266,7 @@ export const projects: Project[] = [
     built:
       "A queuing system with a visitor kiosk, a clerk window that calls the next number, and a now-serving display with a chime. Each department gets numbered tickets in batches; the next ticket is assigned inside a locked database transaction so two windows never take the same number. Super-admins manage departments, windows, staff accounts and filterable reports with Excel export.",
     result: "Three offices on one live queue, from kiosk to display",
-    stack: ["PHP", "MySQL", "JavaScript", "jQuery", "Tailwind CSS"],
+    stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS"],
     year: "2025",
     cover: { ground: "#24261b", accent: "#e9d68c", device: "browser", frames: [4, 3, 8] },
     gallery: shots("grc-queue", [
@@ -317,7 +317,7 @@ export const about = {
     // Only what a shipped project uses (see each project's `stack`).
     {
       group: "Frontend",
-      items: ["TypeScript", "JavaScript", "React", "Next.js", "Expo React Native", "Tailwind CSS", "shadcn/ui", "HTML & CSS", "jQuery", "Chart.js & Recharts"],
+      items: ["TypeScript", "JavaScript", "React", "Next.js", "Expo React Native", "Tailwind CSS", "shadcn/ui", "HTML & CSS", "Chart.js & Recharts"],
     },
     {
       group: "Backend",
