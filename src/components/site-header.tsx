@@ -54,6 +54,7 @@ function ThemeToggle() {
       size="icon"
       className="size-11 hover:bg-transparent active:not-aria-[haspopup]:translate-y-0 dark:hover:bg-transparent"
       aria-label="Switch light or dark theme"
+      data-plain
       onPointerEnter={prepareThemeWave}
       onFocus={prepareThemeWave}
       onClick={toggle}

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { Cursor } from "@/components/cursor";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { about, site } from "@/content";
 import "./globals.css";
@@ -62,7 +63,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       {/* Browser extensions add attributes to <body> before React loads. */}
       <body suppressHydrationWarning>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <SmoothScroll>{children}</SmoothScroll>
+          <SmoothScroll>
+            {children}
+            <Cursor />
+          </SmoothScroll>
         </ThemeProvider>
         <script
           type="application/ld+json"

@@ -269,14 +269,13 @@ export default function CoverReel({
         !(e.target as Element).closest("a,button,input,textarea,select,label")
       );
     };
-    // A grab hand over the ring; everywhere else the normal cursor stays.
-    const aim = (e: PointerEvent) => (area.style.cursor = drag ? "grabbing" : free(e) ? "grab" : "");
+    // The arrow gains two side arrows over the ring; everywhere else it stays plain.
+    const aim = (e: PointerEvent) => (area.style.cursor = drag || free(e) ? "var(--cursor-drag)" : "");
     const down = (e: PointerEvent) => {
       if (!free(e) || e.button > 0) return;
       if (e.pointerType === "mouse") e.preventDefault(); // no text selection while dragging
       drag = { x: e.clientX, from: pos };
       area.setPointerCapture(e.pointerId);
-      area.style.cursor = "grabbing";
     };
     const move = (e: PointerEvent) => {
       aim(e);

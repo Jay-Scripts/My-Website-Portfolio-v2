@@ -141,7 +141,7 @@ export function ProjectGallery({
                     if (info.offset.x < -80) go(index + 1);
                     if (info.offset.x > 80) go(index - 1);
                   }}
-                  className="absolute inset-0 flex cursor-grab items-center justify-center gap-6 p-3 active:cursor-grabbing sm:p-6"
+                  className="absolute inset-0 flex cursor-(--cursor-drag) items-center justify-center gap-6 p-3 sm:p-6"
                 >
                   {/* With a phone capture: both side by side; on a phone screen only the phone one. */}
                   <div className={cn("relative h-full min-w-0 flex-1", current.mobile && "hidden sm:block")}>

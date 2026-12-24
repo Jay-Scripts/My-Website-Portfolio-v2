@@ -49,6 +49,7 @@
 
 /* Two themes, same structure: paper + ink by day, near-black + bone by night, one orange signal.
    Light-mode orange is darker so text stays above 4.5:1 contrast. */
+/* --cursor is the site's own arrow, in the theme's ink with a thin outline of its ground so it shows on any picture. */
 :root {
   --background: #f4f1ea;
   --foreground: #141412;
@@ -70,6 +71,8 @@
   --input: rgb(20 20 18 / 18%);
   --ring: #ad3a0a;
   --radius: 0.25rem;
+  --cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='44 16 437 563' width='19' height='24.5'><g fill='none' stroke-linejoin='round' stroke-linecap='round'><path d='M78 50L447 399L233 402L77 545Z' stroke='%23f4f1ea' stroke-width='68'/><path d='M78 50L447 399L233 402L77 545Z' fill='%23141412' stroke='%23141412' stroke-width='14'/></g></svg>") 2 1, default;
+  --cursor-drag: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='44 16 724 634' width='31.5' height='27.6'><g fill='none' stroke-linejoin='round' stroke-linecap='round'><path d='M78 50L447 399L233 402L77 545Z' stroke='%23f4f1ea' stroke-width='68'/><path d='M78 50L447 399L233 402L77 545Z' fill='%23141412' stroke='%23141412' stroke-width='14'/><path d='M390 460L320 530L390 600M650 460L720 530L650 600M320 530H720' stroke='%23f4f1ea' stroke-width='90'/><path d='M390 460L320 530L390 600M650 460L720 530L650 600M320 530H720' stroke='%23141412' stroke-width='38'/></g></svg>") 2 1, grab;
   color-scheme: light;
 }
 
@@ -93,6 +96,8 @@
   --border: rgb(236 232 223 / 12%);
   --input: rgb(236 232 223 / 16%);
   --ring: #ff5b1f;
+  --cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='44 16 437 563' width='19' height='24.5'><g fill='none' stroke-linejoin='round' stroke-linecap='round'><path d='M78 50L447 399L233 402L77 545Z' stroke='%230e0e0c' stroke-width='68'/><path d='M78 50L447 399L233 402L77 545Z' fill='%23ece8df' stroke='%23ece8df' stroke-width='14'/></g></svg>") 2 1, default;
+  --cursor-drag: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='44 16 724 634' width='31.5' height='27.6'><g fill='none' stroke-linejoin='round' stroke-linecap='round'><path d='M78 50L447 399L233 402L77 545Z' stroke='%230e0e0c' stroke-width='68'/><path d='M78 50L447 399L233 402L77 545Z' fill='%23ece8df' stroke='%23ece8df' stroke-width='14'/><path d='M390 460L320 530L390 600M650 460L720 530L650 600M320 530H720' stroke='%230e0e0c' stroke-width='90'/><path d='M390 460L320 530L390 600M650 460L720 530L650 600M320 530H720' stroke='%23ece8df' stroke-width='38'/></g></svg>") 2 1, grab;
   color-scheme: dark;
 }
 
@@ -102,6 +107,12 @@
   }
   html {
     @apply font-sans;
+    cursor: var(--cursor);
+  }
+  /* What can be clicked is marked by corners (cursor.tsx), not by a second pointer. */
+  a,
+  button {
+    cursor: inherit;
   }
   /* Smooth only for in-page link clicks (the link has focus). A page opened at /#work jumps there at once:
      a smooth scroll on load keeps the browser from ever recording the largest paint (LCP). */
@@ -129,6 +140,27 @@
 .link-draw:hover,
 .link-draw:focus-visible {
   background-size: 100% 1px;
+}
+
+/* A click sends one ring out from the arrow's tip (cursor.tsx). */
+.click-ring {
+  position: fixed;
+  z-index: 60;
+  width: 72px;
+  height: 72px;
+  margin: -36px;
+  border: 3px solid var(--signal);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: click-ring 0.48s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes click-ring {
+  from {
+    transform: scale(0.1);
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 /* Theme switch (theme-wave.ts moves it): the new theme is a growing circle under two empty layers, one that glows and
