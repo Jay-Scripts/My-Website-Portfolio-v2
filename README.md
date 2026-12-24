@@ -26,7 +26,8 @@ Version 1: [My-Website-Portfolio](https://github.com/Jay-Scripts/My-Website-Port
 - **Devtools inspector.** With a mouse, a crosshair shows coordinates and hovering a block
   outlines it with its tag and size.
 - **Shockwave theme switch.** The new theme bursts out of the toggle with a glowing wavefront.
-- **Project covers.** Drawn from each system's real screens by `scripts/covers.mjs`. Clicking one opens
+- **Project covers.** The hero and the climb show covers drawn from each system's real screens
+  (`scripts/covers.mjs`); Work shows a live deck of the modules. Clicking a deck opens
   a gallery of every module (swipe, arrow keys, thumbnails) and a video walkthrough.
 - **Journey.** A timeline from 95 public repositories.
 

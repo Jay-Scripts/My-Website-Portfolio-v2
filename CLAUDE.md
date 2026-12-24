@@ -41,9 +41,11 @@ motion, and one 2D-canvas scene in the hero (`cover-reel.tsx`, the project cover
 
 ## Project covers and galleries
 
-- One cover per project, `public/projects/<slug>/cover.webp`, used by the hero reel, Work and the climb.
+- The hero reel and the climb show `public/projects/<slug>/cover.webp`, one brochure-style cover per project.
   `scripts/covers.mjs` draws them from the system's real screens (brochure, booklet, devices): run it, never
-  edit the WebP. No illustrations, no AI-generated art, no plain screenshot. `cover` in `content.ts` holds its colours.
+  edit the WebP. No illustrations, no AI-generated art, no plain screenshot.
+- Work does not use those covers: `src/components/project-cover.tsx` shows a live deck of the real modules
+  on a flat ground (`cover` in `content.ts`).
 - New project: add its cover to `scripts/covers.mjs`, put screenshots in `public/projects/<slug>/<slug>-01.webp` (WebP, max 1600 px),
   add `gallery` entries with role, title and one sentence on what the module does.
 - Videos in `public/videos` stay `preload="none"` and should be under ~15 MB (720p H.264).

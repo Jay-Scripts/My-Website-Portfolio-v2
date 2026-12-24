@@ -47,16 +47,20 @@ export const site = {
 export type Module = { src: string; mobile?: string; role: string; access?: string[]; title: string; text: string };
 
 export type Cover = {
-  // The cover picture's main colour and one that reads on it; the same in light and dark theme.
+  // The Work cover's fixed colours, the same in light and dark theme (like a printed cover).
   ground: string;
   accent: string;
-  // What the system runs on: sets the label under the hero reel and the shape of its screens in flight.
+  // browser: stacked app windows; phone: three handsets.
   device: "browser" | "phone";
   // The label's first line, before the year; defaults to "Web app" or "Mobile app" from the device.
   label?: string;
+  // Indexes into the gallery shown on the Work cover.
+  frames?: number[];
+  // The main colour of cover.webp: the back of its card on the hero reel.
+  back: string;
 };
 
-/** The cover picture, drawn from the system's own screens by scripts/covers.mjs. */
+/** The cover picture on the hero reel and the climb, drawn from the system's own screens by scripts/covers.mjs. */
 export const coverSrc = (slug: string) => `/projects/${slug}/cover.webp`;
 
 export type Project = {
@@ -94,7 +98,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "Tailwind CSS", "Vitest & Playwright"],
     year: "2026",
     href: "https://www.bloodnetwork.net/",
-    cover: { ground: "#c4161d", accent: "#ffffff", device: "browser" },
+    cover: { ground: "#2b0b10", accent: "#ff9b9b", device: "browser", frames: [0, 6, 11], back: "#c4161d" },
     // Roles and grants from the app's Settings → Staff sub-roles. Admin and Full access (every module) and Default are left out.
     gallery: shots("bloodnetwork-web", [
       { phone: true, role: "Management", access: ["BloodBank Staff", "MBD Nurse", "Blood Screening Technician"], title: "Dashboard", text: "Donors, available units, expiring stock and pending requests, with donation-versus-request trends and units by blood type." },
@@ -121,7 +125,7 @@ export const projects: Project[] = [
     result: "The donor side of BloodNetwork.net, in production with a real NPO",
     stack: ["Expo React Native", "TypeScript", "Supabase", "PostgreSQL"],
     year: "2026",
-    cover: { ground: "#0b2f6d", accent: "#ffffff", device: "phone" },
+    cover: { ground: "#4a0d12", accent: "#ff8a8a", device: "phone", frames: [2, 1, 4], back: "#0b2f6d" },
     video: "/videos/bloodnetwork.mp4",
     gallery: shots("bloodnetwork", [
       { role: "Donor", title: "Sign in", text: "Donors sign in with email and password or with Google." },
@@ -148,7 +152,7 @@ export const projects: Project[] = [
     result: "Five interfaces kept in sync on one live order flow",
     stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS", "Chart.js"],
     year: "2025",
-    cover: { ground: "#187a39", accent: "#ffffff", device: "browser" },
+    cover: { ground: "#2a1b12", accent: "#f3c58f", device: "browser", frames: [18, 34, 0], back: "#187a39" },
     video: "/videos/smart-pos.mp4",
     gallery: shots("smart-pos", [
       { role: "Manager", title: "Overview", text: "Daily sales, transactions and products sold, with the sales trend, payment methods, top sellers and order sources." },
@@ -202,7 +206,7 @@ export const projects: Project[] = [
     result: "Three role-based apps sharing one booking lifecycle",
     stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS", "PHPMailer", "Dompdf"],
     year: "2025",
-    cover: { ground: "#d67766", accent: "#2a100c", device: "browser" },
+    cover: { ground: "#13212b", accent: "#f2996b", device: "browser", frames: [0, 3, 14], back: "#d67766" },
     video: "/videos/car-rental.mp4",
     gallery: shots("car-rental", [
       { role: "Customer", title: "Landing page", text: "The public site where customers learn about the service and start a booking." },
@@ -250,7 +254,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "PostgreSQL", "PayPal & Xendit"],
     year: "2026",
     href: "https://www.littlearkfoundation.org/",
-    cover: { ground: "#0a66b5", accent: "#ffffff", device: "browser", label: "Website" },
+    cover: { ground: "#0f2a1d", accent: "#9fe8bf", device: "browser", label: "Website", back: "#0a66b5" },
     gallery: shots("laf", [
       { phone: true, role: "Public", title: "Home", text: "A full-bleed hero with the foundation's promise and a Give Hope button in every header." },
       { phone: true, role: "Donor", title: "Give Hope", text: "The donation start page, with bed nights, rides and meals pulled live from the foundation's Google Sheet." },
@@ -274,7 +278,7 @@ export const projects: Project[] = [
     result: "Three offices on one live queue, from kiosk to display",
     stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS"],
     year: "2025",
-    cover: { ground: "#ebe7df", accent: "#b3101d", device: "browser" },
+    cover: { ground: "#24261b", accent: "#e9d68c", device: "browser", frames: [4, 3, 8], back: "#ebe7df" },
     gallery: shots("grc-queue", [
       { role: "Visitor", title: "Kiosk", text: "The welcome screen students see before they join a queue." },
       { role: "Visitor", title: "Choose department", text: "Registrar, Cashier or Admission, read from the departments the admin set up." },
@@ -297,7 +301,7 @@ export const projects: Project[] = [
     result: "My first freelance build: a whole school year, from application to certificate",
     stack: ["PHP", "MySQL", "JavaScript", "HTML", "CSS"],
     year: "2024",
-    cover: { ground: "#1b6420", accent: "#ffffff", device: "browser" },
+    cover: { ground: "#262019", accent: "#9fd99a", device: "browser", frames: [8, 3, 6], back: "#1b6420" },
     gallery: shots("tsis-enrollment", [
       { phone: true, role: "Student", title: "Home", text: "The school's landing page and the way in to enrollment." },
       { phone: true, role: "Student", title: "Sign in as", text: "One screen splits students from the registrar." },

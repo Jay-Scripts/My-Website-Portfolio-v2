@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { coverLabel } from "@/components/project-cover";
 import { coverSrc, projects } from "@/content";
 
 // The hero scene: every project cover on a 3D ring, drawn on a 2D canvas.
@@ -95,10 +96,9 @@ export default function CoverReel({
     // A paused reel redraws once each screen arrives.
     const arrived = () => (live.current.dirty = true);
     const reels = projects.map((p) => ({
-      ground: p.cover.ground,
+      ground: p.cover.back,
       title: p.title,
-      type: p.cover.label ?? (p.cover.device === "phone" ? "Mobile app" : "Web app"),
-      year: p.year,
+      label: coverLabel(p),
       img: load(coverSrc(p.slug), 1080, arrived),
     }));
     // The name has its real width once the fonts are in.
@@ -436,7 +436,8 @@ export default function CoverReel({
       const off = place(front.i);
       const shown = ez((t - COLLAPSE) / 0.4) * (captioned ? 1 : tally) * (1 - io(Math.abs(off) / 0.45));
       if (!shown) return;
-      const { title, type, year } = reels[front.i];
+      const { title, label } = reels[front.i];
+      const [type, year] = label.split("\n");
       const size = Math.min(26, Math.max(16, S * 0.085));
       const name = `italic 500 ${size}px ${serif}`;
       const plain = `${size * 0.8}px ${sans}`;
