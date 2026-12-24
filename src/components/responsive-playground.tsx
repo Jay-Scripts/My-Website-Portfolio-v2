@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { animate, useInView, useReducedMotion, type AnimationPlaybackControls } from "motion/react";
+import { animate, useInView, type AnimationPlaybackControls } from "motion/react";
+import { useStill } from "@/lib/use-still";
 import { MoveHorizontal } from "lucide-react";
 
 const MIN = 320;
@@ -20,7 +21,7 @@ export function useInFrame() {
 
 export function ResponsivePlayground() {
   const inFrame = useInFrame();
-  const still = useReducedMotion() ?? false;
+  const still = useStill();
   const box = useRef<HTMLDivElement>(null);
   const inView = useInView(box, { once: true, amount: 0.5 });
   const sweep = useRef<AnimationPlaybackControls | null>(null);

@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { animate, AnimatePresence, motion } from "motion/react";
+import { useStill } from "@/lib/use-still";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -24,7 +25,7 @@ export function ProjectGallery({
   onOpenChange: (open: boolean) => void;
 }) {
   const all = project.gallery ?? [];
-  const still = useReducedMotion() ?? false;
+  const still = useStill();
   const opens = (m: (typeof all)[number], r: string) => (m.access ?? [m.role]).includes(r);
   // Each role with how many modules it opens, in gallery order.
   const roles = [...new Set(all.flatMap((m) => m.access ?? [m.role]))].map((r) => [r, all.filter((m) => opens(m, r)).length] as const);

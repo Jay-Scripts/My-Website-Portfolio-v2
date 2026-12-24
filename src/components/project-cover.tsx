@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
+import { useStill } from "@/lib/use-still";
 import { Arrival, POP, PopGlow, PrintIn } from "@/components/cover-arrival";
 import type { Cover, Module, Project } from "@/content";
 
@@ -35,7 +36,7 @@ const fly = (i: number) => ({ type: "spring", bounce: 0.45, duration: 0.8, delay
 
 /** Cycles the front card every few seconds while visible; rests under reduced motion. */
 function useDeck(count: number, root: React.RefObject<HTMLElement | null>) {
-  const still = useReducedMotion() ?? false;
+  const still = useStill();
   const visible = useInView(root, { amount: 0.4 });
   const [front, setFront] = useState(0);
   useEffect(() => {

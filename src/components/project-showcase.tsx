@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useState } from "react";
-import { useReducedMotion } from "motion/react";
+import { useStill } from "@/lib/use-still";
 import { GalleryLaunch } from "@/components/gallery-launch";
 import { coverLabel, ProjectCover } from "@/components/project-cover";
 import type { Project } from "@/content";
@@ -17,7 +17,7 @@ export function ProjectShowcase({ project }: { project: Project }) {
   const [[card, opens], setCard] = useState<[HTMLElement | null, number]>([null, 0]);
   // The screens' flight out of the cover; the gallery opens when they land. Skipped under reduced motion.
   const [launching, setLaunching] = useState<false | "open" | "close">(false);
-  const still = useReducedMotion() ?? false;
+  const still = useStill();
   const landed = useCallback(() => setOpen(true), []);
   const done = useCallback(() => setLaunching(false), []);
   // Closing sends the screens back home into the cover.

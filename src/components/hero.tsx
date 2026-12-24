@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useStill } from "@/lib/use-still";
 import { useTheme } from "next-themes";
 import { ArrowDownRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -110,8 +111,13 @@ function Name({ still }: { still: boolean }) {
   ));
 }
 
+/** Starts over without its intro as soon as reduced motion is known, so nothing waits hidden for it. */
 export function Hero() {
-  const still = useReducedMotion() ?? false;
+  const still = useStill();
+  return <Scene key={String(still)} still={still} />;
+}
+
+function Scene({ still }: { still: boolean }) {
   const { resolvedTheme } = useTheme();
   const inFrame = useInFrame();
   const ref = useRef<HTMLElement>(null);

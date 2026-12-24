@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useReducedMotion } from "motion/react";
+import { useStill } from "@/lib/use-still";
 
 const swing = "cubic-bezier(0.76, 0, 0.24, 1)";
 const SWIPE = 850; // one line, in ms
@@ -61,7 +61,7 @@ function swipe(block: HTMLElement) {
 /** Sets off each project of the work section when it first reaches the middle of the screen: its text here, its cover in project-cover.tsx (it hears "reveal"). */
 export function WorkReveal() {
   const ref = useRef<HTMLSpanElement>(null);
-  const still = useReducedMotion() ?? false;
+  const still = useStill();
 
   useEffect(() => {
     if (still) return;

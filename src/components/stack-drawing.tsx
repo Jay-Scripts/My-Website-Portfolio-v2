@@ -1,7 +1,8 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { motion, useReducedMotion, type Variants } from "motion/react";
+import { motion, type Variants } from "motion/react";
+import { useStill } from "@/lib/use-still";
 import { FileText, Mail, Repeat, ShieldCheck, SquareCode, Terminal, Webhook, Workflow } from "lucide-react";
 import {
   siAndroidstudio,
@@ -109,7 +110,7 @@ const guide = "absolute border-l border-dashed border-foreground/35";
  * The drawing is decoration; the list beside it carries the content.
  */
 export function StackDrawing({ groups }: { groups: { group: string; items: string[] }[] }) {
-  const still = useReducedMotion() ?? false;
+  const still = useStill();
   const last = groups.length - 1;
   // Plates are painted bottom first so each upper plate overlaps the one below.
   const plates = groups.map((g, i) => ({ g, i, k: last - i })).reverse();
@@ -117,6 +118,7 @@ export function StackDrawing({ groups }: { groups: { group: string; items: strin
 
   return (
     <motion.div
+      key={String(still)}
       initial={still ? "shown" : "hidden"}
       whileInView="shown"
       viewport={{ once: true, amount: 0.3 }}
