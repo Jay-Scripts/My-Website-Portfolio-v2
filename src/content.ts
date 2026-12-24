@@ -409,38 +409,62 @@ export const certificates = [
   },
 ];
 
-// The GitHub history, year by year: proof of the climb, not just the summit.
-const gh = (repo: string) => `https://github.com/Jay-Scripts/${repo}`;
-export const journey = [
-  {
-    year: "2024",
-    title: "One POS, nine versions",
-    text: "A milk-tea shop point of sale in plain HTML, CSS and JavaScript, rebuilt version after version from August to October.",
-    stack: ["HTML", "CSS", "JavaScript", "Dart"],
-    repos: [
-      { name: "BIG-BREW-V3.3", href: gh("BIG-BREW-V3.3") },
-      { name: "BBPOS-V5", href: gh("BBPOS-V5") },
-    ],
+// The climb: what it all stands on, then what each project taught, in the order they were built.
+export const journey = {
+  ground: {
+    year: "2022",
+    title: "Showing up",
+    text: "BS Information Technology, an IT support desk and a McDonald's counter, all begun in 2022 and carried together for four years. Everything I built stands on that.",
   },
-  {
-    year: "2025",
-    title: "Databases, roles, real users",
-    text: "The POS grew into the Smart POS capstone, plus a freelance car rental system and a QR library inventory, all on PHP and MySQL.",
-    stack: ["PHP", "MySQL", "Tailwind CSS", "Chart.js"],
-    repos: [
-      { name: "SMART-POSV1", href: gh("SMART-POSV1") },
-      { name: "CAPSTONE-SMART-POS", href: gh("CAPSTONE-SMART-POS") },
-      { name: "LIBRARY-INVENTORY-SYSTEM", href: gh("LIBRARY-INVENTORY-SYSTEM") },
-    ],
-  },
-  {
-    year: "2026",
-    title: "Typed, component-driven, shipped",
-    text: "TypeScript, Next.js and Supabase in a real product: BloodNetwork.net on web and mobile, the LAF site rebuild, and this portfolio.",
-    stack: ["TypeScript", "Next.js", "Supabase", "Expo"],
-    repos: [
-      { name: "LAF-Website-Modernization", href: gh("LAF-Website-Modernization") },
-      { name: "My-Website-Portfolio", href: gh("My-Website-Portfolio") },
-    ],
-  },
-];
+  steps: [
+    {
+      year: "2024",
+      title: "Getting a screen right",
+      name: "Big Brew POS",
+      text: "A milk-tea counter in plain HTML and CSS, rebuilt version after version.",
+      image: { src: "/projects/big-brew/big-brew-01.webp", alt: "Main menu of the first Big Brew point of sale" },
+    },
+    {
+      year: "2024",
+      title: "Keeping records",
+      name: "TSIS Enrollment",
+      text: "Forms, document uploads and a registrar's approval. My first freelance build.",
+      image: { src: "/projects/tsis-enrollment/tsis-enrollment-04.webp", alt: "Student enrollment form" },
+    },
+    {
+      year: "2025",
+      title: "Keeping screens in sync",
+      name: "Smart POS",
+      text: "The milk-tea counter became my capstone: five screens on one live order.",
+      image: { src: "/projects/smart-pos/smart-pos-01.webp", alt: "Smart POS sales dashboard" },
+    },
+    {
+      year: "2025",
+      title: "Giving each role its own door",
+      name: "Car Rental",
+      text: "Customers, admins and agents share a booking, and each sees only their part.",
+      image: { src: "/projects/car-rental/car-rental-15.webp", alt: "Car rental admin dashboard" },
+    },
+    {
+      year: "2025",
+      title: "Staying correct under pressure",
+      name: "GRC Queuing",
+      text: "Locked transactions, so two windows never call the same number.",
+      image: { src: "/projects/grc-queue/grc-queue-05.webp", alt: "Now-serving display with two windows" },
+    },
+    {
+      year: "2026",
+      title: "Earning trust with real data",
+      name: "BloodNetwork.net",
+      text: "Every route checks permissions and every change is logged, on web and mobile.",
+      image: { src: "/projects/bloodnetwork-web/bloodnetwork-web-01.webp", alt: "Blood bank dashboard" },
+    },
+    {
+      year: "2026",
+      title: "Handling real money",
+      name: "Little Ark Foundation",
+      text: "Online giving through PayPal and Xendit, on a site that replaced WordPress.",
+      image: { src: "/projects/laf/laf-01.webp", alt: "Little Ark Foundation home page" },
+    },
+  ],
+};

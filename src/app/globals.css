@@ -234,10 +234,10 @@
     );
 }
 
-/* The work section's text waits, unseen, for its turn (work-reveal.tsx). Only once that script runs, so the text can never
-   be lost to a failed one; keyboard focus inside a project shows it early. */
+/* The text of the work and journey sections waits, unseen, for its turn (work-reveal.tsx, stairs-climb.tsx). Only once that
+   script runs, so the text can never be lost to a failed one; keyboard focus inside a project shows it early. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-armed] [data-reveal]:not([data-in], :focus-within) :is(.word, [data-tag]) {
+  [data-armed] :is([data-reveal], [data-step]):not([data-in], :focus-within) :is(.word, [data-tag], [data-stair]) {
     opacity: 0;
   }
 }

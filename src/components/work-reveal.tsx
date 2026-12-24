@@ -10,7 +10,7 @@ const SWIPE = 850; // one line, in ms
  * An orange bar sweeps across each line of the block and leaves its text behind; the tech tags follow one by one.
  * element.animate, not CSS animations: those fire events per word that React handles.
  */
-function swipe(block: HTMLElement) {
+export function swipe(block: HTMLElement) {
   // Words that sit on one line of one paragraph, however the text wraps on this screen.
   const lines: { words: Element[]; from: DOMRect; to: DOMRect }[] = [];
   block.querySelectorAll(".word").forEach((word) => {
@@ -58,7 +58,7 @@ function swipe(block: HTMLElement) {
   );
 }
 
-/** Sets off each project of the work section when it first reaches the middle of the screen: its text here, its cover in project-cover.tsx (it hears "reveal"). */
+/** Sets off each [data-reveal] of its section when it first reaches the middle of the screen: its text here, its cover (project-cover.tsx) on the "reveal" event. */
 export function WorkReveal() {
   const ref = useRef<HTMLSpanElement>(null);
   const still = useStill();

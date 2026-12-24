@@ -7,6 +7,7 @@ import { Hero } from "@/components/hero";
 import { ProjectShowcase } from "@/components/project-showcase";
 import { SiteHeader } from "@/components/site-header";
 import { StackDrawing } from "@/components/stack-drawing";
+import { StairsClimb } from "@/components/stairs-climb";
 import { WorkReveal } from "@/components/work-reveal";
 import { about, certificates, experience, journey, projects, site } from "@/content";
 import { cn } from "@/lib/utils";
@@ -115,55 +116,84 @@ export default function Home() {
         </section>
 
         <section id="journey" aria-labelledby="journey-title" className="wrap py-20 sm:py-32">
-          <SectionHead id="journey-title" title="The climb" />
-          <p className="mb-12 max-w-2xl text-lg text-muted-foreground sm:text-xl">
-            95 public repositories, from a POS in plain CSS to Next.js in production. Every step is on GitHub.
-          </p>
-          <ol className="relative grid gap-10 md:grid-cols-3 md:gap-0">
-            {/* The rail that ties the years together. */}
-            <span aria-hidden className="absolute top-[0.55rem] right-0 left-0 hidden h-px bg-border md:block" />
-            {journey.map((j, i) => (
-              <li key={j.year} className="group relative md:pr-10">
-                <span
-                  aria-hidden
-                  className={cn(
-                    "relative mb-6 hidden size-[1.1rem] rounded-full border-2 border-signal bg-background md:block",
-                    i === journey.length - 1 && "bg-signal motion-safe:animate-pulse"
-                  )}
-                />
-                <article className="border-l-2 border-border pl-5 transition-colors group-hover:border-signal md:border-0 md:pl-0">
-                  <p className="text-[clamp(3.5rem,7vw,6rem)] leading-none font-semibold tracking-[-0.06em] text-muted-foreground transition-colors duration-300 group-hover:text-signal">
-                    <time dateTime={j.year}>{j.year}</time>
+          <div data-reveal className="relative">
+            <SectionHead id="journey-title" title={<Words text="The climb" />} />
+            <p className="mb-12 max-w-2xl text-lg text-muted-foreground sm:mb-16 sm:text-xl">
+              <Words text="Built between classes and two jobs. Each system asked for something the last one had not taught me yet." />
+            </p>
+          </div>
+          <WorkReveal />
+          {/* Stacked on phones, each step further in; side by side from lg, each step taller, all on the same ground. */}
+          <div className="relative">
+            <ol className="lg:grid lg:grid-cols-7 lg:items-end">
+              <li data-step className="relative mb-10 lg:order-last lg:col-span-7 lg:mb-0">
+                <article
+                  data-stair="block"
+                  className="grid origin-left gap-x-8 gap-y-2 bg-foreground p-5 text-background lg:grid-cols-[auto_1fr] lg:items-baseline lg:px-6"
+                >
+                  <h3 className="text-2xl font-semibold tracking-[-0.02em]">
+                    <Words text={journey.ground.title} />{" "}
+                    <time dateTime={journey.ground.year} className="font-serif font-normal italic">
+                      <Words text={`since ${journey.ground.year}`} />
+                    </time>
+                  </h3>
+                  <p>
+                    <Words text={journey.ground.text} />
                   </p>
-                  <h3 className="mt-3 text-xl font-semibold tracking-[-0.02em]">{j.title}</h3>
-                  <p className="mt-2 text-muted-foreground">{j.text}</p>
-                  <ul aria-label="Stack that year" className="mt-4 flex flex-wrap gap-2">
-                    {j.stack.map((s) => (
-                      <li key={s}>
-                        <Badge variant="outline" className="font-mono">
-                          {s}
-                        </Badge>
-                      </li>
-                    ))}
-                  </ul>
-                  <ul aria-label="Repositories" className="mt-4">
-                    {j.repos.map((r) => (
-                      <li key={r.name}>
-                        <a
-                          href={r.href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="link-draw inline-flex items-center gap-1 py-1.5 font-mono text-xs text-muted-foreground hover:text-foreground"
-                        >
-                          {r.name} <ArrowUpRight aria-hidden className="size-3" />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
                 </article>
               </li>
-            ))}
-          </ol>
+              {journey.steps.map((s, i) => {
+                const top = i === journey.steps.length - 1;
+                return (
+                  <li
+                    key={s.name}
+                    data-step
+                    style={{ "--step": i } as React.CSSProperties}
+                    className="relative ml-[calc(var(--step)*0.6rem)] lg:ml-0"
+                  >
+                    <div
+                      data-stair="picture"
+                      className="relative mr-3 ml-auto aspect-video w-3/5 max-w-xs origin-bottom overflow-hidden rounded-t-md lg:mx-2 lg:w-auto"
+                    >
+                      <Image
+                        src={s.image.src}
+                        alt={s.image.alt}
+                        fill
+                        sizes="(min-width: 1024px) 12vw, (min-width: 640px) 320px, 60vw"
+                        className="object-cover object-top"
+                      />
+                    </div>
+                    <article
+                      data-stair="block"
+                      className={cn(
+                        "relative origin-left overflow-hidden border-t-4 border-signal bg-card p-4 pb-8 lg:min-h-[calc(21rem+var(--step)*2.75rem)] lg:origin-bottom lg:p-3 xl:min-h-[calc(18rem+var(--step)*2.75rem)] xl:p-4",
+                        top && "text-primary-foreground"
+                      )}
+                    >
+                      {top && <span aria-hidden data-stair="flood" className="absolute inset-0 bg-signal" />}
+                      <div className="relative z-10">
+                        <p className={cn(!top && "text-muted-foreground")}>
+                          <time dateTime={s.year}>
+                            <Words text={s.year} />
+                          </time>
+                        </p>
+                        <h3 className="mt-1 text-xl leading-tight font-semibold tracking-[-0.02em]">
+                          <Words text={s.title} />
+                        </h3>
+                        <p className={cn("mt-1 font-serif text-lg leading-snug italic lg:text-base xl:text-lg", !top && "text-signal")}>
+                          <Words text={s.name} />
+                        </p>
+                        <p className={cn("mt-3 leading-snug", !top && "text-muted-foreground")}>
+                          <Words text={s.text} />
+                        </p>
+                      </div>
+                    </article>
+                  </li>
+                );
+              })}
+            </ol>
+            <StairsClimb />
+          </div>
         </section>
 
         <section id="about" aria-labelledby="about-title" className="wrap overflow-x-clip py-20 sm:py-32">
