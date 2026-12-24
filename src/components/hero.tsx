@@ -81,7 +81,7 @@ function Name({ still }: { still: boolean }) {
     <span
       key={i}
       aria-hidden
-      className="block pb-[0.06em] text-[clamp(2.75rem,12.5vw,8.5rem)] leading-[0.88] font-semibold tracking-[-0.05em]"
+      className="block pb-[0.06em] text-[14.5vw] sm:text-[clamp(2.75rem,12.5vw,8.5rem)] leading-[0.88] font-semibold tracking-[-0.05em]"
     >
       {line.split(" ").map((word, w) => (
         <Fragment key={w}>
@@ -139,22 +139,19 @@ export function Hero() {
       ref={ref}
       id="top"
       aria-labelledby="hero-title"
-      className="relative flex min-h-svh touch-pan-y touch-pinch-zoom flex-col justify-end overflow-hidden pt-24 pb-10 sm:pb-16"
+      className="relative flex min-h-svh touch-pan-y touch-pinch-zoom flex-col justify-end overflow-hidden pt-[calc(4rem+min(60vw,34svh))] pb-8 sm:pb-16 md:pt-24"
     >
       <div className="absolute inset-0">
         {/* Inside the playground frame the reel is skipped: one animated scene per screen is enough. */}
         {!inFrame && <CoverReel animate={!still && onScreen} dark={resolvedTheme !== "light"} since={born} surface={ref} />}
       </div>
-      {/* The reel sits behind the text on phones and short screens: fade it out where the text is,
-          but only once the full-screen intro has handed over. */}
+      {/* From tablets up the reel can reach behind the text: fade it out there, but only once the full-screen intro has
+          handed over. On phones it has the space above the name to itself (the top padding keeps it free). */}
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-background from-10% to-transparent to-55% md:block"
         {...(still ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.6, delay: INTRO + 0.4 } })}
-      >
-        <div className="absolute inset-0 bg-linear-to-t from-background via-background/80 via-45% to-transparent md:hidden" />
-        <div className="absolute inset-0 hidden bg-linear-to-r from-background from-10% to-transparent to-55% md:block" />
-      </motion.div>
+      />
 
       <div className="wrap relative">
         <h1 id="hero-title" className="flex w-fit flex-col">
@@ -162,7 +159,7 @@ export function Hero() {
           <Name still={still} />
           <motion.span
             {...(still ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.5, delay: T.glyph } })}
-            className="order-first mb-5 font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase"
+            className="order-first mb-3 font-mono text-xs tracking-[0.04em] sm:mb-5 sm:tracking-[0.2em] text-muted-foreground uppercase"
           >
             {site.role} — {site.location}
           </motion.span>
@@ -170,16 +167,16 @@ export function Hero() {
 
         <motion.p
           {...show(T.copy)}
-          className="mt-6 max-w-xl text-lg leading-snug text-foreground/90 sm:mt-8 sm:text-xl md:text-2xl"
+          className="mt-5 max-w-xl text-lg leading-snug text-foreground/90 sm:mt-8 sm:text-xl md:text-2xl"
         >
           <Tagline text={site.tagline} />
         </motion.p>
 
         <motion.div
           {...show(T.copy + 0.15)}
-          className="mt-8 flex flex-col gap-3 sm:mt-10 sm:w-fit sm:flex-row"
+          className="mt-6 flex gap-3 sm:mt-10 sm:w-fit"
         >
-          <a href="#work" className={cn(buttonVariants({ size: "lg" }), "h-12 px-6 text-sm")}>
+          <a href="#work" className={cn(buttonVariants({ size: "lg" }), "h-12 flex-1 px-6 text-sm sm:flex-none")}>
             View selected work
             <ArrowDownRight
               aria-hidden
@@ -190,14 +187,18 @@ export function Hero() {
             href={site.resume}
             className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 px-6 text-sm")}
           >
-            Download résumé
+            {/* One child, so the button's icon gap doesn't split the words. */}
+            <span>
+              <span className="max-sm:sr-only">Download </span>
+              <span className="inline-block max-sm:first-letter:uppercase">résumé</span>
+            </span>
           </a>
         </motion.div>
 
         <motion.ul
           {...show(T.copy + 0.3)}
           aria-label="Highlights"
-          className="mt-10 flex flex-wrap gap-x-8 gap-y-2 border-t pt-5 font-mono text-xs tracking-[0.15em] text-muted-foreground uppercase sm:mt-14"
+          className="mt-10 hidden flex-wrap gap-x-8 gap-y-2 border-t pt-5 font-mono sm:flex text-xs tracking-[0.15em] text-muted-foreground uppercase sm:mt-14"
         >
           {site.facts.map((f) => (
             <li key={f}>{f}</li>

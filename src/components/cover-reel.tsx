@@ -19,6 +19,8 @@ const F = 4; // camera distance
 const CARD_H = CH / CW;
 const TILT = 0.12;
 const STRIPS = 64;
+const HEADER = 64; // the site header's height
+const CAPTION = 56; // what the caption needs under the ring on a phone
 
 const ez = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - (1 - x) ** 3);
 const io = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
@@ -228,6 +230,7 @@ export default function CoverReel({
     let W = 0;
     let H = 0;
     let px = 1; // canvas pixels per CSS pixel
+    let textTop = 0; // where the hero text starts: on phones the ring has everything above it
     let nameLine = { top: 0, right: 0, bottom: 0 }; // the last line of the hero name, on the canvas
     const fit = () => {
       const box = canvas.getBoundingClientRect();
@@ -239,6 +242,7 @@ export default function CoverReel({
       px = W ? canvas.width / W : d;
       g.setTransform(px, 0, 0, H ? canvas.height / H : d, 0, 0);
       const line = [...area.querySelectorAll("h1 > [aria-hidden]")].at(-1)?.getBoundingClientRect();
+      textTop = (area.querySelector("h1")?.getBoundingClientRect().top ?? box.top) - box.top;
       if (line) nameLine = { top: line.top - box.top, right: line.right - box.left, bottom: line.bottom - box.top };
       live.current.dirty = true;
     };
@@ -306,10 +310,14 @@ export default function CoverReel({
       const small = W < 768;
       // The whole ring pops once more as the intro ends.
       const pop = 1 + 0.04 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - LAND) / 0.4)));
-      // On phones the ring sits small in the space above the name.
-      const S = (small ? Math.min(W * 0.36, H * 0.17) : Math.min(H * 0.4, W * 0.25)) * pop;
+      // On phones the ring fills the space between the header and the name, its side covers running off the screen.
+      // It reaches 0.37 S above its middle and 0.65 S below.
+      const room = textTop - HEADER;
+      const base = small ? Math.min(W * 0.66, room / 1.12) : Math.min(H * 0.4, W * 0.25);
+      const S = base * pop;
+      const captioned = !small || room - base * 1.12 > CAPTION; // short phones have no space left for it
       const cx = small ? W * 0.5 : W * 0.75;
-      const cy = small ? H * 0.2 : H * 0.3;
+      const cy = small ? HEADER + (room - base * 1.02 - (captioned ? CAPTION : 0)) / 2 + base * 0.37 : H * 0.3;
       Object.assign(ring, { x: cx, y: cy, s: S });
       const cT = Math.cos(TILT);
       const sT = Math.sin(TILT);
@@ -538,11 +546,11 @@ export default function CoverReel({
 
       // Caption under the ring, set like a museum label: the system's name in italics with its year, then what it is.
       // It hangs from the front cover's right edge, slides along as the ring turns, and is gone where covers change over.
-      // On phones it shows only during the intro; afterwards the name sits there and each cover carries its own label.
+      // Where there is no space for it (short phones) it shows only during the intro.
       const tally = 1 - ez((t - LAND) / 0.4);
       const front = cards[cards.length - 1];
       const off = place(front.i);
-      const shown = ez((t - COLLAPSE) / 0.4) * (small ? tally : 1) * (1 - io(Math.abs(off) / 0.45));
+      const shown = ez((t - COLLAPSE) / 0.4) * (captioned ? 1 : tally) * (1 - io(Math.abs(off) / 0.45));
       if (!shown) return;
       const { title, label } = reels[front.i];
       const [type, year] = label.split("\n");
