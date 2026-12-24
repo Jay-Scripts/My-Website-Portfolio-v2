@@ -85,7 +85,7 @@ export const projects: Project[] = [
   {
     slug: "bloodnetwork-web",
     title: "BloodNetwork.net",
-    kind: "Internship · Little Ark Foundation",
+    kind: "Internship at Little Ark Foundation",
     problem: "Blood banks needed one record of every unit, from the donor's screening to the patient's transfusion, shared by every staff role.",
     built:
       "A multi-tenant blood-bank system in Next.js and Supabase, built with a small team: donor registration and eligibility, health screening, collection, component processing, barcoded inventory with expiry alerts, hospital requests with crossmatching, billing and transfusion records. Admins build staff sub-roles from permission keys (Medical Doctor, MBD Nurse, Phlebotomist, BloodBank Staff and more), a request proxy checks them on every route, every change lands in a tenant-scoped audit log, and every screen works from a 390 px phone up to a desktop monitor.",
@@ -113,7 +113,7 @@ export const projects: Project[] = [
   {
     slug: "bloodnetwork",
     title: "BloodNetwork.net Donor App",
-    kind: "Internship · Little Ark Foundation",
+    kind: "Internship at Little Ark Foundation",
     problem: "Blood donors had no simple way to book donation events or see their own history on a phone.",
     built:
       "An Expo React Native app on the same Supabase backend as the BloodNetwork.net web system: donor sign-in, blood drive booking, a health questionnaire, step-by-step donation progress, donation history, milestone badges and shareable donation photos, in light and dark themes.",

@@ -95,7 +95,7 @@ export function ProjectGallery({
                     />
                   )}
                   <span className={cn("relative", tab === t && "text-primary-foreground")}>
-                    {t === "modules" ? `Modules · ${all.length}` : "Walkthrough"}
+                    {t === "modules" ? `${all.length} modules` : "Walkthrough"}
                   </span>
                 </button>
               ))}
@@ -205,7 +205,7 @@ export function ProjectGallery({
                           role === r ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                         )}
                       >
-                        {r ?? "All"} · {n}
+                        {r ?? "All"} <span className="opacity-70">{n}</span>
                       </button>
                     </li>
                   ))}
@@ -226,7 +226,7 @@ export function ProjectGallery({
                     <p className="mt-1 max-w-2xl text-muted-foreground">{current.text}</p>
                     {current.access?.length ? (
                       <p className="mt-2 max-w-2xl font-mono text-[11px] tracking-[0.15em] text-muted-foreground uppercase">
-                        Opened by {current.access.join(" · ")}
+                        Opened by {current.access.join(", ")}
                       </p>
                     ) : null}
                   </motion.div>

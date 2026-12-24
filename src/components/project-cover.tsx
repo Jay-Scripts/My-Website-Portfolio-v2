@@ -74,9 +74,9 @@ function PhoneCard({ src }: { src: string }) {
 export const deckFrames = (cover: Cover, gallery: Module[]) =>
   (cover.frames ?? [0, 1, 2]).map((i) => gallery[i]).filter(Boolean);
 
-/** The small label in a cover's top-left corner (also used by the hero reel). */
+/** The small label in a cover's top-left corner, type over year (also used by the hero reel). */
 export const coverLabel = (p: Project) =>
-  `${p.cover.label ?? (p.cover.device === "phone" ? "Mobile app" : "Web app")} · ${p.year}`;
+  `${p.cover.label ?? (p.cover.device === "phone" ? "Mobile app" : "Web app")}\n${p.year}`;
 
 function Deck({
   frames,
@@ -172,7 +172,7 @@ export function ProjectCover({
         aria-hidden
         className="absolute inset-0 opacity-[0.14] transition-opacity duration-500 group-data-wait/cover:opacity-0 [background-image:radial-gradient(currentColor_1px,transparent_1.2px)] [background-size:16px_16px]"
       />
-      <span aria-hidden className="absolute top-4 left-4 font-mono text-[10px] tracking-[0.2em] uppercase opacity-80 transition-opacity duration-500 group-data-wait/cover:opacity-0">
+      <span aria-hidden className="absolute top-4 left-4 font-mono text-[10px] leading-[1.4] tracking-[0.2em] whitespace-pre uppercase opacity-80 transition-opacity duration-500 group-data-wait/cover:opacity-0">
         {label}
       </span>
 

@@ -92,6 +92,8 @@ export default function CoverReel({
     if (!canvas || !g || !area) return;
     const css = getComputedStyle(document.documentElement);
     const mono = css.getPropertyValue("--font-geist-mono").trim() || "monospace";
+    const sans = css.getPropertyValue("--font-geist-sans").trim() || "sans-serif";
+    const serif = css.getPropertyValue("--font-newsreader").trim() || "serif";
 
     // A paused reel redraws once each screen arrives.
     const arrived = () => (live.current.dirty = true);
@@ -117,7 +119,7 @@ export default function CoverReel({
       b.globalAlpha = 0.8;
       b.font = `${10 * k}px ${mono}`;
       b.letterSpacing = `${2 * k}px`;
-      b.fillText(r.label.toUpperCase(), 16 * k, 25 * k);
+      r.label.split("\n").forEach((line, m) => b.fillText(line.toUpperCase(), 16 * k, (25 + m * 14) * k));
       return c;
     };
     let bases = reels.map(paintBase);
@@ -126,7 +128,7 @@ export default function CoverReel({
     document.fonts?.ready.then(() => {
       bases = reels.map(paintBase);
       drawn.fill("");
-      live.current.dirty = true;
+      fit(); // the name has its real width now
     });
 
     // The moving layer: a deck shuffles like ProjectCover, but only the front cover's and only while the ring rests.
@@ -226,6 +228,7 @@ export default function CoverReel({
     let W = 0;
     let H = 0;
     let px = 1; // canvas pixels per CSS pixel
+    let nameLine = { top: 0, right: 0, bottom: 0 }; // the last line of the hero name, on the canvas
     const fit = () => {
       const box = canvas.getBoundingClientRect();
       const d = Math.min(window.devicePixelRatio || 1, 2);
@@ -235,6 +238,8 @@ export default function CoverReel({
       canvas.height = Math.round(H * d);
       px = W ? canvas.width / W : d;
       g.setTransform(px, 0, 0, H ? canvas.height / H : d, 0, 0);
+      const line = [...area.querySelectorAll("h1 > [aria-hidden]")].at(-1)?.getBoundingClientRect();
+      if (line) nameLine = { top: line.top - box.top, right: line.right - box.left, bottom: line.bottom - box.top };
       live.current.dirty = true;
     };
     fit();
@@ -531,25 +536,41 @@ export default function CoverReel({
         g.fillRect(bx + (ex - bx) * p, by + (ey - by) * p - Math.sin(Math.PI * p) * d.arc * H * 0.3, d.size, d.size);
       }
 
-      // Caption under the ring: the project in front.
+      // Caption under the ring, set like a museum label: the system's name in italics with its year, then what it is.
+      // It hangs from the front cover's right edge, slides along as the ring turns, and is gone where covers change over.
       // On phones it shows only during the intro; afterwards the name sits there and each cover carries its own label.
       const tally = 1 - ez((t - LAND) / 0.4);
-      const shown = ez((t - COLLAPSE) / 0.4) * (small ? tally : 1);
-      g.globalAlpha = shown;
-      if (!shown) return;
       const front = cards[cards.length - 1];
-      const fz = F / (F - R);
-      const ly = cy + ((CARD_H / 2) * cT + R * sT) * S * fz + (small ? 22 : 34);
-      g.font = `11px ${mono}`;
-      g.textAlign = "center";
-      const name = `${reels[front.i].title} · ${reels[front.i].label}`.toUpperCase();
+      const off = place(front.i);
+      const shown = ez((t - COLLAPSE) / 0.4) * (small ? tally : 1) * (1 - io(Math.abs(off) / 0.45));
+      if (!shown) return;
+      const { title, label } = reels[front.i];
+      const [type, year] = label.split("\n");
+      const size = Math.min(26, Math.max(16, S * 0.085));
+      const name = `italic 500 ${size}px ${serif}`;
+      const plain = `${size * 0.8}px ${sans}`;
+      g.font = plain;
+      const yearW = g.measureText(`, ${year}`).width;
+      g.font = name;
+      const nameW = g.measureText(title).width;
+      const w = nameW + yearW;
+      const right = proj([Math.sin(0.5 / R) * R, 0, Math.cos(0.5 / R) * R])[0];
+      const under = cy + ((CARD_H / 2) * cT + R * sT) * S * (F / (F - R)) + size * 1.5;
+      // Where the ring sits behind the hero name (small laptops), the caption goes below the name instead of through it,
+      // and stays right of the tagline.
+      const behind = 2 * cx - right < nameLine.right && under > nameLine.top;
+      const x = (behind ? Math.max(right - w, W * 0.62) : right - w) + off * S * 0.6;
+      const y = behind ? Math.max(under, nameLine.bottom + size * 1.1) : under;
+      g.globalAlpha = shown;
       // A backing plate so the caption stays readable over the wall.
-      const plate = g.measureText(name).width + 28;
       g.fillStyle = `rgba(${ink.bg},${0.85 * tally})`;
-      g.fillRect(cx - plate / 2, ly - 18, plate, 28);
-      g.fillStyle = `rgba(${ink.fg},.85)`;
-      g.fillText(name, cx, ly);
-      g.textAlign = "left";
+      g.fillRect(x - 12, y - size * 1.1, w + 24, size * 2.6);
+      g.fillStyle = `rgb(${ink.fg})`;
+      g.fillText(title, x, y);
+      g.font = plain;
+      g.fillStyle = `rgba(${ink.fg},.7)`;
+      g.fillText(`, ${year}`, x + nameW, y);
+      g.fillText(type, x, y + size * 1.1);
       g.globalAlpha = 1;
     };
 
