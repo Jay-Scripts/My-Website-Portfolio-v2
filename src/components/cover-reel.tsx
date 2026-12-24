@@ -129,13 +129,15 @@ export default function CoverReel({
       live.current.dirty = true;
     });
 
-    // The moving layer: the deck shuffles every 3.2 s like ProjectCover.
+    // The moving layer: a deck shuffles like ProjectCover, but only the front cover's and only while the ring rests.
+    // Its blurred shadows are the costliest thing here: every deck at once, or one during a turn, drops frames.
+    const steps = reels.map(() => 0);
+    const shuffle = { i: -1, from: 0, stop: -1 }; // the cover shuffling, since when, and at which stop of the ring
     const compose = (i: number, t: number) => {
       const r = reels[i];
       const n = r.frames.length;
-      const s = Math.max(0, t - LAND);
-      const step = Math.floor(s / 3.2);
-      const p = step ? io((s - step * 3.2) / 0.9) : 1;
+      const step = steps[i];
+      const p = shuffle.i === i ? io((t - shuffle.from) / 0.9) : 1;
       const key = `${step}:${p < 1 ? p : 1}:${r.frames.filter((f) => f.img.bmp).length}`;
       if (drawn[i] === key) return;
       drawn[i] = key;
@@ -295,7 +297,6 @@ export default function CoverReel({
       const ink = live.current.dark
         ? { bg: "14,14,12", fg: "236,232,223", sig: "255,91,31" }
         : { bg: "244,241,234", fg: "20,20,18", sig: "173,58,10" };
-      reels.forEach((_, i) => compose(i, t));
       g.clearRect(0, 0, W, H);
       const small = W < 768;
       // The whole ring pops once more as the intro ends.
@@ -318,19 +319,31 @@ export default function CoverReel({
         idle = t;
       }
       if (!drag) pos += (goal - pos) * (1 - Math.exp(-dt * 5));
-      const rot = -(intro + pos) * (Math.PI / 2);
+      // Halfway between two turns, so the shuffle is over before the next one.
+      if (!still && !drag && t - idle > 2 && shuffle.stop !== idle) {
+        const i = ((Math.round(goal) % n) + n) % n;
+        steps[i]++;
+        Object.assign(shuffle, { i, from: t, stop: idle });
+      }
+      reels.forEach((_, i) => compose(i, t));
+      // The ring has four places. Each project's distance from the front runs from -2 to 2, both at the back, where the
+      // next project in line takes over: two covers never share a place, whatever the number of projects.
+      const turns = Math.max(n, 4);
+      const place = (i: number) => ((((i - intro - pos + 2) % turns) + turns) % turns) - 2;
       const proj = ([x, y, z]: number[]) => {
         const f = F / (F - z);
         return [cx + x * S * f, cy + (y * cT + z * sT) * S * f, f, z];
       };
       const centre = (i: number) => {
-        const a = (i * Math.PI) / 2 + rot;
+        const a = (place(i) * Math.PI) / 2;
         return proj([Math.sin(a) * R, 0, Math.cos(a) * R]);
       };
       // A cover pops toward the viewer once its last screen has landed.
       const bump = (i: number) => Math.sin(Math.PI * Math.min(1, Math.max(0, (t - beat(i) - 0.6) / 0.35)));
 
-      const cards = reels.map((_, i) => ({ i, a: (i * Math.PI) / 2 + rot, z: 0, r: R * (1 + 0.15 * bump(i)) }));
+      const cards = reels
+        .map((_, i) => ({ i, a: (place(i) * Math.PI) / 2, z: 0, r: R * (1 + 0.15 * bump(i)) }))
+        .filter((c) => c.a < Math.PI);
       type Card = (typeof cards)[number];
       const pose = (c: Card, x: number) => [Math.sin(c.a + x / R) * c.r, 0, Math.cos(c.a + x / R) * c.r];
       cards.forEach((c) => (c.z = pose(c, 0)[2]));
