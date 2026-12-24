@@ -136,7 +136,7 @@ export function ProjectCover({
   label: string;
   title: string;
   /** Gets where the cover sits on screen, so the gallery can grow out of it. */
-  onOpen?: (from: DOMRect) => void;
+  onOpen?: (card: HTMLElement) => void;
 }) {
   const [hover, setHover] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -253,7 +253,7 @@ export function ProjectCover({
       {onOpen ? (
         <button
           type="button"
-          onClick={(e) => onOpen(e.currentTarget.getBoundingClientRect())}
+          onClick={(e) => onOpen(e.currentTarget)}
           onFocus={() => setHover(true)}
           onBlur={() => setHover(false)}
           {...shared}

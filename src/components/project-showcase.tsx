@@ -13,8 +13,8 @@ const ProjectGallery = dynamic(() => import("@/components/project-gallery").then
 // Cover + its gallery pop-up. Sits above the row's stretched GitHub link (z-10).
 export function ProjectShowcase({ project }: { project: Project }) {
   const [open, setOpen] = useState(false);
-  // Where the cover was when clicked (the screens launch from there); each open remounts the gallery so its intro replays.
-  const [[from, opens], setFrom] = useState<[DOMRect | null, number]>([null, 0]);
+  // The clicked cover (the screens leave from it and come home to it); each open remounts the gallery so its intro replays.
+  const [[card, opens], setCard] = useState<[HTMLElement | null, number]>([null, 0]);
   // The screens' flight out of the cover; the gallery opens when they land. Skipped under reduced motion.
   const [launching, setLaunching] = useState<false | "open" | "close">(false);
   const still = useReducedMotion() ?? false;
@@ -29,17 +29,17 @@ export function ProjectShowcase({ project }: { project: Project }) {
         gallery={project.gallery}
         label={coverLabel(project)}
         title={project.title}
-        onOpen={project.gallery ? (r) => (setFrom([r, opens + 1]), still ? setOpen(true) : setLaunching("open")) : undefined}
+        onOpen={project.gallery ? (el) => (setCard([el, opens + 1]), still ? setOpen(true) : setLaunching("open")) : undefined}
       />
-      {project.gallery && from && (
+      {project.gallery && card && (
         // Mounted (closed) at the click, so its code loads while the screens are in flight.
         <ProjectGallery key={opens} project={project} pop={!still} open={open} onOpenChange={change} />
       )}
-      {project.gallery && from && launching && (
+      {project.gallery && card && launching && (
         <GalleryLaunch
           key={launching}
           closing={launching === "close"}
-          from={from}
+          card={card}
           modules={project.gallery}
           phone={project.cover.device === "phone"}
           onLanded={landed}
