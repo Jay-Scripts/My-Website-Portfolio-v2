@@ -102,10 +102,6 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1">
-          <span className="mr-3 hidden items-center gap-2 text-muted-foreground xl:flex">
-            <span aria-hidden className="size-1.5 rounded-full bg-signal motion-safe:animate-pulse" />
-            {site.status}
-          </span>
           <ThemeToggle />
           <Sheet open={open} onOpenChange={setOpen} onOpenChangeComplete={afterClose}>
             <SheetTrigger render={<Button variant="ghost" size="icon" className="size-11 lg:hidden" />}>
@@ -135,10 +131,6 @@ export function SiteHeader() {
                   ))}
                 </ul>
               </nav>
-              <p className="mt-auto flex items-center gap-2 font-mono text-xs tracking-[0.15em] text-muted-foreground uppercase">
-                <span aria-hidden className="size-1.5 rounded-full bg-signal" />
-                {site.status}
-              </p>
             </SheetContent>
           </Sheet>
         </div>

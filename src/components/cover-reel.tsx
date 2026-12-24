@@ -22,7 +22,6 @@ const STRIPS = 64;
 
 const ez = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - (1 - x) ** 3);
 const io = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
-const pad = (n: number) => String(n).padStart(2, "0");
 
 // Intro timeline, in seconds. The chalk line draws for FILL, its left end launches first and the right end LAUNCH later,
 // each grain flies FLIGHT to a tile's outline. Screens develop from DEVELOP; from COLLAPSE each project gets one BEAT
@@ -92,7 +91,6 @@ export default function CoverReel({
     const area = surface.current;
     if (!canvas || !g || !area) return;
     const css = getComputedStyle(document.documentElement);
-    const sans = css.getPropertyValue("--font-geist-sans").trim() || "sans-serif";
     const mono = css.getPropertyValue("--font-geist-mono").trim() || "monospace";
 
     // A paused reel redraws once each screen arrives.
@@ -106,8 +104,8 @@ export default function CoverReel({
     const sheet = () => Object.assign(document.createElement("canvas"), { width: CW, height: CH });
     const covers = reels.map(sheet);
 
-    // The static layer of a cover: ground, dot grid, big index, label.
-    const paintBase = (r: Reel, i: number) => {
+    // The static layer of a cover: ground, dot grid, label.
+    const paintBase = (r: Reel) => {
       const c = sheet();
       const b = c.getContext("2d")!;
       const k = CW / 560;
@@ -116,13 +114,7 @@ export default function CoverReel({
       b.fillStyle = r.cover.accent;
       b.globalAlpha = 0.14;
       for (let y = 8 * k; y < CH; y += 16 * k) for (let x = 8 * k; x < CW; x += 16 * k) b.fillRect(x - k, y - k, 2 * k, 2 * k);
-      b.globalAlpha = 0.13;
-      b.font = `600 ${192 * k}px ${sans}`;
-      b.letterSpacing = `${-13 * k}px`;
-      b.textAlign = "right";
-      b.fillText(pad(i + 1), CW + 12 * k, CH - 4 * k);
       b.globalAlpha = 0.8;
-      b.textAlign = "left";
       b.font = `${10 * k}px ${mono}`;
       b.letterSpacing = `${2 * k}px`;
       b.fillText(r.label.toUpperCase(), 16 * k, 25 * k);
@@ -209,7 +201,7 @@ export default function CoverReel({
       c.textAlign = "right";
       c.font = `${10 * k}px ${mono}`;
       c.letterSpacing = `${2 * k}px`;
-      c.fillText(`${pad(front + 1)} / ${pad(n)} · ${r.frames[front].title}`.toUpperCase(), CW - 16 * k, 25 * k);
+      c.fillText(r.frames[front].title.toUpperCase(), CW - 16 * k, 25 * k);
       c.textAlign = "left";
       c.letterSpacing = "0px";
     };
@@ -371,11 +363,9 @@ export default function CoverReel({
       // Each project's screens leave during the first part of its beat, so every screen visibly lands in its own cover.
       const count = reels.map(() => 0);
       const seen = reels.map(() => 0);
-      const landed = reels.map(() => 0);
       cells.forEach((c) => count[c.shot.card]++);
       for (const c of [...cells].sort((a, b) => a.dd - b.dd)) {
         c.t0 = beat(c.shot.card) + (seen[c.shot.card]++ / count[c.shot.card]) * 0.3;
-        if (t > c.t0 + FLY) landed[c.shot.card]++;
       }
       const tile = (shot: (typeof shots)[number], x: number, y: number, ang: number, s: number, alpha: number) => {
         const img = shot.img.bmp;
@@ -528,7 +518,7 @@ export default function CoverReel({
         g.fillRect(bx + (ex - bx) * p, by + (ey - by) * p - Math.sin(Math.PI * p) * d.arc * H * 0.3, d.size, d.size);
       }
 
-      // Caption under the ring: the project in front and, during the intro, its screens counting up as they land.
+      // Caption under the ring: the project in front.
       // On phones it shows only during the intro; afterwards the name sits there and each cover carries its own label.
       const tally = 1 - ez((t - LAND) / 0.4);
       const shown = ez((t - COLLAPSE) / 0.4) * (small ? tally : 1);
@@ -540,21 +530,12 @@ export default function CoverReel({
       g.font = `11px ${mono}`;
       g.textAlign = "center";
       const name = `${reels[front.i].title} · ${reels[front.i].label}`.toUpperCase();
-      const total = projects[front.i].gallery?.length ?? 0;
       // A backing plate so the caption stays readable over the wall.
       const plate = g.measureText(name).width + 28;
       g.fillStyle = `rgba(${ink.bg},${0.85 * tally})`;
-      g.fillRect(cx - plate / 2, ly - 18, plate, total ? 66 : 46);
-      g.fillStyle = `rgb(${ink.sig})`;
-      g.fillText(`${pad(front.i + 1)} / ${pad(n)}`, cx, ly);
+      g.fillRect(cx - plate / 2, ly - 18, plate, 28);
       g.fillStyle = `rgba(${ink.fg},.85)`;
-      g.fillText(name, cx, ly + 20);
-      if (total && tally) {
-        const got = count[front.i] ? Math.round((total * landed[front.i]) / count[front.i]) : total;
-        g.globalAlpha = shown * tally;
-        g.fillStyle = `rgb(${ink.sig})`;
-        g.fillText(`${pad(got)} / ${pad(total)} SCREENS`, cx, ly + 40);
-      }
+      g.fillText(name, cx, ly);
       g.textAlign = "left";
       g.globalAlpha = 1;
     };

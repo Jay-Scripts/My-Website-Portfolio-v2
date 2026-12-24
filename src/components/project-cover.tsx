@@ -136,14 +136,12 @@ function Deck({
 export function ProjectCover({
   cover,
   gallery,
-  index,
   label,
   title,
   onOpen,
 }: {
   cover: Cover;
   gallery?: Module[];
-  index: string;
   label: string;
   title: string;
   /** Gets where the cover sits on screen, so the gallery can grow out of it. */
@@ -168,15 +166,6 @@ export function ProjectCover({
         aria-hidden
         className="absolute inset-0 opacity-[0.14] [background-image:radial-gradient(currentColor_1px,transparent_1.2px)] [background-size:16px_16px]"
       />
-      <motion.span
-        aria-hidden
-        className="absolute -right-[0.06em] -bottom-[0.2em] text-[clamp(7rem,16vw,12rem)] leading-none font-semibold tracking-[-0.07em]"
-        initial={still ? false : { y: "70%", opacity: 0 }}
-        animate={entered ? { y: 0, opacity: 0.13 } : undefined}
-        transition={{ duration: 0.9, ease, delay: 0.1 }}
-      >
-        {index}
-      </motion.span>
       {/* The landing: one shockwave as the deck settles, like a cover landing on the hero ring. */}
       {!still && entered && (
         <motion.span
@@ -213,7 +202,7 @@ export function ProjectCover({
             </div>
           )}
           {/* The module in front, ticking with the deck. */}
-          <span aria-hidden className="absolute top-4 right-4 overflow-hidden text-right font-mono text-[10px] tracking-[0.2em] uppercase">
+          <span aria-hidden className="absolute top-4 right-4 hidden overflow-hidden text-right font-mono text-[10px] tracking-[0.2em] uppercase sm:block">
             <motion.span
               key={front}
               className="block"
@@ -221,8 +210,7 @@ export function ProjectCover({
               animate={{ y: 0 }}
               transition={{ duration: 0.5, ease }}
             >
-              {String(front + 1).padStart(2, "0")} / {String(frames.length).padStart(2, "0")}
-              <span className="hidden sm:inline"> · {frames[front].title}</span>
+              {frames[front].title}
             </motion.span>
           </span>
         </>

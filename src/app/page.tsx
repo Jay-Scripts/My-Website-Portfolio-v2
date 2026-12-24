@@ -10,15 +10,12 @@ import { StackDrawing } from "@/components/stack-drawing";
 import { about, certificates, experience, journey, practices, projects, site } from "@/content";
 import { cn } from "@/lib/utils";
 
-function SectionHead({ id, index, title }: { id: string; index: string; title: string }) {
+function SectionHead({ id, title }: { id: string; title: string }) {
   return (
-    <header className="mb-10 flex items-baseline justify-between border-b pb-5 sm:mb-14">
+    <header className="mb-10 border-b pb-5 sm:mb-14">
       <h2 id={id} className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl md:text-5xl">
         {title}
       </h2>
-      <span aria-hidden className="font-mono text-xs text-muted-foreground">
-        ({index})
-      </span>
     </header>
   );
 }
@@ -34,14 +31,13 @@ export default function Home() {
         <Hero />
 
         <section id="work" aria-labelledby="work-title" className="wrap py-20 sm:py-32">
-          <SectionHead id="work-title" index="01" title="Selected work" />
+          <SectionHead id="work-title" title="Selected work" />
           <ol>
-            {projects.map((p, i) => (
+            {projects.map((p) => (
               <li key={p.title} className="border-b">
                 <article className="group relative grid gap-6 py-8 transition-colors sm:py-10 md:grid-cols-12 md:px-4 md:hover:bg-card">
-                  <p aria-hidden className="flex gap-4 font-mono text-xs text-muted-foreground md:col-span-1 md:flex-col md:gap-2">
-                    <span>{String(i + 1).padStart(2, "0")}</span>
-                    <span>{p.year}</span>
+                  <p aria-hidden className="font-mono text-xs text-muted-foreground md:col-span-1">
+                    {p.year}
                   </p>
 
                   <div className="md:col-span-6">
@@ -77,7 +73,7 @@ export default function Home() {
                   </div>
 
                   <div className="md:col-span-5">
-                    <ProjectShowcase project={p} index={i} />
+                    <ProjectShowcase project={p} />
                   </div>
                 </article>
               </li>
@@ -94,7 +90,7 @@ export default function Home() {
         </section>
 
         <section id="craft" aria-labelledby="craft-title" className="wrap py-20 sm:py-32">
-          <SectionHead id="craft-title" index="02" title="Responsive by default" />
+          <SectionHead id="craft-title" title="Responsive by default" />
           <p className="mb-10 max-w-2xl text-lg text-muted-foreground sm:text-xl">
             Don&apos;t take my word for it. This is the site you&apos;re on, running live. Drag the orange handle
             and watch the layout rebuild itself for every screen.
@@ -108,13 +104,10 @@ export default function Home() {
           </p>
 
           <ol className="mt-16 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-            {practices.map((p, i) => (
+            {practices.map((p) => (
               <li key={p.title} className="border-t pt-5">
                 <article>
-                  <p aria-hidden className="font-mono text-xs text-signal">
-                    {String(i + 1).padStart(2, "0")}
-                  </p>
-                  <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em]">{p.title}</h3>
+                  <h3 className="text-lg font-semibold tracking-[-0.01em]">{p.title}</h3>
                   <p className="mt-1 text-muted-foreground">{p.text}</p>
                 </article>
               </li>
@@ -123,7 +116,7 @@ export default function Home() {
         </section>
 
         <section id="journey" aria-labelledby="journey-title" className="wrap py-20 sm:py-32">
-          <SectionHead id="journey-title" index="03" title="The climb" />
+          <SectionHead id="journey-title" title="The climb" />
           <p className="mb-12 max-w-2xl text-lg text-muted-foreground sm:text-xl">
             95 public repositories, from a POS in plain CSS to Next.js in production. Every step is on GitHub.
           </p>
@@ -175,7 +168,7 @@ export default function Home() {
         </section>
 
         <section id="about" aria-labelledby="about-title" className="wrap overflow-x-clip py-20 sm:py-32">
-          <SectionHead id="about-title" index="04" title="About" />
+          <SectionHead id="about-title" title="About" />
           <div className="grid gap-10 md:grid-cols-12 md:gap-16">
             <figure className="relative mx-auto aspect-[4/5] w-full max-w-xs overflow-hidden rounded-md bg-card md:col-span-4 md:max-w-none">
               <Image
@@ -208,7 +201,7 @@ export default function Home() {
         </section>
 
         <section id="experience" aria-labelledby="experience-title" className="wrap py-20 sm:py-32">
-          <SectionHead id="experience-title" index="05" title="Experience" />
+          <SectionHead id="experience-title" title="Experience" />
           <ol>
             {experience.map((e) => (
               <li key={e.role + e.dates} className="border-b">
@@ -225,7 +218,7 @@ export default function Home() {
         </section>
 
         <section id="certificates" aria-labelledby="certificates-title" className="wrap py-20 sm:py-32">
-          <SectionHead id="certificates-title" index="06" title="Certificates" />
+          <SectionHead id="certificates-title" title="Certificates" />
           <p className="mb-12 max-w-xl text-muted-foreground">
             {certCount} certificates and awards. Each one opens the original scan.
           </p>
@@ -267,7 +260,7 @@ export default function Home() {
         </section>
 
         <section id="contact" aria-labelledby="contact-title" className="wrap py-20 sm:py-32">
-          <SectionHead id="contact-title" index="07" title="Contact" />
+          <SectionHead id="contact-title" title="Contact" />
           <p className="max-w-xl text-lg text-muted-foreground sm:text-xl">
             Hiring a full-stack engineer? Email me or grab my résumé.
           </p>

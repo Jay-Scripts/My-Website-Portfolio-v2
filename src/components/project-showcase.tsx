@@ -11,7 +11,7 @@ import type { Project } from "@/content";
 const ProjectGallery = dynamic(() => import("@/components/project-gallery").then((m) => m.ProjectGallery));
 
 // Cover + its gallery pop-up. Sits above the row's stretched GitHub link (z-10).
-export function ProjectShowcase({ project, index }: { project: Project; index: number }) {
+export function ProjectShowcase({ project }: { project: Project }) {
   const [open, setOpen] = useState(false);
   // Where the cover was when clicked (the screens launch from there); each open remounts the gallery so its intro replays.
   const [[from, opens], setFrom] = useState<[DOMRect | null, number]>([null, 0]);
@@ -27,7 +27,6 @@ export function ProjectShowcase({ project, index }: { project: Project; index: n
       <ProjectCover
         cover={project.cover}
         gallery={project.gallery}
-        index={String(index + 1).padStart(2, "0")}
         label={coverLabel(project)}
         title={project.title}
         onOpen={project.gallery ? (r) => (setFrom([r, opens + 1]), still ? setOpen(true) : setLaunching("open")) : undefined}

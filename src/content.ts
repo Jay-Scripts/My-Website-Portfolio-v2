@@ -10,7 +10,6 @@ export const site = {
   url: "https://cornelio-portfolio.vercel.app",
   location: "Manila, PH",
   year: "2026",
-  status: "Open to full-stack roles",
   // The *asterisks* become the serif accent.
   tagline:
     "I build *responsive, easy-to-use* web and mobile apps end to end, from the database to the last breakpoint.",

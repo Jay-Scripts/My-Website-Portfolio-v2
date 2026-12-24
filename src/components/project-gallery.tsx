@@ -213,7 +213,7 @@ export function ProjectGallery({
               )}
               <div aria-live="polite" className="grid gap-x-8 gap-y-1 sm:grid-cols-[auto_1fr] sm:items-baseline">
                 <p className="font-mono text-[11px] tracking-[0.15em] text-signal uppercase">
-                  {String(index + 1).padStart(2, "0")} / {String(modules.length).padStart(2, "0")} · {current.role}
+                  {current.role}
                 </p>
                 <div className="overflow-hidden">
                   <motion.div
