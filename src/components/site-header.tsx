@@ -4,13 +4,11 @@ import { useRef, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
 import { useLenis } from "lenis/react";
-import { useMotionValueEvent, useScroll } from "motion/react";
 import { Menu, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { glide } from "@/components/smooth-scroll";
 import { site } from "@/content";
-import { cn } from "@/lib/utils";
 
 export const nav = [
   { label: "Work", id: "work" },
@@ -21,14 +19,6 @@ export const nav = [
   { label: "Certificates", id: "certificates" },
   { label: "Contact", id: "contact" },
 ];
-
-// The pill has room for four; the phone menu lists every section.
-const primary = nav.filter((n) => ["work", "about", "experience", "contact"].includes(n.id));
-
-const [first, last] = site.nameLines;
-
-// Icon buttons sit on the inverted pill, so their hover tint comes from the page colour.
-const pillButton = "size-11 rounded-full hover:bg-background/15 hover:text-background dark:hover:bg-background/15";
 
 function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -70,7 +60,7 @@ function ThemeToggle() {
   };
 
   return (
-    <Button variant="ghost" size="icon" className={pillButton} aria-label="Switch light or dark theme" onClick={toggle}>
+    <Button variant="ghost" size="icon" className="size-11" aria-label="Switch light or dark theme" onClick={toggle}>
       <Sun aria-hidden className="dark:hidden" />
       <Moon aria-hidden className="hidden dark:block" />
     </Button>
@@ -81,22 +71,6 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const target = useRef<string | null>(null);
   const lenis = useLenis();
-  const { scrollY } = useScroll();
-  const lastY = useRef(0);
-  const [away, setAway] = useState(false);
-  const [current, setCurrent] = useState<string>();
-
-  // The pill leaves on the way down and returns on the way up.
-  useMotionValueEvent(scrollY, "change", (y) => {
-    if (Math.abs(y - lastY.current) > 4) {
-      setAway(y > lastY.current && y > 60);
-      lastY.current = y;
-    }
-    const atEnd = y + innerHeight >= document.documentElement.scrollHeight - 4;
-    setCurrent(
-      nav.findLast((n) => atEnd || document.getElementById(n.id)!.getBoundingClientRect().top <= innerHeight * 0.35)?.id
-    );
-  });
 
   // Scroll after the sheet has closed, so its scroll lock can't undo the jump.
   const afterClose = (isOpen: boolean) => {
@@ -107,47 +81,34 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex justify-center px-4 pt-4">
+    <header className="fixed inset-x-0 top-0 z-20 bg-background/75 backdrop-blur-md">
       <a
         href="#main"
-        className="pointer-events-auto sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
       >
         Skip to content
       </a>
-      <div
-        className={cn(
-          "pointer-events-auto flex h-14 items-center gap-4 rounded-full bg-foreground pr-1.5 pl-6 text-sm text-background transition-transform duration-300 has-focus-visible:translate-y-0 md:gap-0 md:pl-3",
-          away && "-translate-y-20"
-        )}
-      >
-        <a href="#top" className="flex h-11 min-w-11 items-center justify-center font-semibold whitespace-nowrap">
-          <span className="md:hidden">
-            {first[0]}. {last}
-          </span>
-          <span aria-hidden className="hidden md:inline">
-            {first[0]}
-            {last[0]}
-          </span>
-          <span className="sr-only hidden md:inline">{site.name}</span>
+      <div className="wrap flex h-16 items-center justify-between font-mono text-xs tracking-[0.15em] uppercase">
+        <a href="#top" className="link-draw py-3">
+          {site.name}
         </a>
 
-        <nav aria-label="Primary" className="hidden md:flex">
-          {primary.map((n) => (
-            <a
-              key={n.id}
-              href={`#${n.id}`}
-              aria-current={current === n.id ? "location" : undefined}
-              className="flex h-11 items-center px-3.5 opacity-70 transition-opacity hover:opacity-100 aria-[current]:opacity-100"
-            >
+        <nav aria-label="Primary" className="hidden gap-6 lg:flex">
+          {nav.map((n) => (
+            <a key={n.id} href={`#${n.id}`} className="link-draw py-3 text-muted-foreground hover:text-foreground">
               {n.label}
             </a>
           ))}
         </nav>
 
-        <div className="flex items-center">
+        <div className="flex items-center gap-1">
+          <span className="mr-3 hidden items-center gap-2 text-muted-foreground xl:flex">
+            <span aria-hidden className="size-1.5 rounded-full bg-signal motion-safe:animate-pulse" />
+            {site.status}
+          </span>
           <ThemeToggle />
           <Sheet open={open} onOpenChange={setOpen} onOpenChangeComplete={afterClose}>
-            <SheetTrigger render={<Button variant="ghost" size="icon" className={cn(pillButton, "md:hidden")} />}>
+            <SheetTrigger render={<Button variant="ghost" size="icon" className="size-11 lg:hidden" />}>
               <Menu aria-hidden />
               <span className="sr-only">Open menu</span>
             </SheetTrigger>
