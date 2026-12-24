@@ -153,14 +153,14 @@ export default function Home() {
                   >
                     <div
                       data-stair="picture"
-                      className="relative mr-3 ml-auto aspect-video w-3/5 max-w-xs origin-bottom overflow-hidden rounded-t-md lg:mx-2 lg:w-auto"
+                      className="relative mr-3 ml-auto aspect-[16/11] w-3/5 max-w-xs origin-bottom overflow-hidden rounded-t-md lg:mx-2 lg:w-auto"
                     >
                       <Image
                         src={s.image.src}
                         alt={s.image.alt}
                         fill
                         sizes="(min-width: 1024px) 12vw, (min-width: 640px) 320px, 60vw"
-                        className="object-cover object-top"
+                        className="object-cover"
                       />
                     </div>
                     <article

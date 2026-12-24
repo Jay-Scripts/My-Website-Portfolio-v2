@@ -47,16 +47,17 @@ export const site = {
 export type Module = { src: string; mobile?: string; role: string; access?: string[]; title: string; text: string };
 
 export type Cover = {
-  // Fixed colours, the same in light and dark theme (like a printed cover).
+  // The cover picture's main colour and one that reads on it; the same in light and dark theme.
   ground: string;
   accent: string;
-  // browser: stacked app windows; phone: three handsets.
+  // What the system runs on: sets the label under the hero reel and the shape of its screens in flight.
   device: "browser" | "phone";
-  // Top-left label before the year; defaults to "Web app" or "Mobile app" from the device.
+  // The label's first line, before the year; defaults to "Web app" or "Mobile app" from the device.
   label?: string;
-  // Indexes into the gallery shown on the cover.
-  frames?: number[];
 };
+
+/** The cover picture, drawn from the system's own screens by scripts/covers.mjs. */
+export const coverSrc = (slug: string) => `/projects/${slug}/cover.webp`;
 
 export type Project = {
   slug: string;
@@ -93,7 +94,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "Tailwind CSS", "Vitest & Playwright"],
     year: "2026",
     href: "https://www.bloodnetwork.net/",
-    cover: { ground: "#2b0b10", accent: "#ff9b9b", device: "browser", frames: [0, 6, 11] },
+    cover: { ground: "#c4161d", accent: "#ffffff", device: "browser" },
     // Roles and grants from the app's Settings → Staff sub-roles. Admin and Full access (every module) and Default are left out.
     gallery: shots("bloodnetwork-web", [
       { phone: true, role: "Management", access: ["BloodBank Staff", "MBD Nurse", "Blood Screening Technician"], title: "Dashboard", text: "Donors, available units, expiring stock and pending requests, with donation-versus-request trends and units by blood type." },
@@ -120,7 +121,7 @@ export const projects: Project[] = [
     result: "The donor side of BloodNetwork.net, in production with a real NPO",
     stack: ["Expo React Native", "TypeScript", "Supabase", "PostgreSQL"],
     year: "2026",
-    cover: { ground: "#4a0d12", accent: "#ff8a8a", device: "phone", frames: [2, 1, 4] },
+    cover: { ground: "#0b2f6d", accent: "#ffffff", device: "phone" },
     video: "/videos/bloodnetwork.mp4",
     gallery: shots("bloodnetwork", [
       { role: "Donor", title: "Sign in", text: "Donors sign in with email and password or with Google." },
@@ -147,7 +148,7 @@ export const projects: Project[] = [
     result: "Five interfaces kept in sync on one live order flow",
     stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS", "Chart.js"],
     year: "2025",
-    cover: { ground: "#2a1b12", accent: "#f3c58f", device: "browser", frames: [18, 34, 0] },
+    cover: { ground: "#187a39", accent: "#ffffff", device: "browser" },
     video: "/videos/smart-pos.mp4",
     gallery: shots("smart-pos", [
       { role: "Manager", title: "Overview", text: "Daily sales, transactions and products sold, with the sales trend, payment methods, top sellers and order sources." },
@@ -201,7 +202,7 @@ export const projects: Project[] = [
     result: "Three role-based apps sharing one booking lifecycle",
     stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS", "PHPMailer", "Dompdf"],
     year: "2025",
-    cover: { ground: "#13212b", accent: "#f2996b", device: "browser", frames: [0, 3, 14] },
+    cover: { ground: "#d67766", accent: "#2a100c", device: "browser" },
     video: "/videos/car-rental.mp4",
     gallery: shots("car-rental", [
       { role: "Customer", title: "Landing page", text: "The public site where customers learn about the service and start a booking." },
@@ -249,7 +250,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "PostgreSQL", "PayPal & Xendit"],
     year: "2026",
     href: "https://www.littlearkfoundation.org/",
-    cover: { ground: "#0f2a1d", accent: "#9fe8bf", device: "browser", label: "Website" },
+    cover: { ground: "#0a66b5", accent: "#ffffff", device: "browser", label: "Website" },
     gallery: shots("laf", [
       { phone: true, role: "Public", title: "Home", text: "A full-bleed hero with the foundation's promise and a Give Hope button in every header." },
       { phone: true, role: "Donor", title: "Give Hope", text: "The donation start page, with bed nights, rides and meals pulled live from the foundation's Google Sheet." },
@@ -273,7 +274,7 @@ export const projects: Project[] = [
     result: "Three offices on one live queue, from kiosk to display",
     stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS"],
     year: "2025",
-    cover: { ground: "#24261b", accent: "#e9d68c", device: "browser", frames: [4, 3, 8] },
+    cover: { ground: "#ebe7df", accent: "#b3101d", device: "browser" },
     gallery: shots("grc-queue", [
       { role: "Visitor", title: "Kiosk", text: "The welcome screen students see before they join a queue." },
       { role: "Visitor", title: "Choose department", text: "Registrar, Cashier or Admission, read from the departments the admin set up." },
@@ -296,7 +297,7 @@ export const projects: Project[] = [
     result: "My first freelance build: a whole school year, from application to certificate",
     stack: ["PHP", "MySQL", "JavaScript", "HTML", "CSS"],
     year: "2024",
-    cover: { ground: "#262019", accent: "#9fd99a", device: "browser", frames: [8, 3, 6] },
+    cover: { ground: "#1b6420", accent: "#ffffff", device: "browser" },
     gallery: shots("tsis-enrollment", [
       { phone: true, role: "Student", title: "Home", text: "The school's landing page and the way in to enrollment." },
       { phone: true, role: "Student", title: "Sign in as", text: "One screen splits students from the registrar." },
@@ -422,49 +423,49 @@ export const journey = {
       title: "Getting a screen right",
       name: "Big Brew POS",
       text: "A milk-tea counter in plain HTML and CSS, rebuilt version after version.",
-      image: { src: "/projects/big-brew/big-brew-01.webp", alt: "Main menu of the first Big Brew point of sale" },
+      image: { src: coverSrc("big-brew"), alt: "Big Brew cover: its six drink menu buttons in a stack" },
     },
     {
       year: "2024",
       title: "Keeping records",
       name: "TSIS Enrollment",
       text: "Forms, document uploads and a registrar's approval. My first freelance build.",
-      image: { src: "/projects/tsis-enrollment/tsis-enrollment-04.webp", alt: "Student enrollment form" },
+      image: { src: coverSrc("tsis-enrollment"), alt: "TSIS Enrollment cover: an enrollment certificate and a student's QR status" },
     },
     {
       year: "2025",
       title: "Keeping screens in sync",
       name: "Smart POS",
       text: "The milk-tea counter became my capstone: five screens on one live order.",
-      image: { src: "/projects/smart-pos/smart-pos-01.webp", alt: "Smart POS sales dashboard" },
+      image: { src: coverSrc("smart-pos"), alt: "Smart POS cover: a booklet with the kiosk menu, a barista ticket and the sales page" },
     },
     {
       year: "2025",
       title: "Giving each role its own door",
       name: "Car Rental",
       text: "Customers, admins and agents share a booking, and each sees only their part.",
-      image: { src: "/projects/car-rental/car-rental-15.webp", alt: "Car rental admin dashboard" },
+      image: { src: coverSrc("car-rental"), alt: "Car Rental cover: a booklet with the landing page and the fleet" },
     },
     {
       year: "2025",
       title: "Staying correct under pressure",
       name: "GRC Queuing",
       text: "Locked transactions, so two windows never call the same number.",
-      image: { src: "/projects/grc-queue/grc-queue-05.webp", alt: "Now-serving display with two windows" },
+      image: { src: coverSrc("grc-queue"), alt: "GRC Queuing cover: a brochure with the ticket kiosk and the now-serving display" },
     },
     {
       year: "2026",
       title: "Earning trust with real data",
       name: "BloodNetwork.net",
       text: "Every route checks permissions and every change is logged, on web and mobile.",
-      image: { src: "/projects/bloodnetwork-web/bloodnetwork-web-01.webp", alt: "Blood bank dashboard" },
+      image: { src: coverSrc("bloodnetwork-web"), alt: "BloodNetwork cover: a brochure with the dashboard and blood inventory" },
     },
     {
       year: "2026",
       title: "Handling real money",
       name: "Little Ark Foundation",
       text: "Online giving through PayPal and Xendit, on a site that replaced WordPress.",
-      image: { src: "/projects/laf/laf-01.webp", alt: "Little Ark Foundation home page" },
+      image: { src: coverSrc("laf"), alt: "Little Ark cover: the foundation's site on a desktop and a phone" },
     },
   ],
 };

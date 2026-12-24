@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { coverLabel, deckFrames } from "@/components/project-cover";
-import { projects, type Cover } from "@/content";
+import { coverSrc, projects } from "@/content";
 
-// The hero scene: every project cover (same composition as ProjectCover) on a 3D ring, drawn on a 2D canvas.
+// The hero scene: every project cover on a 3D ring, drawn on a 2D canvas.
 // On load it plays a full-screen intro: a chalk line draws across the screen and breaks into the outlines of a wall,
 // every real project screen develops inside it in a diagonal wave, then the wall empties one project per beat: the ring
 // turns that project's cover to the front, its screens spiral in one by one with sparks, the cover prints in, pops with a
@@ -12,11 +11,9 @@ import { projects, type Cover } from "@/content";
 // a drag or swipe on the ring turns it by hand and it snaps so a cover faces front.
 // Raw colours are allowed here (scene exception).
 
-const CW = 880; // one cover, 16:11, drawn offscreen and wrapped onto the ring in strips
-const CH = 605;
 const R = 0.95; // ring radius, in cover widths
 const F = 4; // camera distance
-const CARD_H = CH / CW;
+const CARD_H = 11 / 16; // a cover's height, in cover widths; it wraps onto the ring in strips
 const TILT = 0.12;
 const STRIPS = 64;
 const HEADER = 64; // the site header's height
@@ -51,11 +48,10 @@ const edge = (x: number, y: number, w: number, h: number, u: number) => {
 
 // A screen: its bitmap once fetched and decoded.
 type Pic = { bmp?: ImageBitmap };
-type Reel = { cover: Cover; title: string; label: string; frames: { img: Pic; title: string }[] };
 
-// Screens go through the Next image optimizer, so the canvas loads ~800 px WebP, not the 1600 px originals.
+// Screens go through the Next image optimizer, so the canvas loads small WebP, not the 1600 px originals.
 // createImageBitmap decodes off the main thread; drawing a plain <img> the first time decodes it in a long task.
-const load = (src: string, w = 828, onReady?: () => void) => {
+const load = (src: string, w: number, onReady?: () => void) => {
   const pic: Pic = {};
   fetch(`/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`)
     .then((r) => r.blob())
@@ -93,124 +89,20 @@ export default function CoverReel({
     const area = surface.current;
     if (!canvas || !g || !area) return;
     const css = getComputedStyle(document.documentElement);
-    const mono = css.getPropertyValue("--font-geist-mono").trim() || "monospace";
     const sans = css.getPropertyValue("--font-geist-sans").trim() || "sans-serif";
     const serif = css.getPropertyValue("--font-newsreader").trim() || "serif";
 
     // A paused reel redraws once each screen arrives.
     const arrived = () => (live.current.dirty = true);
-    const reels: Reel[] = projects.map((p) => ({
-      cover: p.cover,
+    const reels = projects.map((p) => ({
+      ground: p.cover.ground,
       title: p.title,
-      label: coverLabel(p),
-      frames: deckFrames(p.cover, p.gallery ?? []).map((m) => ({ img: load(m.src, 828, arrived), title: m.title })),
+      type: p.cover.label ?? (p.cover.device === "phone" ? "Mobile app" : "Web app"),
+      year: p.year,
+      img: load(coverSrc(p.slug), 1080, arrived),
     }));
-    const sheet = () => Object.assign(document.createElement("canvas"), { width: CW, height: CH });
-    const covers = reels.map(sheet);
-
-    // The static layer of a cover: ground, dot grid, label.
-    const paintBase = (r: Reel) => {
-      const c = sheet();
-      const b = c.getContext("2d")!;
-      const k = CW / 560;
-      b.fillStyle = r.cover.ground;
-      b.fillRect(0, 0, CW, CH);
-      b.fillStyle = r.cover.accent;
-      b.globalAlpha = 0.14;
-      for (let y = 8 * k; y < CH; y += 16 * k) for (let x = 8 * k; x < CW; x += 16 * k) b.fillRect(x - k, y - k, 2 * k, 2 * k);
-      b.globalAlpha = 0.8;
-      b.font = `${10 * k}px ${mono}`;
-      b.letterSpacing = `${2 * k}px`;
-      r.label.split("\n").forEach((line, m) => b.fillText(line.toUpperCase(), 16 * k, (25 + m * 14) * k));
-      return c;
-    };
-    let bases = reels.map(paintBase);
-    // What each cover was last composed from; compose skips a cover whose key has not changed (most frames).
-    const drawn = reels.map(() => "");
-    document.fonts?.ready.then(() => {
-      bases = reels.map(paintBase);
-      drawn.fill("");
-      fit(); // the name has its real width now
-    });
-
-    // The moving layer: a deck shuffles like ProjectCover, but only the front cover's and only while the ring rests.
-    // Its blurred shadows are the costliest thing here: every deck at once, or one during a turn, drops frames.
-    const steps = reels.map(() => 0);
-    const shuffle = { i: -1, from: 0, stop: -1 }; // the cover shuffling, since when, and at which stop of the ring
-    const compose = (i: number, t: number) => {
-      const r = reels[i];
-      const n = r.frames.length;
-      const step = steps[i];
-      const p = shuffle.i === i ? io((t - shuffle.from) / 0.9) : 1;
-      const key = `${step}:${p < 1 ? p : 1}:${r.frames.filter((f) => f.img.bmp).length}`;
-      if (drawn[i] === key) return;
-      drawn[i] = key;
-      const c = covers[i].getContext("2d")!;
-      const k = CW / 560;
-      c.clearRect(0, 0, CW, CH);
-      c.drawImage(bases[i], 0, 0);
-      c.fillStyle = r.cover.accent;
-      const phone = r.cover.device === "phone";
-      if (!n) return; // a project without screens shows its bare cover
-      const front = step % n;
-      const prev = (front - 1 + n) % n;
-      // [x, y, scale, opacity] per deck slot, as browserSlots / phoneSlots in project-cover.tsx.
-      const slots = phone
-        ? [[0, 0, 1, 1], [1.05, 0.08, 0.84, 0.85], [-1.05, 0.08, 0.84, 0.85]]
-        : [[0, 0, 1, 1], [0.09, -0.15, 0.9, 0.9], [0.18, -0.3, 0.8, 0.7]];
-      const cw = phone ? 0.2 * CW : 0.62 * CW;
-      const chh = phone ? ((cw - 6 * k) * 20) / 9 + 6 * k : 16 * k + (cw * 9) / 16;
-      const ox = phone ? (CW - cw) / 2 : 0.07 * CW;
-      const oy = phone ? 0.17 * CH : 0.27 * CH;
-      const order = r.frames
-        .map((f, j) => ({ f, now: (j - front + n) % n, was: (j - prev + n) % n }))
-        .sort((a, b) => b.now - a.now);
-      for (const { f, now, was } of order) {
-        const L = (m: number) => slots[was][m] + (slots[now][m] - slots[was][m]) * p;
-        c.save();
-        c.globalAlpha = L(3);
-        c.translate(ox + cw / 2 + L(0) * cw, oy + chh / 2 + L(1) * chh);
-        c.scale(L(2), L(2));
-        c.translate(-cw / 2, -chh / 2);
-        c.shadowColor = "rgba(0,0,0,.55)";
-        c.shadowBlur = 40 * k;
-        c.shadowOffsetY = 20 * k;
-        c.fillStyle = phone ? "#0a0a0a" : "#ffffff";
-        c.beginPath();
-        c.roundRect(0, 0, cw, chh, phone ? 17.6 * k : 6 * k);
-        c.fill();
-        c.shadowColor = "transparent";
-        c.clip();
-        if (phone) {
-          c.beginPath();
-          c.roundRect(3 * k, 3 * k, cw - 6 * k, chh - 6 * k, 15.2 * k);
-          c.clip();
-          if (f.img.bmp) c.drawImage(f.img.bmp, 3 * k, 3 * k, cw - 6 * k, chh - 6 * k);
-        } else {
-          c.fillStyle = "#f5f5f5";
-          c.fillRect(0, 0, cw, 16 * k);
-          c.fillStyle = "#d4d4d4";
-          for (let d = 0; d < 3; d++) {
-            c.beginPath();
-            c.arc(11 * k + d * 10 * k, 8 * k, 3 * k, 0, 7);
-            c.fill();
-          }
-          const bmp = f.img.bmp;
-          if (bmp) {
-            const sh = Math.min(bmp.height, (bmp.width * 9) / 16);
-            c.drawImage(bmp, 0, 0, bmp.width, sh, 0, 16 * k, cw, (cw * 9) / 16);
-          }
-        }
-        c.restore();
-      }
-      c.fillStyle = r.cover.accent;
-      c.textAlign = "right";
-      c.font = `${10 * k}px ${mono}`;
-      c.letterSpacing = `${2 * k}px`;
-      c.fillText(r.frames[front].title.toUpperCase(), CW - 16 * k, 25 * k);
-      c.textAlign = "left";
-      c.letterSpacing = "0px";
-    };
+    // The name has its real width once the fonts are in.
+    document.fonts?.ready.then(() => fit());
 
     // The wall: every gallery screen, shuffled so projects mix, as small 384 px thumbnails.
     const shots = projects
@@ -331,13 +223,6 @@ export default function CoverReel({
         idle = t;
       }
       if (!drag) pos += (goal - pos) * (1 - Math.exp(-dt * 5));
-      // Halfway between two turns, so the shuffle is over before the next one.
-      if (!still && !drag && t - idle > 2 && shuffle.stop !== idle) {
-        const i = ((Math.round(goal) % n) + n) % n;
-        steps[i]++;
-        Object.assign(shuffle, { i, from: t, stop: idle });
-      }
-      reels.forEach((_, i) => compose(i, t));
       // The ring has four places. Each project's distance from the front runs from -2 to 2, both at the back, where the
       // next project in line takes over: two covers never share a place, whatever the number of projects.
       const turns = Math.max(n, 4);
@@ -402,7 +287,7 @@ export default function CoverReel({
         g.beginPath();
         g.roundRect(-tw / 2, -th / 2, tw, th, 4);
         g.clip();
-        g.fillStyle = reels[shot.card].cover.ground;
+        g.fillStyle = reels[shot.card].ground;
         g.fillRect(-tw / 2, -th / 2, tw, th);
         if (img) {
           // Cover-crop from the top, where a screen's header and main content sit.
@@ -464,7 +349,7 @@ export default function CoverReel({
       if (end > 0 && end < 1) floor(R * (1.04 + ez(end) * 1.8), `rgba(${ink.sig},${(1 - end) * 0.5})`, 1.5);
 
       for (const c of cards) {
-        const src = covers[c.i];
+        const { ground, img } = reels[c.i];
         const grow = 1 + 0.1 * bump(c.i);
         for (let j = 0; j < STRIPS; j++) {
           // A cover prints in as its screens arrive, middle strip first: strips unfold from half height and fade up.
@@ -484,10 +369,10 @@ export default function CoverReel({
           const w = snap(Math.max(A[0], B[0])) - left;
           if (!w) continue;
           // A strip whose ends have swapped is the card's back.
-          if (B[0] <= A[0]) {
-            g.fillStyle = reels[c.i].cover.ground;
+          if (B[0] <= A[0] || !img.bmp) {
+            g.fillStyle = ground;
             g.fillRect(left, y - hh, w, hh * 2);
-          } else g.drawImage(src, (j / STRIPS) * CW, 0, CW / STRIPS, CH, left, y - hh, w, hh * 2);
+          } else g.drawImage(img.bmp, (j / STRIPS) * img.bmp.width, 0, img.bmp.width / STRIPS, img.bmp.height, left, y - hh, w, hh * 2);
           // Cards turning away fade toward the background.
           g.fillStyle = `rgba(${ink.bg},${Math.min(0.85, Math.max(0, (1 - (z / R + 1) / 2) * 0.75))})`;
           g.fillRect(left, y - hh, w, hh * 2);
@@ -551,8 +436,7 @@ export default function CoverReel({
       const off = place(front.i);
       const shown = ez((t - COLLAPSE) / 0.4) * (captioned ? 1 : tally) * (1 - io(Math.abs(off) / 0.45));
       if (!shown) return;
-      const { title, label } = reels[front.i];
-      const [type, year] = label.split("\n");
+      const { title, type, year } = reels[front.i];
       const size = Math.min(26, Math.max(16, S * 0.085));
       const name = `italic 500 ${size}px ${serif}`;
       const plain = `${size * 0.8}px ${sans}`;

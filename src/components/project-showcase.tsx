@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useState } from "react";
 import { useStill } from "@/lib/use-still";
 import { GalleryLaunch } from "@/components/gallery-launch";
-import { coverLabel, ProjectCover } from "@/components/project-cover";
+import { ProjectCover } from "@/components/project-cover";
 import type { Project } from "@/content";
 
 // The pop-up (and its dialog library) loads on first open, so the page hydrates without it.
@@ -25,10 +25,7 @@ export function ProjectShowcase({ project }: { project: Project }) {
   return (
     <div className="relative z-10">
       <ProjectCover
-        cover={project.cover}
-        gallery={project.gallery}
-        label={coverLabel(project)}
-        title={project.title}
+        project={project}
         onOpen={project.gallery ? (el) => (setCard([el, opens + 1]), still ? setOpen(true) : setLaunching("open")) : undefined}
       />
       {project.gallery && card && (
