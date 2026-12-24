@@ -23,7 +23,7 @@ export function ProjectShowcase({ project }: { project: Project }) {
   // Closing sends the screens back home into the cover.
   const change = useCallback((o: boolean) => (setOpen(o), !o && !still && setLaunching("close")), [still]);
   return (
-    <div className="relative z-10">
+    <div data-cover className="relative z-10">
       <ProjectCover
         cover={project.cover}
         gallery={project.gallery}

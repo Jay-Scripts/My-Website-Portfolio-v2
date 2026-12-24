@@ -7,6 +7,7 @@ import { ProjectShowcase } from "@/components/project-showcase";
 import { ResponsivePlayground } from "@/components/responsive-playground";
 import { SiteHeader } from "@/components/site-header";
 import { StackDrawing } from "@/components/stack-drawing";
+import { WorkIntro } from "@/components/work-intro";
 import { about, certificates, experience, journey, practices, projects, site } from "@/content";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,7 @@ export default function Home() {
 
         <section id="work" aria-labelledby="work-title" className="wrap py-20 sm:py-32">
           <SectionHead id="work-title" title="Selected work" />
+          <WorkIntro />
           <ol>
             {projects.map((p) => (
               <li key={p.title} className="border-b">
