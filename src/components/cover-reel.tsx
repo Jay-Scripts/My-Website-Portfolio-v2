@@ -3,7 +3,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { coverLabel, deckFrames } from "@/components/project-cover";
 import { projects, type Cover } from "@/content";
-import { edge, ez, inkFor, io, load, type Pic } from "@/lib/reel";
 
 // The hero scene: every project cover (same composition as ProjectCover) on a 3D ring, drawn on a 2D canvas.
 // On load it plays a full-screen intro: a chalk line draws across the screen and breaks into the outlines of a wall,
@@ -21,6 +20,8 @@ const CARD_H = CH / CW;
 const TILT = 0.12;
 const STRIPS = 64;
 
+const ez = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - (1 - x) ** 3);
+const io = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 
 // Intro timeline, in seconds. The chalk line draws for FILL, its left end launches first and the right end LAUNCH later,
 // each grain flies FLIGHT to a tile's outline. Screens develop from DEVELOP; from COLLAPSE each project gets one BEAT
@@ -37,7 +38,32 @@ const LAND = COLLAPSE + BEAT * projects.length;
 // However many projects, the intro plays in at most 5 s of real time; after LAND the clock runs at normal speed.
 const SPEED = Math.max(1, LAND / 5);
 
+// A point at u (0..1) around a rectangle's edge, clockwise from the top-left corner.
+const edge = (x: number, y: number, w: number, h: number, u: number) => {
+  let s = u * 2 * (w + h);
+  if (s < w) return [x + s, y];
+  if ((s -= w) < h) return [x + w, y + s];
+  if ((s -= h) < w) return [x + w - s, y + h];
+  return [x, y + h - (s - w)];
+};
+
+// A screen: its bitmap once fetched and decoded.
+type Pic = { bmp?: ImageBitmap };
 type Reel = { cover: Cover; title: string; label: string; frames: { img: Pic; title: string }[] };
+
+// Screens go through the Next image optimizer, so the canvas loads ~800 px WebP, not the 1600 px originals.
+// createImageBitmap decodes off the main thread; drawing a plain <img> the first time decodes it in a long task.
+const load = (src: string, w = 828, onReady?: () => void) => {
+  const pic: Pic = {};
+  fetch(`/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`)
+    .then((r) => r.blob())
+    .then((b) => createImageBitmap(b))
+    .then(
+      (bmp) => ((pic.bmp = bmp), onReady?.()),
+      () => {} // a screen that fails to load keeps its cover's ground colour
+    );
+  return pic;
+};
 
 export default function CoverReel({
   animate,
@@ -266,7 +292,9 @@ export default function CoverReel({
     const beat = (i: number) => COLLAPSE + i * BEAT;
 
     const draw = (t: number) => {
-      const ink = inkFor(live.current.dark);
+      const ink = live.current.dark
+        ? { bg: "14,14,12", fg: "236,232,223", sig: "255,91,31" }
+        : { bg: "244,241,234", fg: "20,20,18", sig: "173,58,10" };
       reels.forEach((_, i) => compose(i, t));
       g.clearRect(0, 0, W, H);
       const small = W < 768;

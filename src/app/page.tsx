@@ -1,3 +1,4 @@
+import { Fragment, type ReactNode } from "react";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -7,11 +8,21 @@ import { ProjectShowcase } from "@/components/project-showcase";
 import { ResponsivePlayground } from "@/components/responsive-playground";
 import { SiteHeader } from "@/components/site-header";
 import { StackDrawing } from "@/components/stack-drawing";
-import { WorkIntro } from "@/components/work-intro";
+import { WorkReveal } from "@/components/work-reveal";
 import { about, certificates, experience, journey, practices, projects, site } from "@/content";
 import { cn } from "@/lib/utils";
 
-function SectionHead({ id, title }: { id: string; title: string }) {
+/** Text split into words, so WorkReveal can find where its lines break. */
+function Words({ text }: { text: string }) {
+  return text.split(" ").map((w, i) => (
+    <Fragment key={i}>
+      {i > 0 && " "}
+      <span className="word">{w}</span>
+    </Fragment>
+  ));
+}
+
+function SectionHead({ id, title }: { id: string; title: ReactNode }) {
   return (
     <header className="mb-10 border-b pb-5 sm:mb-14">
       <h2 id={id} className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl md:text-5xl">
@@ -28,44 +39,57 @@ export default function Home() {
     <>
       <SiteHeader />
 
-      <main id="main">
+      <main id="main" className="overflow-x-clip">
         <Hero />
 
         <section id="work" aria-labelledby="work-title" className="wrap py-20 sm:py-32">
-          <SectionHead id="work-title" title="Selected work" />
-          <WorkIntro />
+          <div data-reveal className="relative">
+            <SectionHead id="work-title" title={<Words text="Selected work" />} />
+          </div>
+          <WorkReveal />
           <ol>
             {projects.map((p) => (
               <li key={p.title} className="border-b">
-                <article className="group relative grid gap-6 py-8 transition-colors sm:py-10 md:grid-cols-12 md:px-4 md:hover:bg-card">
+                <article data-reveal className="group relative grid gap-6 py-8 transition-colors sm:py-10 md:grid-cols-12 md:px-4 md:hover:bg-card">
                   <p aria-hidden className="font-mono text-xs text-muted-foreground md:col-span-1">
-                    {p.year}
+                    <Words text={p.year} />
                   </p>
 
                   <div className="md:col-span-6">
-                    <p className="mb-2 font-mono text-xs tracking-[0.15em] text-muted-foreground uppercase">{p.kind}</p>
+                    <p className="mb-2 font-mono text-xs tracking-[0.15em] text-muted-foreground uppercase">
+                      <Words text={p.kind} />
+                    </p>
                     <h3 className="flex items-start gap-3 text-2xl font-semibold tracking-[-0.02em] md:text-4xl">
                       {p.href ? (
                         // The title link stretches over the whole row, so the row is one tap target.
                         <a href={p.href} target="_blank" rel="noreferrer" className="after:absolute after:inset-0">
-                          {p.title}
+                          <Words text={p.title} />
                         </a>
                       ) : (
-                        p.title
+                        <span>
+                          <Words text={p.title} />
+                        </span>
                       )}
                       {p.href && (
                         <ArrowUpRight
                           aria-hidden
+                          data-tag
                           className="mt-1 size-5 shrink-0 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-signal md:size-6"
                         />
                       )}
                     </h3>
-                    <p className="mt-4 max-w-xl text-muted-foreground">{p.problem}</p>
-                    <p className="mt-2 max-w-xl">{p.built}</p>
-                    <p className="mt-4 font-serif text-lg text-signal italic">{p.result}</p>
+                    <p className="mt-4 max-w-xl text-muted-foreground">
+                      <Words text={p.problem} />
+                    </p>
+                    <p className="mt-2 max-w-xl">
+                      <Words text={p.built} />
+                    </p>
+                    <p className="mt-4 font-serif text-lg text-signal italic">
+                      <Words text={p.result} />
+                    </p>
                     <ul aria-label="Built with" className="mt-5 flex flex-wrap gap-2">
                       {p.stack.map((s) => (
-                        <li key={s}>
+                        <li key={s} data-tag>
                           <Badge variant="outline" className="font-mono">
                             {s}
                           </Badge>

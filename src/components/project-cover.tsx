@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
+import { Arrival, POP, PopGlow, PrintIn } from "@/components/cover-arrival";
 import type { Cover, Module, Project } from "@/content";
 
 const ease = [0.65, 0, 0.35, 1] as const;
@@ -28,18 +29,9 @@ const phoneFan = [
   { x: "122%", y: "6%", scale: 0.86, opacity: 1, rotate: 0 },
   { x: "-122%", y: "6%", scale: 0.86, opacity: 1, rotate: 0 },
 ];
-// Where each card waits off the cover before it scrolls in, like the hero's screens before they fly to the ring.
-const browserScatter = [
-  { x: "-35%", y: "90%", scale: 0.7, opacity: 0, rotate: -12 },
-  { x: "70%", y: "-80%", scale: 0.6, opacity: 0, rotate: 9 },
-  { x: "95%", y: "50%", scale: 0.5, opacity: 0, rotate: 16 },
-];
-const phoneScatter = [
-  { x: "0%", y: "90%", scale: 0.6, opacity: 0, rotate: -8 },
-  { x: "260%", y: "-40%", scale: 0.6, opacity: 0, rotate: 14 },
-  { x: "-260%", y: "-40%", scale: 0.6, opacity: 0, rotate: -14 },
-];
-const fly = (i: number) => ({ type: "spring", bounce: 0.3, duration: 0.9, delay: 0.25 + i * 0.12 }) as const;
+// Where each card waits before the cover pops: folded up in its middle. Then they spring out into the deck.
+const folded = (i: number) => ({ x: "20%", y: "30%", scale: 0.15, opacity: 0, rotate: [-25, 20, 35][i % 3] });
+const fly = (i: number) => ({ type: "spring", bounce: 0.45, duration: 0.8, delay: i * 0.1 }) as const;
 
 /** Cycles the front card every few seconds while visible; rests under reduced motion. */
 function useDeck(count: number, root: React.RefObject<HTMLElement | null>) {
@@ -104,7 +96,6 @@ function Deck({
   landed: boolean;
 }) {
   const slots = hover ? (phone ? phoneFan : browserFan) : phone ? phoneSlots : browserSlots;
-  const scatter = phone ? phoneScatter : browserScatter;
 
   return (
     <div
@@ -120,8 +111,8 @@ function Deck({
           <motion.div
             key={m.src}
             className={i === 0 ? "relative" : "absolute inset-x-0 top-0"}
-            initial={still ? false : scatter[i % 3]}
-            animate={entered ? slots[slot] : scatter[i % 3]}
+            initial={still ? false : folded(i)}
+            animate={entered ? slots[slot] : folded(i)}
             style={{ zIndex: frames.length - slot }}
             transition={still ? { duration: 0 } : landed ? { duration: 0.9, ease } : fly(i)}
           >
@@ -151,32 +142,37 @@ export function ProjectCover({
   const ref = useRef<HTMLDivElement>(null);
   const frames = gallery ? deckFrames(cover, gallery) : [];
   const { front, still } = useDeck(frames.length, ref);
-  // Plays once, the first time the cover scrolls into view; under reduced motion it is simply there.
-  const entered = useInView(ref, { once: true, amount: 0.3 }) || still;
+  // Plays once: when the work section has set this project's text (WorkReveal's "reveal") and the cover itself has reached the
+  // middle of the screen (on phones it sits well below the text).
+  const near = useInView(ref, { once: true, margin: "100% 0px" });
+  const inView = useInView(ref, { once: true, margin: "0px 0px -50% 0px" });
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    const row = ref.current!.closest("[data-reveal]")!;
+    const reveal = () => setRevealed(true);
+    row.addEventListener("reveal", reveal, { once: true });
+    return () => row.removeEventListener("reveal", reveal);
+  }, []);
+  const arriving = inView && revealed && !still;
+  // The screens are in and the cover pops: its cards spring out.
+  const [popped, setPopped] = useState(false);
   const [landed, setLanded] = useState(false);
   useEffect(() => {
-    if (!entered) return;
-    const id = setTimeout(() => setLanded(true), 1400);
-    return () => clearTimeout(id);
-  }, [entered]);
+    if (!arriving) return;
+    const pop = setTimeout(() => setPopped(true), POP * 1000);
+    const land = setTimeout(() => setLanded(true), POP * 1000 + 1300);
+    return () => (clearTimeout(pop), clearTimeout(land));
+  }, [arriving]);
+  const entered = popped || still;
   const body = (
     <>
+      {arriving && !landed && <PrintIn ground={cover.ground} />}
       {/* Fine dot grid, like a cutting mat. */}
       <span
         aria-hidden
-        className="absolute inset-0 opacity-[0.14] [background-image:radial-gradient(currentColor_1px,transparent_1.2px)] [background-size:16px_16px]"
+        className="absolute inset-0 opacity-[0.14] transition-opacity duration-500 group-data-wait/cover:opacity-0 [background-image:radial-gradient(currentColor_1px,transparent_1.2px)] [background-size:16px_16px]"
       />
-      {/* The landing: one shockwave as the deck settles, like a cover landing on the hero ring. */}
-      {!still && entered && (
-        <motion.span
-          aria-hidden
-          className="absolute top-1/2 left-1/2 aspect-square w-3/5 -translate-1/2 rounded-full border-2 border-current"
-          initial={{ scale: 0.2, opacity: 0 }}
-          animate={{ scale: [0.2, 1.7], opacity: [0, 0.5, 0] }}
-          transition={{ duration: 0.9, ease: "easeOut", delay: 0.65 }}
-        />
-      )}
-      <span aria-hidden className="absolute top-4 left-4 font-mono text-[10px] tracking-[0.2em] uppercase opacity-80">
+      <span aria-hidden className="absolute top-4 left-4 font-mono text-[10px] tracking-[0.2em] uppercase opacity-80 transition-opacity duration-500 group-data-wait/cover:opacity-0">
         {label}
       </span>
 
@@ -202,7 +198,7 @@ export function ProjectCover({
             </div>
           )}
           {/* The module in front, ticking with the deck. */}
-          <span aria-hidden className="absolute top-4 right-4 hidden overflow-hidden text-right font-mono text-[10px] tracking-[0.2em] uppercase sm:block">
+          <span aria-hidden className="absolute top-4 right-4 hidden overflow-hidden text-right font-mono text-[10px] tracking-[0.2em] uppercase transition-opacity duration-500 group-data-wait/cover:opacity-0 sm:block">
             <motion.span
               key={front}
               className="block"
@@ -219,7 +215,7 @@ export function ProjectCover({
       {onOpen && gallery && (
         <span
           aria-hidden
-          className="absolute bottom-4 left-4 z-10 inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-3 py-1.5 font-mono text-[10px] tracking-[0.15em] text-[var(--ground)] uppercase transition-all duration-300 md:translate-y-2 md:opacity-0 md:group-hover/cover:translate-y-0 md:group-hover/cover:opacity-100"
+          className="absolute bottom-4 left-4 z-10 inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-3 py-1.5 font-mono text-[10px] tracking-[0.15em] text-[var(--ground)] uppercase transition-all duration-300 group-data-wait/cover:opacity-0 md:translate-y-2 md:opacity-0 md:group-hover/cover:translate-y-0 md:group-hover/cover:opacity-100"
         >
           {gallery.length} modules{" "}
           <span className="transition-transform group-hover/cover:translate-x-0.5">→</span>
@@ -229,7 +225,8 @@ export function ProjectCover({
   );
 
   const style = {
-    background: cover.ground,
+    // Until it has printed in, the strips of PrintIn are its ground.
+    background: landed || still ? cover.ground : "transparent",
     color: cover.accent,
     "--ground": cover.ground,
     "--accent": cover.accent,
@@ -237,36 +234,39 @@ export function ProjectCover({
   const className =
     "group/cover relative block aspect-[16/11] w-full overflow-hidden rounded-md text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--accent)]";
 
-  // The cover itself springs up as its cards fly in.
-  const rise = {
-    ref,
-    initial: still ? false : { opacity: 0, y: 40, scale: 0.94 },
-    animate: entered ? { opacity: 1, y: 0, scale: 1 } : undefined,
-    transition: { type: "spring", bounce: 0.25, duration: 0.8 },
-  } as const;
+  const shared = {
+    className,
+    style,
+    "data-wait": entered ? undefined : "",
+    onPointerEnter: () => setHover(true),
+    onPointerLeave: () => setHover(false),
+  };
 
-  if (!onOpen) {
-    return (
-      <motion.div {...rise} className={className} style={style} onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}>
-        {body}
-      </motion.div>
-    );
-  }
   return (
-    <motion.div {...rise}>
-    <button
-      type="button"
-      onClick={(e) => onOpen(e.currentTarget.getBoundingClientRect())}
-      onPointerEnter={() => setHover(true)}
-      onPointerLeave={() => setHover(false)}
-      onFocus={() => setHover(true)}
-      onBlur={() => setHover(false)}
-      className={className}
-      style={style}
+    <motion.div
+      ref={ref}
+      className="@container relative"
+      animate={popped ? { scale: [1, 1.08, 1] } : undefined}
+      transition={{ duration: 0.45, ease: "easeInOut" }}
     >
-      <span className="sr-only">{`Open ${title}: ${gallery?.length ?? 0} modules and walkthrough`}</span>
-      {body}
-    </button>
+      {arriving && !landed && <PopGlow />}
+      {onOpen ? (
+        <button
+          type="button"
+          onClick={(e) => onOpen(e.currentTarget.getBoundingClientRect())}
+          onFocus={() => setHover(true)}
+          onBlur={() => setHover(false)}
+          {...shared}
+        >
+          <span className="sr-only">{`Open ${title}: ${gallery?.length ?? 0} modules and walkthrough`}</span>
+          {body}
+        </button>
+      ) : (
+        <div {...shared}>{body}</div>
+      )}
+      {near && !still && !landed && gallery && (
+        <Arrival go={arriving} screens={gallery.slice(0, 7)} phone={cover.device === "phone"} ground={cover.ground} />
+      )}
     </motion.div>
   );
 }
