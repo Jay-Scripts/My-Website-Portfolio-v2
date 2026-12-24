@@ -5,11 +5,10 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Hero } from "@/components/hero";
 import { ProjectShowcase } from "@/components/project-showcase";
-import { ResponsivePlayground } from "@/components/responsive-playground";
 import { SiteHeader } from "@/components/site-header";
 import { StackDrawing } from "@/components/stack-drawing";
 import { WorkReveal } from "@/components/work-reveal";
-import { about, certificates, experience, journey, practices, projects, site } from "@/content";
+import { about, certificates, experience, journey, projects, site } from "@/content";
 import { cn } from "@/lib/utils";
 
 /** Text split into words, so WorkReveal can find where its lines break. */
@@ -113,32 +112,6 @@ export default function Home() {
           >
             More on GitHub <ArrowUpRight aria-hidden className="size-4" />
           </a>
-        </section>
-
-        <section id="craft" aria-labelledby="craft-title" className="wrap py-20 sm:py-32">
-          <SectionHead id="craft-title" title="Responsive by default" />
-          <p className="mb-10 max-w-2xl text-lg text-muted-foreground sm:text-xl">
-            Don&apos;t take my word for it. This is the site you&apos;re on, running live. Drag the orange handle
-            and watch the layout rebuild itself for every screen.
-          </p>
-          <div className="hidden md:block">
-            <ResponsivePlayground />
-          </div>
-          <p className="border-l-2 border-signal pl-4 font-serif text-xl italic md:hidden">
-            You&apos;re already looking at the phone layout. Open this page on a laptop to drag it from 320 px to
-            full width.
-          </p>
-
-          <ol className="mt-16 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-            {practices.map((p) => (
-              <li key={p.title} className="border-t pt-5">
-                <article>
-                  <h3 className="text-lg font-semibold tracking-[-0.01em]">{p.title}</h3>
-                  <p className="mt-1 text-muted-foreground">{p.text}</p>
-                </article>
-              </li>
-            ))}
-          </ol>
         </section>
 
         <section id="journey" aria-labelledby="journey-title" className="wrap py-20 sm:py-32">

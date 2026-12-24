@@ -409,16 +409,6 @@ export const certificates = [
   },
 ];
 
-// How the work gets built. Each line is backed by a project above or the résumé.
-export const practices = [
-  { title: "Mobile-first, every time", text: "Layouts start at a 320 px phone and grow. Drag the frame above to check this one." },
-  { title: "Component-driven UI", text: "Reusable components with shadcn/ui and Tailwind, shared across web dashboards and screens." },
-  { title: "Typed end to end", text: "TypeScript from the Supabase schema to the button that saves the form." },
-  { title: "Roles and auth built in", text: "Role-based access in BloodNetwork, Smart POS and the car rental system, not bolted on later." },
-  { title: "Git and sprints", text: "Version control on everything and Agile sprints with an NPO team and its stakeholders." },
-  { title: "AI-assisted, human-reviewed", text: "Claude Code and Cursor to move faster; every change still read and run before it ships." },
-];
-
 // The GitHub history, year by year: proof of the climb, not just the summit.
 const gh = (repo: string) => `https://github.com/Jay-Scripts/${repo}`;
 export const journey = [

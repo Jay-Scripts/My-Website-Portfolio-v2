@@ -28,7 +28,6 @@ Version 1: [My-Website-Portfolio](https://github.com/Jay-Scripts/My-Website-Port
 - **Shockwave theme switch.** The new theme bursts out of the toggle with a glowing wavefront.
 - **Project covers in code.** Covers are composed from real module screenshots. Clicking one opens
   a gallery of every module (swipe, arrow keys, thumbnails) and a video walkthrough.
-- **Responsive playground.** A live frame of the site that visitors resize from 320 px up.
 - **Journey.** A timeline from 95 public repositories.
 
 ## Run it
@@ -46,7 +45,7 @@ npm run build   # every route prerenders as static
 src/
   content.ts          all copy, projects, experience and certificates
   app/                layout (metadata, JSON-LD), page, sitemap, robots, OG image
-  components/         hero, 3D graph, covers, gallery, playground, header
+  components/         hero, 3D graph, covers, gallery, header
 public/
   projects/<slug>/    module screenshots (WebP)
   videos/             walkthroughs

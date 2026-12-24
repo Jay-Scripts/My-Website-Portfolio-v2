@@ -9,7 +9,6 @@ import { ArrowDownRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { projects, site } from "@/content";
-import { useInFrame } from "@/components/responsive-playground";
 
 // The cover reel only loads in the browser, after the text is on screen.
 const CoverReel = dynamic(() => import("./cover-reel"), { ssr: false });
@@ -119,7 +118,6 @@ export function Hero() {
 
 function Scene({ still }: { still: boolean }) {
   const { resolvedTheme } = useTheme();
-  const inFrame = useInFrame();
   const ref = useRef<HTMLElement>(null);
   const [onScreen, setOnScreen] = useState(true);
   // One clock for the reel's intro and the text below, set on load.
@@ -148,8 +146,7 @@ function Scene({ still }: { still: boolean }) {
       className="relative flex min-h-svh touch-pan-y touch-pinch-zoom flex-col justify-end overflow-hidden pt-[calc(4rem+min(60vw,34svh))] pb-8 sm:pb-16 md:pt-24"
     >
       <div className="absolute inset-0">
-        {/* Inside the playground frame the reel is skipped: one animated scene per screen is enough. */}
-        {!inFrame && <CoverReel animate={!still && onScreen} dark={resolvedTheme !== "light"} since={born} surface={ref} />}
+        <CoverReel animate={!still && onScreen} dark={resolvedTheme !== "light"} since={born} surface={ref} />
       </div>
       {/* From tablets up the reel can reach behind the text: fade it out there, but only once the full-screen intro has
           handed over. On phones it has the space above the name to itself (the top padding keeps it free). */}

@@ -13,7 +13,6 @@ import { site } from "@/content";
 
 export const nav = [
   { label: "Work", id: "work" },
-  { label: "Craft", id: "craft" },
   { label: "Journey", id: "journey" },
   { label: "About", id: "about" },
   { label: "Experience", id: "experience" },
