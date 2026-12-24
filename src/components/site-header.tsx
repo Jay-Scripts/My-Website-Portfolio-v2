@@ -8,6 +8,7 @@ import { Menu, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { glide } from "@/components/smooth-scroll";
+import { playThemeWave, prepareThemeWave } from "@/components/theme-wave";
 import { site } from "@/content";
 
 export const nav = [
@@ -23,46 +24,45 @@ export const nav = [
 function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
 
-  // The new theme bursts out of the button as a growing circle, with a glowing
-  // shockwave ring on its edge. Falls back to an instant switch without View Transitions.
-  const toggle = (e: MouseEvent<HTMLButtonElement>) => {
+  const isPlaying = useRef(false);
+
+  // The page is squeezed into the button and let go in the new theme (theme-wave.ts).
+  // Instant without View Transitions or under reduced motion.
+  const toggle = async (e: MouseEvent<HTMLButtonElement>) => {
     const next = resolvedTheme === "dark" ? "light" : "dark";
     if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setTheme(next);
       return;
     }
+    if (isPlaying.current) return;
+    isPlaying.current = true;
     const b = e.currentTarget.getBoundingClientRect();
-    const x = b.left + b.width / 2;
-    const y = b.top + b.height / 2;
-    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-
-    const ring = document.createElement("div");
-    ring.className = "theme-ring";
-    ring.style.setProperty("--x", `${x}px`);
-    ring.style.setProperty("--y", `${y}px`);
-
-    const vt = document.startViewTransition(() => {
-      // Set the class here so the new snapshot already has the new theme.
-      document.documentElement.classList.toggle("dark", next === "dark");
-      document.documentElement.style.colorScheme = next;
-      flushSync(() => setTheme(next));
-      document.body.append(ring);
-    });
-    vt.ready.then(() => {
-      const timing = { duration: 850, easing: "cubic-bezier(0.5, 0, 0.15, 1)", fill: "forwards" as const };
-      document.documentElement.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { ...timing, pseudoElement: "::view-transition-new(root)" }
-      );
-      ring.animate({ "--wave": ["0px", `${r}px`], opacity: [1, 1, 0] }, timing);
-    });
-    vt.finished.finally(() => ring.remove());
+    try {
+      await playThemeWave(b.left + b.width / 2, b.top + b.height / 2, () => {
+        // Set the class here so the new snapshot already has the new theme.
+        document.documentElement.classList.toggle("dark", next === "dark");
+        document.documentElement.style.colorScheme = next;
+        flushSync(() => setTheme(next));
+      });
+    } finally {
+      isPlaying.current = false;
+    }
   };
 
   return (
-    <Button variant="ghost" size="icon" className="size-11" aria-label="Switch light or dark theme" onClick={toggle}>
-      <Sun aria-hidden className="dark:hidden" />
-      <Moon aria-hidden className="hidden dark:block" />
+    <Button
+      variant="ghost"
+      size="icon"
+      className="size-11 hover:bg-transparent active:not-aria-[haspopup]:translate-y-0 dark:hover:bg-transparent"
+      aria-label="Switch light or dark theme"
+      onPointerEnter={prepareThemeWave}
+      onFocus={prepareThemeWave}
+      onClick={toggle}
+    >
+      <span aria-hidden className="[view-transition-name:theme-icon]">
+        <Sun className="dark:hidden" />
+        <Moon className="hidden dark:block" />
+      </span>
     </Button>
   );
 }

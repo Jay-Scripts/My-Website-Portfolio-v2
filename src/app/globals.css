@@ -131,32 +131,75 @@
   background-size: 100% 1px;
 }
 
-/* Theme switch: the new theme is revealed by a circle from the toggle (see ThemeToggle). */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-/* The shockwave: a glowing band on the circle's edge. Its radius is a registered property so it
-   can animate; a scaled element would shrink the glow to nothing early on. */
+/* Theme switch (theme-wave.ts moves it): the new theme is a growing circle under two empty layers, one that glows and
+   one that bends everything below it. The variables are registered so they can animate. */
 @property --wave {
   syntax: "<length>";
   inherits: false;
   initial-value: 0px;
 }
-.theme-ring {
+@property --squeeze {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --glow {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* The sun sets as the page is squeezed in, the moon rises as it is let go (and the other way round). */
+::view-transition-old(theme-icon),
+::view-transition-new(theme-icon) {
+  mix-blend-mode: normal;
+}
+::view-transition-old(theme-icon) {
+  animation: icon-set 0.32s cubic-bezier(0.5, 0, 0.8, 0.4) both;
+}
+::view-transition-new(theme-icon) {
+  animation: icon-rise 0.6s 0.32s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+@keyframes icon-set {
+  to {
+    opacity: 0;
+    transform: rotate(120deg) scale(0.2);
+  }
+}
+@keyframes icon-rise {
+  from {
+    opacity: 0;
+    transform: rotate(-120deg) scale(0.2);
+  }
+}
+.theme-layer {
   position: fixed;
   inset: 0;
-  z-index: 100;
   pointer-events: none;
-  background: radial-gradient(
-    circle at var(--x) var(--y),
-    transparent calc(var(--wave) - 140px),
-    color-mix(in oklab, var(--signal) 20%, transparent) calc(var(--wave) - 24px),
-    color-mix(in oklab, var(--signal) 70%, transparent) calc(var(--wave) - 4px),
-    var(--signal) calc(var(--wave) - 1px),
-    transparent var(--wave)
-  );
+}
+/* Chrome bends the page twice if the lens has a picture of its own. */
+::view-transition-new(theme-glow),
+::view-transition-new(theme-lens) {
+  display: none;
+}
+::view-transition-group(theme-glow) {
+  background:
+    radial-gradient(
+      circle at var(--x) var(--y),
+      color-mix(in oklab, var(--signal) calc(var(--squeeze) * 80%), transparent),
+      transparent 64px
+    ),
+    radial-gradient(
+      circle at var(--x) var(--y),
+      transparent calc(var(--wave) - 60px),
+      color-mix(in oklab, var(--signal) calc(var(--glow) * 25%), transparent) calc(var(--wave) - 14px),
+      color-mix(in oklab, var(--signal) calc(var(--glow) * 100%), transparent) calc(var(--wave) - 2px),
+      transparent var(--wave)
+    );
 }
 
 /* The work section's text waits, unseen, for its turn (work-reveal.tsx). Only once that script runs, so the text can never
