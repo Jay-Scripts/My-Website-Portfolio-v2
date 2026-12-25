@@ -3,13 +3,14 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { BadgeRail } from "@/components/badge-rail";
 import { Hero } from "@/components/hero";
 import { ProjectShowcase } from "@/components/project-showcase";
 import { SiteHeader } from "@/components/site-header";
 import { StackPile } from "@/components/stack-pile";
 import { StairsClimb } from "@/components/stairs-climb";
 import { WorkReveal } from "@/components/work-reveal";
-import { about, certificates, experience, journey, projects, site, stack } from "@/content";
+import { about, certificates, experience, experienceTitle, journey, projects, site, stack } from "@/content";
 import { cn } from "@/lib/utils";
 
 /** Text split into words, so WorkReveal can find where its lines break. */
@@ -239,21 +240,20 @@ export default function Home() {
           <StackPile groups={stack} />
         </section>
 
-        <section id="experience" aria-labelledby="experience-title" className="wrap py-20 sm:py-32">
-          <SectionHead id="experience-title" title="Experience" />
-          <ol>
-            {experience.map((e) => (
-              <li key={e.role + e.dates} className="border-b">
-                <article className="grid gap-2 py-8 md:grid-cols-12 md:gap-6">
-                  <p className="font-mono text-xs text-muted-foreground md:col-span-3">{e.dates}</p>
-                  <h3 className="text-xl font-semibold md:col-span-4">
-                    {e.role} <span className="block font-normal text-muted-foreground">{e.company}</span>
-                  </h3>
-                  <p className="text-muted-foreground md:col-span-5">{e.result}</p>
-                </article>
-              </li>
-            ))}
-          </ol>
+        <section
+          id="experience"
+          aria-labelledby="experience-title"
+          className="scroll-mt-0 overflow-clip pt-28 pb-20 xl:min-h-svh xl:pt-[clamp(4.5rem,10svh,7rem)] xl:pb-3"
+        >
+          <div className="wrap">
+            <h2
+              id="experience-title"
+              className="mb-9 font-serif text-[clamp(2rem,4.4vw,3.75rem)] leading-[1.06] tracking-[-0.015em] text-balance italic xl:mb-[clamp(0.75rem,6svh-1.5rem,2.5rem)] xl:text-[clamp(2rem,min(4.4vw,7svh),3.75rem)]"
+            >
+              {experienceTitle}
+            </h2>
+            <BadgeRail jobs={experience} />
+          </div>
         </section>
 
         <section id="certificates" aria-labelledby="certificates-title" className="wrap py-20 sm:py-32">

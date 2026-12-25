@@ -90,7 +90,7 @@ export const projects: Project[] = [
   {
     slug: "bloodnetwork-web",
     title: "BloodNetwork.net",
-    kind: "Internship at Little Ark Foundation",
+    kind: "Little Ark Foundation",
     problem: "Blood banks needed one record of every unit, from the donor's screening to the patient's transfusion, shared by every staff role.",
     built:
       "A multi-tenant blood-bank system in Next.js and Supabase, built with a small team: donor registration and eligibility, health screening, collection, component processing, barcoded inventory with expiry alerts, hospital requests with crossmatching, billing and transfusion records. Admins build staff sub-roles from permission keys (Medical Doctor, MBD Nurse, Phlebotomist, BloodBank Staff and more), a request proxy checks them on every route, every change lands in a tenant-scoped audit log, and every screen works from a 390 px phone up to a desktop monitor.",
@@ -118,7 +118,7 @@ export const projects: Project[] = [
   {
     slug: "bloodnetwork",
     title: "BloodNetwork.net Donor App",
-    kind: "Internship at Little Ark Foundation",
+    kind: "Little Ark Foundation",
     problem: "Blood donors had no simple way to book donation events or see their own history on a phone.",
     built:
       "An Expo React Native app on the same Supabase backend as the BloodNetwork.net web system: donor sign-in, blood drive booking, a health questionnaire, step-by-step donation progress, donation history, milestone badges and shareable donation photos, in light and dark themes.",
@@ -363,35 +363,74 @@ export const stack = about.stack.map(({ group, items }) => ({
   })),
 }));
 
-export const experience = [
+export const experienceTitle = "Every badge I have worn";
+
+// Months as YYYY-MM; no `to` means the job is current. `better` is what this job added to the one before.
+const jobs: { role: string; company: string; from: string; to?: string; text: string; better: string }[] = [
   {
-    role: "Full-Stack Developer Intern",
-    company: "Little Ark Foundation Inc.",
-    dates: "Nov 2025 — Aug 2026",
-    result:
-      "Built responsive web and mobile features in Next.js, Expo and Supabase: auth and role-based access, donor booking, analytics dashboards and auto-generated reports, in sprints with stakeholders.",
+    role: "Service Crew",
+    company: "Jollibee",
+    from: "2018-09",
+    to: "2019-09",
+    text: "Orders, food prep and a clean store.",
+    better: "Learned to keep pace.",
   },
   {
-    role: "IT Support Assistant",
-    company: "Global Reciprocal Colleges",
-    dates: "Jul 2022 — Jul 2026",
-    result:
-      "Set up and maintained 2 computer labs, repaired hardware, installed systems, and solved network, printer and access issues for faculty and staff.",
+    role: "Bagger",
+    company: "Shopwise",
+    from: "2020-06",
+    to: "2020-11",
+    text: "Checkout and carry-out support.",
+    better: "Kept the checkout moving.",
+  },
+  {
+    role: "Stock Clerk",
+    company: "Bench",
+    from: "2021-06",
+    to: "2022-07",
+    text: "Stockroom and inventory checks.",
+    better: "First hardware upkeep.",
   },
   {
     role: "Service Crew",
     company: "McDonald's",
-    dates: "Aug 2022 — Aug 2026",
-    result:
-      "Worked through university in a fast-paced store and handled first-line fixes on POS terminals and peripherals. Standout Performer, June 2025.",
+    from: "2022-08",
+    to: "2026-08",
+    text: "First-line fixes on POS terminals.",
+    better: "Standout Performer, June 2025.",
   },
   {
-    role: "Earlier roles",
-    company: "Bench · Shopwise · Jollibee",
-    dates: "Sep 2018 — Jul 2022",
-    result: "Stock clerk, bagger and service crew: inventory, teamwork and customer service.",
+    role: "IT Support Assistant",
+    company: "Global Reciprocal Colleges",
+    from: "2022-07",
+    to: "2026-07",
+    text: "Two computer labs, repairs and networks.",
+    better: "From stock to computers.",
+  },
+  {
+    role: "Developer Intern",
+    company: "Little Ark Foundation",
+    from: "2025-11",
+    to: "2026-04",
+    text: "700+ test cases, web and mobile features, and automatic reports.",
+    better: "Joined a development team.",
+  },
+  {
+    role: "Software Engineer",
+    company: "Little Ark Foundation",
+    from: "2026-08",
+    text: "Website modernization, the BloodNetwork mobile app and BloodNetwork.net.",
+    better: "From intern to engineer.",
   },
 ];
+
+const monthNumber = (d: Date) => d.getUTCFullYear() * 12 + d.getUTCMonth();
+/** `months`: how long the job lasted; the current one counts up to the day the site was built. */
+export const experience = jobs.map((job) => ({
+  ...job,
+  months: monthNumber(job.to ? new Date(job.to) : new Date()) - monthNumber(new Date(job.from)) + 1,
+}));
+export type Job = (typeof experience)[number];
 
 export const certificates = [
   {

@@ -418,3 +418,84 @@
   max-width: 88rem;
   padding-inline: clamp(1.25rem, 4vw, 3rem);
 }
+
+/* Experience as badges on a rail (badge-rail.tsx). */
+.badge {
+  --pull: 1.6px; /* strap per month of the job */
+  --drop: -170px;
+}
+.strap {
+  flex: 1 0 calc(24px + var(--months) * var(--pull)); /* on phones it also reaches the badge above */
+  width: 24px;
+  margin-top: -7px;
+  background-image: linear-gradient(90deg, rgb(0 0 0 / 22%), transparent 25% 75%, rgb(0 0 0 / 22%));
+}
+.clip {
+  z-index: 1;
+  width: 16px;
+  height: 24px;
+  margin-block: -3px -13px;
+  border-radius: 3px 3px 7px 7px;
+  background: linear-gradient(90deg, #77746d, #e8e5dd 45%, #8b8880);
+}
+.badge-card {
+  position: relative;
+  width: 100%;
+  padding: 26px 10px 14px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 25%),
+    0 16px 28px -14px rgb(0 0 0 / 55%);
+}
+/* The slot the clip goes through. */
+.badge-card::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: calc(50% - 17px);
+  width: 34px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--background);
+}
+@media (min-width: 80rem) {
+  /* The whole section is one screen: the straps take up what a taller window leaves. */
+  .badge {
+    --pull: clamp(1.6px, 1.5svh - 6.7px, 9px);
+    --drop: -100svh;
+    --wait: calc(var(--i) * 110ms);
+  }
+}
+/* `rotate`, not an animation: that would replace the drop and play it again when the pointer leaves. */
+.hang {
+  transition: rotate 0.7s cubic-bezier(0.3, 2.4, 0.5, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .badge:hover .hang {
+    rotate: 4deg;
+  }
+}
+[data-armed] [data-badge]:not([data-in]) .hang {
+  opacity: 0;
+}
+[data-armed] [data-badge][data-in] .hang {
+  animation: badge-swing 2.2s ease-in-out var(--wait, 0ms) backwards;
+}
+@keyframes badge-swing {
+  0% {
+    transform: translateY(var(--drop)) rotate(16deg);
+  }
+  22% {
+    transform: rotate(12deg);
+  }
+  42% {
+    transform: rotate(-8deg);
+  }
+  60% {
+    transform: rotate(5deg);
+  }
+  78% {
+    transform: rotate(-2.5deg);
+  }
+}
