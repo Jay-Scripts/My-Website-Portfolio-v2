@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
-import { prepareAgents, sendAgents } from "@/components/agent-swarm";
+import { sendAgents } from "@/components/agent-swarm";
+import { prepareThemeWave } from "@/components/theme-wave";
 import { type Job } from "@/content";
 import { useStill } from "@/lib/use-still";
 import { cn } from "@/lib/utils";
@@ -110,7 +111,7 @@ export function BadgeRail({ jobs }: { jobs: Job[] }) {
     const last = badges.at(-1)!;
     let swarm = 0;
     const sendAfter = (landing: number) => {
-      prepareAgents();
+      prepareThemeWave();
       const [home, ...cards] = [last, ...badges.slice(0, -1)].map((badge) => part(badge, ".badge-card"));
       const texts = root.closest("section")!.querySelectorAll("h2, h3, .badge-text > :last-child");
       // A little early: the last pixels of the flight are slow.

@@ -48,7 +48,7 @@ const filter = (id: string, map: string) =>
   </filter>`;
 
 /** Draws a bend filter for each id, once. */
-export function addBends(bends: Record<string, Bend>) {
+function addBends(bends: Record<string, Bend>) {
   // Only Chromium takes SVG filters in backdrop-filter; other browsers get the effects without the bend.
   if (!("userAgentData" in navigator) || document.getElementById(Object.keys(bends)[0])) return;
   const filters = Object.entries(bends).map(([id, bend]) => filter(id, drawMap(bend)));
@@ -74,7 +74,7 @@ export const prepareThemeWave = () =>
 const around = (x: number, y: number, size: number) => ({ x: x - size / 2, y: y - size / 2, width: size, height: size });
 
 /** Lays a bend over `box` on the screen; it moves pixels by up to `push`. */
-export function bendTo(id: string, box: ReturnType<typeof around>, push: number) {
+function bendTo(id: string, box: ReturnType<typeof around>, push: number) {
   const el = document.getElementById(id);
   if (!el) return;
   el.setAttribute("width", `${innerWidth}`);

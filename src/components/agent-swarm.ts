@@ -1,8 +1,8 @@
-import { addBends, bendTo, smooth } from "@/components/theme-wave";
+import { playShockwave, smooth } from "@/components/theme-wave";
 
-// The Software Engineer badge lands (badge-rail.tsx): the page is whipped like a cloth, and on that wave the badge sends out
-// a swarm of agents. Each checks one thing on the screen, ticks it off and reports back. Drawn on a canvas that is gone
-// when they are home; the page under it still scrolls and clicks.
+// The Software Engineer badge lands (badge-rail.tsx) with the theme switch's wave, and on it sends out a swarm of agents. Each
+// checks one thing on the screen, ticks it off and reports back. Drawn on a canvas that is gone when they are home; the page
+// under it still scrolls and clicks.
 
 type P = [number, number];
 const ALL_HOME = 5030; // the agents are out for 5 seconds
@@ -17,11 +17,6 @@ const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const mid = (r: DOMRect): P => [r.left + r.width / 2, r.top + r.height / 2];
 /** Up from `a` to `b`, down again from `c` to `d`. */
 const between = (a: number, b: number, c: number, d: number, v: number) => smooth(a, b, v) * (1 - smooth(c, d, v));
-
-/** Draws the bend once. Call ahead of the landing, so its picture is loaded in time. */
-export const prepareAgents = () =>
-  // Lifts and drops the page along x; still at the top and bottom of the screen, so nothing from outside it shows.
-  addBends({ "agent-bend": (x, y) => [0, Math.sin(x * Math.PI * 2.2) * Math.exp(-((x / 0.42) ** 2)) * Math.cos((y * Math.PI) / 2)] });
 
 // Text is measured by its words, not by the column it stands in.
 function boxOf(el: Element) {
@@ -38,22 +33,19 @@ function fly(from: P, to: P, bow: number, t: number): P {
 }
 
 /** `cards` are the earlier badges and `texts` what else there is to check; `onCheck` gets the index of a card as its agent arrives. */
-export function sendAgents(home: Element, cards: Element[], texts: Element[], onCheck: (card: number) => void) {
+export function sendAgents(home: HTMLElement, cards: Element[], texts: Element[], onCheck: (card: number) => void) {
   let card = home.getBoundingClientRect();
   const [x, y] = mid(card);
   const [W, H] = [innerWidth, innerHeight];
   const seen = ([px, py]: P) => px > 0 && px < W && py > 0 && py < H;
   // The reader has scrolled on.
   if (!card.width || !seen([x, y])) return;
+  playShockwave(home);
 
   const canvas = document.createElement("canvas");
-  const lens = document.createElement("div");
-  // The lens is last, so it bends the agents along with the page.
-  for (const layer of [canvas, lens]) {
-    layer.ariaHidden = "true";
-    layer.className = "theme-layer z-40 size-full";
-  }
-  document.body.append(canvas, lens);
+  canvas.ariaHidden = "true";
+  canvas.className = "theme-layer z-40 size-full";
+  document.body.append(canvas);
   const dpr = Math.min(1.5, devicePixelRatio);
   canvas.width = W * dpr;
   canvas.height = H * dpr;
@@ -187,18 +179,11 @@ export function sendAgents(home: Element, cards: Element[], texts: Element[], on
   const start = performance.now();
   const frame = () => {
     const ms = performance.now() - start;
-    if (ms >= END) return [canvas, lens].forEach((layer) => layer.remove());
-    const drift = scrolled - scrollY;
-    canvas.style.translate = `0 ${drift}px`;
+    if (ms >= END) return canvas.remove();
+    canvas.style.translate = `0 ${scrolled - scrollY}px`;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
     draw(ms);
-    // Out to the first badge with the agents, and back, softer, as they come home.
-    const homeward = ms > 3300;
-    const front = homeward ? x - far + (ms - 3300) * (far / 1600) : x - ms * 0.85;
-    const push = homeward ? 22 * between(3300, 3600, 4700, ALL_HOME, ms) : 64 * between(0, 160, 1600, 2300, ms);
-    bendTo("agent-bend", { x: front - 800, y: drift, width: 1600, height: H }, push);
-    lens.style.backdropFilter = push > 0.3 && document.getElementById("agent-bend") ? "url(#agent-bend)" : "";
     requestAnimationFrame(frame);
   };
   frame();
