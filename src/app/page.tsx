@@ -11,7 +11,7 @@ import { SiteHeader } from "@/components/site-header";
 import { StackPile } from "@/components/stack-pile";
 import { StairsClimb } from "@/components/stairs-climb";
 import { WorkReveal } from "@/components/work-reveal";
-import { about, certificates, certificatesTitle, experience, experienceTitle, journey, projects, site, stack } from "@/content";
+import { about, certificates, certificatesTitle, experience, experienceTitle, journey, site, stack, work } from "@/content";
 import { cn } from "@/lib/utils";
 
 /** Text split into words, so WorkReveal can find where its lines break. */
@@ -48,7 +48,7 @@ export default function Home() {
           </div>
           <WorkReveal />
           <ol>
-            {projects.map((p) => (
+            {work.map((p) => (
               <li key={p.title} className="border-b">
                 <article data-reveal className="group relative grid gap-6 py-8 transition-colors sm:py-10 md:grid-cols-12 md:px-4 md:hover:bg-card">
                   <p aria-hidden className="font-mono text-xs text-muted-foreground md:col-span-1">
@@ -123,13 +123,13 @@ export default function Home() {
             </p>
           </div>
           <WorkReveal />
-          {/* Stacked on phones, each step further in; side by side from lg, each step taller, all on the same ground. */}
+          {/* Stacked on phones, each step further in; side by side from xl, each step taller, all on the same ground. */}
           <div className="relative">
-            <ol className="lg:grid lg:grid-cols-8 lg:items-end">
-              <li data-step className="relative mb-10 lg:order-last lg:col-span-8 lg:mb-0">
+            <ol className="xl:grid xl:grid-cols-9 xl:items-end">
+              <li data-step className="relative mb-10 xl:order-last xl:col-span-9 xl:mb-0">
                 <article
                   data-stair="block"
-                  className="grid origin-left gap-x-8 gap-y-2 bg-foreground p-5 text-background lg:grid-cols-[auto_1fr] lg:items-baseline lg:px-6"
+                  className="grid origin-left gap-x-8 gap-y-2 bg-foreground p-5 text-background xl:grid-cols-[auto_1fr] xl:items-baseline xl:px-6"
                 >
                   <h3 className="text-2xl font-semibold tracking-[-0.02em]">
                     <Words text={journey.ground.title} />{" "}
@@ -149,24 +149,24 @@ export default function Home() {
                     key={s.name}
                     data-step
                     style={{ "--step": i } as React.CSSProperties}
-                    className="relative ml-[calc(var(--step)*0.6rem)] lg:ml-0"
+                    className="relative ml-[calc(var(--step)*0.6rem)] xl:ml-0"
                   >
                     <div
                       data-stair="picture"
-                      className="relative mr-3 ml-auto aspect-[16/11] w-3/5 max-w-xs origin-bottom overflow-hidden rounded-t-md lg:mx-2 lg:w-auto"
+                      className="relative mr-3 ml-auto aspect-[16/11] w-3/5 max-w-xs origin-bottom overflow-hidden rounded-t-md xl:mx-2 xl:w-auto"
                     >
                       <Image
                         src={s.image.src}
                         alt={s.image.alt}
                         fill
-                        sizes="(min-width: 1024px) 12vw, (min-width: 640px) 320px, 60vw"
+                        sizes="(min-width: 1280px) 11vw, (min-width: 640px) 320px, 60vw"
                         className="object-cover"
                       />
                     </div>
                     <article
                       data-stair="block"
                       className={cn(
-                        "relative origin-left overflow-hidden border-t-4 border-signal bg-card p-4 pb-8 lg:min-h-[calc(21rem+var(--step)*2.75rem)] lg:origin-bottom lg:p-3 xl:min-h-[calc(18rem+var(--step)*2.75rem)] xl:p-4",
+                        "relative origin-left overflow-hidden border-t-4 border-signal bg-card p-4 pb-8 xl:origin-bottom xl:min-h-[calc(18rem+var(--step)*2.75rem)] xl:p-4",
                         top && "text-primary-foreground"
                       )}
                     >
@@ -180,7 +180,7 @@ export default function Home() {
                         <h3 className="mt-1 text-xl leading-tight font-semibold tracking-[-0.02em]">
                           <Words text={s.title} />
                         </h3>
-                        <p className={cn("mt-1 font-serif text-lg leading-snug italic lg:text-base xl:text-lg", !top && "text-signal")}>
+                        <p className={cn("mt-1 font-serif text-lg leading-snug italic", !top && "text-signal")}>
                           <Words text={s.name} />
                         </p>
                         <p className={cn("mt-3 leading-snug", !top && "text-muted-foreground")}>

@@ -269,6 +269,35 @@ export const projects: Project[] = [
     ]),
   },
   {
+    slug: "portfolio-v1",
+    title: "Portfolio v1",
+    kind: "Personal project",
+    problem: "My projects, certificates and experience sat in separate places, with no single page a recruiter could open on a phone.",
+    built:
+      "A mobile-first site in Next.js and TypeScript, laid out for a 390 px phone and then opened up for desktop: the menu becomes a full navigation bar, two-column cards become rows, and stacked project cards sit beside their previews. Project screens, flowcharts and certificates open in place, so visitors never leave the page. It has light and dark themes and a Ctrl + K search.",
+    result: "The first version of this site, designed for the phone first",
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui", "Framer Motion"],
+    year: "2026",
+    href: "https://github.com/Jay-Scripts/My-Website-Portfolio",
+    cover: { ground: "#101a3a", accent: "#a9c1ff", device: "browser", label: "Website", frames: [0, 7, 1], back: "#1b47e0" },
+    gallery: shots("portfolio-v1", [
+      { phone: true, role: "Visitor", title: "Home", text: "On a phone the portrait comes first and the buttons run full width; on desktop the name and portrait sit side by side." },
+      { phone: true, role: "Visitor", title: "Dark theme and menu", text: "The second theme is one tap away. The seven links in the desktop bar fold into a menu on a phone." },
+      { role: "Visitor", title: "Quick search", text: "Ctrl + K opens a search over every section, project and certificate." },
+      { phone: true, role: "Visitor", title: "Services", text: "Five areas of work, two to a row on a phone and all five in one row on desktop." },
+      { phone: true, role: "Visitor", title: "About", text: "Background and goals in two cards that stay side by side at every width." },
+      { phone: true, role: "Visitor", title: "Skills", text: "Tools in five groups, each a row of its own that scrolls sideways." },
+      { phone: true, role: "Visitor", title: "Skill group", text: "Tapping a group opens all its tools in one grid, so nobody has to scroll the row to see them." },
+      { phone: true, role: "Visitor", title: "Projects", text: "Projects filtered by type. The preview stacks above the details on a phone and sits beside them on desktop." },
+      { phone: true, role: "Visitor", title: "Project screens", text: "Each system's real screens in a viewer, grouped by module." },
+      { phone: true, role: "Visitor", title: "Flowcharts", text: "The Smart POS system flowcharts, eight diagrams with zoom and full screen." },
+      { phone: true, role: "Visitor", title: "Experience", text: "A timeline of jobs. Desktop shows a reel of photos beside each one; a phone keeps them behind a button." },
+      { phone: true, role: "Visitor", title: "Certificates", text: "Fourteen certificates, filtered by type, two to a row on a phone and three on desktop." },
+      { phone: true, role: "Visitor", title: "Certificate preview", text: "Each certificate opens in place with its date, issuer and credential ID." },
+      { phone: true, role: "Visitor", title: "Contact", text: "LinkedIn, GitHub, email and the résumé, each a full-width button that is easy to tap." },
+    ]),
+  },
+  {
     slug: "grc-queue",
     title: "GRC Queuing System",
     kind: "Global Reciprocal Colleges",
@@ -316,6 +345,28 @@ export const projects: Project[] = [
       { phone: true, role: "Registrar", title: "Enrolled", text: "This year's enrolled students, with certificate printing and an end-of-school-year reset." },
       { phone: true, role: "Registrar", title: "Un-enrolled", text: "After the school year closes, each returning student is promoted a grade or repeats it." },
       { role: "Registrar", title: "Certificate", text: "A certificate of enrollment generated from the student's record, ready to sign and print." },
+    ]),
+  },
+  {
+    slug: "big-brew",
+    title: "Big Brew POS",
+    kind: "Personal project",
+    problem: "A milk-tea counter sells dozens of drinks in two sizes, so the cashier needs every one of them a tap or two away.",
+    built:
+      "A counter screen in plain HTML, CSS and JavaScript: six drink categories with photo buttons, a medium and grande switch, prices shown or hidden, and a running order list where any line can be removed. I rebuilt it version after version in 2024, and the last one with code also fits a phone.",
+    result: "The first counter, and the start of what became Smart POS",
+    stack: ["HTML", "CSS", "JavaScript"],
+    year: "2024",
+    cover: { ground: "#331800", accent: "#ffb35c", device: "browser", frames: [0, 1, 6], back: "#7a3b00" },
+    gallery: shots("big-brew", [
+      { phone: true, role: "Cashier", title: "Main menu", text: "Six drink categories as photo buttons, three to a row on desktop and two on a phone." },
+      { phone: true, role: "Cashier", title: "Milk tea", text: "Tapping a drink adds it to the order with its size and price. The first button switches between medium and grande." },
+      { phone: true, role: "Cashier", title: "Fruit tea", text: "The fruit teas by photo, with the same buttons and order list in the same place." },
+      { phone: true, role: "Cashier", title: "Hot brew", text: "Hot drinks with names and prices switched on by the price button." },
+      { phone: true, role: "Cashier", title: "Iced coffee", text: "The iced coffee line, each drink recognisable from its photo." },
+      { phone: true, role: "Cashier", title: "Praff", text: "The blended Praff drinks on the same layout." },
+      { phone: true, role: "Cashier", title: "Promos", text: "Promo drinks, with the price printed on each photo." },
+      { phone: true, role: "Cashier", title: "Log in", text: "The way in to the counter, with a box to tick to see the password." },
     ]),
   },
 ];
@@ -504,6 +555,13 @@ export const journey = {
     },
     {
       year: "2026",
+      title: "Starting from the phone",
+      name: "Portfolio v1",
+      text: "The first version of this site, laid out for a phone, then opened up for desktop.",
+      image: { src: coverSrc("portfolio-v1"), alt: "Portfolio v1 cover: the home page on a phone, in front of the same page on desktop" },
+    },
+    {
+      year: "2026",
       title: "Earning trust with real data",
       name: "Blood Network",
       text: "Every route checks permissions and every change is logged.",
@@ -525,3 +583,7 @@ export const journey = {
     },
   ],
 };
+
+const climbed = (p: Project) => journey.steps.findIndex((s) => s.image.src === coverSrc(p.slug));
+/** The Work section's order: the climb's. */
+export const work = [...projects].sort((a, b) => climbed(a) - climbed(b));
