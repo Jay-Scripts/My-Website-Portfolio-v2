@@ -242,6 +242,120 @@
   }
 }
 
+/* The stack as piles of books (stack-pile.tsx). A book is a real box: a spine, a cover on top and pages at both ends. */
+.pile {
+  --thin: 44px;
+  width: min(78%, 300px);
+  margin-inline: auto;
+  transform-style: preserve-3d;
+  transform: rotateX(-13deg) rotateY(var(--turn));
+}
+.book {
+  --deep: 190px;
+  --half: calc(var(--deep) / 2);
+  position: relative;
+  width: var(--w);
+  height: calc(var(--thin) + var(--used) * 7px);
+  margin-left: var(--x);
+  transform-style: preserve-3d;
+  transform: rotateY(var(--r));
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.book:is(:hover, :has(:focus-visible)) {
+  transform: translateZ(70px);
+}
+.book > * {
+  position: absolute;
+}
+.book-spine {
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 24px;
+  border-radius: 2px;
+  background:
+    linear-gradient(rgb(255 255 255 / 20%), transparent 22%, transparent 64%, rgb(0 0 0 / 30%)), var(--cloth);
+  color: var(--foil);
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateZ(var(--half));
+}
+.book-spine::before,
+.book-spine::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 9px;
+  width: 5px;
+  border-inline: 1.5px solid;
+  opacity: 0.55;
+}
+.book-spine::after {
+  right: 9px;
+  left: auto;
+}
+.book-top {
+  top: calc(var(--half) * -1);
+  width: 100%;
+  height: var(--deep);
+  background: linear-gradient(rgb(0 0 0 / 35%), rgb(0 0 0 / 5%)), var(--cloth);
+  transform: rotateX(90deg);
+}
+.book-pages {
+  top: 0;
+  width: var(--deep);
+  height: 100%;
+  border-block: 4px solid var(--cloth);
+  background: repeating-linear-gradient(#e9e1cf 0 1px, #c9bfa9 1px 3px);
+}
+/* Book cloths with their lettering, the same in both themes. All above 4.5:1. */
+[data-cloth="0"] { --cloth: #ece8df; --foil: #141412; }
+[data-cloth="1"] { --cloth: #7c2412; --foil: #f6e9d8; }
+[data-cloth="2"] { --cloth: #d9a03a; --foil: #141412; }
+[data-cloth="3"] { --cloth: #22374f; --foil: #ece8df; }
+[data-cloth="4"] { --cloth: #c9b79a; --foil: #141412; }
+[data-cloth="5"] { --cloth: #2b2a26; --foil: #ece8df; }
+[data-cloth="6"] { --cloth: #e2c9b5; --foil: #5b1a0c; }
+[data-cloth="7"] { --cloth: #4d5a3c; --foil: #f1ecdc; }
+/* The table runs to both edges of the screen, past the column it stands in. */
+.table-top {
+  position: relative;
+  color: var(--primary-foreground);
+}
+.table-top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-image: conic-gradient(var(--primary) 0 0) fill 0 / 0 / 0 100vw;
+}
+@media (min-width: 64rem) {
+  .pile {
+    --thin: 36px;
+    width: 88%;
+  }
+  .book {
+    --wait: calc(var(--pile) * 105ms);
+  }
+}
+[data-armed] [data-pile]:not([data-in], :focus-within) .pile {
+  opacity: 0;
+}
+[data-armed] [data-pile][data-in] .book {
+  animation: book-drop 0.75s cubic-bezier(0.3, 0, 0.25, 1) calc(var(--i) * 112ms + var(--wait, 0ms)) backwards;
+}
+@keyframes book-drop {
+  0% {
+    transform: translateY(-900px) rotateY(calc(var(--r) * 5)) rotateZ(4deg);
+  }
+  68% {
+    transform: rotateY(var(--r));
+  }
+  82% {
+    transform: translateY(-9px) rotateY(var(--r));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html,
   html:focus-within {

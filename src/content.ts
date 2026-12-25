@@ -323,6 +323,7 @@ export const projects: Project[] = [
 export const about = {
   text: "I'm a full-stack developer from Manila. I build the whole feature: the schema, the API, and an interface that works as well on a budget phone as on a wide monitor. Four years at a support desk is why I design screens that don't need one.",
   portrait: "/portrait.webp",
+  stackTitle: "The stack I keep reaching for",
   stack: [
     // Only what a shipped project uses (see each project's `stack`).
     {
@@ -346,6 +347,21 @@ export const about = {
     dates: "2022 — 2026",
   },
 };
+
+export type Tool = { name: string; used: { slug: string; title: string }[] };
+
+// "Resend & PHPMailer" counts where a project lists either one. Next.js and Expo are React.
+const uses = (tool: string, listed: string) =>
+  [tool, ...tool.split(" & ")].includes(listed) || (tool === "React" && ["Next.js", "Expo React Native"].includes(listed));
+
+/** The stack with the projects each tool is in, read from the projects' own lists. */
+export const stack = about.stack.map(({ group, items }) => ({
+  group,
+  tools: items.map((name): Tool => ({
+    name,
+    used: projects.filter((p) => p.stack.some((s) => uses(name, s))).map(({ slug, title }) => ({ slug, title })),
+  })),
+}));
 
 export const experience = [
   {

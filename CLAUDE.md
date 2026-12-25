@@ -41,7 +41,7 @@ motion, and one 2D-canvas scene in the hero (`cover-reel.tsx`, the project cover
 
 ## Project covers and galleries
 
-- The hero reel and the climb show `public/projects/<slug>/cover.webp`, one brochure-style cover per project.
+- The hero reel, the climb and the stack's notes show `public/projects/<slug>/cover.webp`, one brochure-style cover per project.
   `scripts/covers.mjs` draws them from the system's real screens (brochure, booklet, devices): run it, never
   edit the WebP. No illustrations, no AI-generated art, no plain screenshot.
 - Work does not use those covers: `src/components/project-cover.tsx` shows a live deck of the real modules
