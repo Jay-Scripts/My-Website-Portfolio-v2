@@ -254,7 +254,7 @@ export default function Projector({
           last = performance.now();
           raf = requestAnimationFrame(loop);
         } else {
-          opening?.skip();
+          if (next.still) opening?.end();
           draw(0);
         }
       },

@@ -8,6 +8,7 @@ const LIGHTS = [4, 1, 6, 0, 8, 3, 5, 2, 7]; // when each place lights up
 const LEAVES = [8, 0, 4, 2, 6, 1, 7, 3, 5]; // when each project leaves, the first last: its picture is next on the wall
 const LAMP = 2.4; // seconds until the lamp comes on
 const END = 2.5;
+const KEYS = ["Tab", "Enter", " ", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"]; // keys that would move the page
 const PATIENCE = 1200; // how long the wall waits for its pictures, in ms; a late one is a plain colour until it comes
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -27,23 +28,27 @@ export function loadCover(slug: string, width: 256 | 640) {
 export function loadTray(wall: HTMLCanvasElement, tray: HTMLCanvasElement, onLamp: (on: boolean) => void) {
   const css = getComputedStyle(wall);
   const g = wall.getContext("2d");
-  // Not under reduced motion, on a link to a section, further down the page, or when the script came too late.
-  if (!g || css.display === "none" || css.opacity !== "1" || scrollY > 8) return null;
+  // Not under reduced motion, on a link to a section, on a reload past the hero, or when the script came too late.
+  if (!g || css.display === "none" || css.opacity !== "1" || scrollY > innerHeight) return null;
 
-  const { width: W, height: H } = wall.getBoundingClientRect();
-  const dpr = Math.min(devicePixelRatio, 2);
-  wall.width = Math.round(W * dpr);
-  wall.height = Math.round(H * dpr);
-  wall.style.animation = "none";
   const gap = 4;
-  const [cw, ch] = [(W - gap * 2) / 3, (H - gap * 2) / 3];
+  let [W, H, cw, ch, dpr] = [0, 0, 0, 0, 1];
+  const fit = () => {
+    ({ width: W, height: H } = wall.getBoundingClientRect());
+    [cw, ch] = [(W - gap * 2) / 3, (H - gap * 2) / 3];
+    dpr = Math.min(devicePixelRatio, 2);
+    wall.width = Math.round(W * dpr);
+    wall.height = Math.round(H * dpr);
+  };
+  fit();
+  wall.style.animation = "none";
   const tiles = projects
     .slice(0, CELL.length)
     .map(({ slug, cover }, i) => ({
       img: loadCover(slug, 640),
       glow: cover.glow,
-      x: (CELL[i] % 3) * (cw + gap) + cw / 2,
-      y: Math.floor(CELL[i] / 3) * (ch + gap) + ch / 2,
+      col: CELL[i] % 3,
+      row: Math.floor(CELL[i] / 3),
       on: 0.06 + LIGHTS[CELL[i]] * 0.075,
       go: 1.08 + LEAVES[i] * 0.085,
       side: i % 2 ? 1 : -1,
@@ -56,29 +61,41 @@ export function loadTray(wall: HTMLCanvasElement, tray: HTMLCanvasElement, onLam
   const patience = setTimeout(begin, PATIENCE);
   Promise.allSettled(tiles.map(({ img }) => img.decode())).then(begin);
 
-  const skips = ["pointerdown", "wheel", "touchmove", "keydown", "resize"];
+  // The owner wants the opening seen to its end: until then the page neither scrolls nor takes a click (the wall is over
+  // it). Heard before anyone else, so the smooth scroll never learns of it.
+  const block = (e: Event) => {
+    if (e instanceof KeyboardEvent && (!KEYS.includes(e.key) || e.ctrlKey || e.metaKey || e.altKey)) return;
+    if (e.cancelable) e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  const top = () => scrollY && scrollTo({ top: 0, behavior: "instant" }); // the scrollbar, or a scroll before the script
+  const held = { capture: true, passive: false };
+  const moves = ["wheel", "touchmove", "keydown"];
+  moves.forEach((type) => addEventListener(type, block, held));
+  addEventListener("scroll", top);
+  addEventListener("resize", fit);
+  top();
   const leave = () => {
     clearTimeout(patience);
-    skips.forEach((type) => removeEventListener(type, skip));
+    moves.forEach((type) => removeEventListener(type, block, held));
+    removeEventListener("scroll", top);
+    removeEventListener("resize", fit);
     tray.style.transform = "";
     opening.spin = 0;
     opening.done = true;
   };
-  const hide = () => (wall.style.display = "none");
-  /** Whatever the visitor does, the page is theirs at once. */
-  const skip = () => {
+  const end = () => {
     if (opening.done) return;
     leave();
     onLamp(true);
-    wall.animate({ opacity: [1, 0] }, { duration: 200, fill: "forwards" }).onfinish = hide;
+    wall.style.display = "none";
   };
-  skips.forEach((type) => addEventListener(type, skip, { passive: true }));
 
   const opening = {
     done: false,
     /** How far the tray is still from its place, in radians. */
     spin: 0,
-    skip,
+    end,
     /** Lets go of the page without a trace, for an unmount. */
     leave,
     /** The next moment. `slot` is where slides enter the tray, `M` a mount's side. */
@@ -89,19 +106,16 @@ export function loadTray(wall: HTMLCanvasElement, tray: HTMLCanvasElement, onLam
       tray.style.transform = `translateY(${below}px)`;
       opening.spin = -9 * (1 - out(part(t, 0.8, END)));
       if (t >= LAMP) onLamp(true);
-      if (t >= END) {
-        leave();
-        hide();
-        return;
-      }
+      if (t >= END) return end();
 
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, W, H);
       wall.style.background = t < 1 ? "" : "none"; // the whole wall is lit by then, and the page waits behind it
-      for (const { img, glow, x: x0, y: y0, on, go, side, slot } of tiles) {
+      for (const { img, glow, col, row, on, go, side, slot } of tiles) {
         const p = part(t, on, on + 0.24);
         const f = part(t, go, go + 0.62);
         if (!p || f === 1) continue;
+        const [x0, y0] = [col * (cw + gap) + cw / 2, row * (ch + gap) + ch / 2];
         // Up and over, then down into the tray, turning over once on the way.
         const e = f * f * (3 - 2 * f);
         const [x2, y2] = [sx + side * M * slot, sy + below];
