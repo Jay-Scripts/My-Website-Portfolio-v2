@@ -174,7 +174,8 @@
 }
 
 /* A click sends one ring out from the arrow's tip (cursor.tsx). */
-.click-ring {
+.click-ring,
+.wall-agent::after {
   position: fixed;
   z-index: 60;
   width: 72px;
@@ -187,6 +188,7 @@
 }
 @keyframes click-ring {
   from {
+    opacity: 1;
     transform: scale(0.1);
   }
   to {
@@ -429,17 +431,71 @@
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-.wall-ball {
+/* The agents that ride on it. `--wait` is when one clicks: its arrow is pressed, the ring goes out, and it is gone. */
+.wall-agent {
   position: absolute;
-  z-index: -1;
+  z-index: 10;
   top: 0;
   left: 0;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--signal);
-  box-shadow: 0 6px 10px -2px rgb(40 15 0 / 50%);
   offset-rotate: 0deg;
+  offset-anchor: 0 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.wall-agent svg {
+  width: 21px;
+  margin: -2px;
+  overflow: visible;
+  fill: var(--signal);
+  stroke: var(--background);
+  stroke-width: 42;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  transform-origin: 8% 6%;
+  filter: drop-shadow(0 4px 4px rgb(40 15 0 / 45%));
+}
+.wall-agent span {
+  position: absolute;
+  top: 21px;
+  left: 15px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--signal);
+  box-shadow: 0 0 0 2px var(--background), 0 6px 10px rgb(40 15 0 / 40%);
+  color: var(--primary-foreground);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.wall-agent::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  animation: none;
+}
+.wall-agent[data-in] {
+  animation: wall-agent-gone 0.2s calc(var(--wait) + 0.42s) forwards;
+}
+.wall-agent[data-in] svg {
+  animation: wall-agent-press 0.23s var(--wait);
+}
+.wall-agent[data-in]::after {
+  animation: click-ring 0.48s var(--wait) cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes wall-agent-gone {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes wall-agent-press {
+  40% {
+    transform: scale(0.66);
+  }
+  75% {
+    transform: scale(1.1);
+  }
 }
 .wall {
   position: relative;
@@ -555,7 +611,7 @@
 }
 @media (min-width: 64rem) {
   [data-armed]:has(li[data-in]) .wall-light {
-    animation-delay: 1.6s;
+    animation-delay: 3.6s; /* with the clicks */
   }
 }
 @keyframes frame-drawn {

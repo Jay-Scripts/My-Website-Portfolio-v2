@@ -21,6 +21,8 @@ const columns: [number, ...string[]][] = [
   [23, "jet", "wood"],
 ];
 const tilts = [-1.4, 0.9, -0.6, 1.6, -1, 0.5, 1.2];
+// The agents that hang them, one for each.
+const names = ["Plan", "Design", "Build", "Test", "Review", "Ship", "Debug", "Docs", "API", "Auth", "Lint", "Deploy", "Search", "Types"];
 
 /**
  * One certificate behind glass. A click breaks the glass and the scan comes out over the whole screen, as large as the
@@ -123,12 +125,12 @@ const wide = () => matchMedia("(min-width: 64rem)").matches; // Tailwind's lg: t
 
 /**
  * One line that goes round every frame without being lifted: column by column on desktop (down one, up the next), from the
- * top down between the two columns on phones. `stops` is how far along it each frame of `order` is closed.
+ * top down between the two columns on phones. The agents ride on it, one for each frame of `order`.
  */
 function plan(root: HTMLElement, frames: HTMLLIElement[]) {
   const wall = root.querySelector(".wall")!.getBoundingClientRect();
   const path = root.querySelector<SVGPathElement>(".wall-line path")!;
-  const ball = root.querySelector<HTMLElement>(".wall-ball")!;
+  const agents = [...root.querySelectorAll<HTMLElement>(".wall-agent")];
   const top = (frame: HTMLElement) => frame.getBoundingClientRect().top;
   const order = wide()
     ? [...root.querySelectorAll("ul")].flatMap((ul, c) => {
@@ -161,45 +163,80 @@ function plan(root: HTMLElement, frames: HTMLLIElement[]) {
     const [start, ...rest] = [...corners.slice(near), ...corners.slice(0, near)];
     d += ` Q ${(x + start[0]) / 2} ${(y + start[1]) / 2 + (n % 2 ? -24 : 24)} ${start.join(" ")} L ${[...rest, start].map((p) => p.join(" ")).join(" L ")}`;
     [x, y] = start;
-    return measure();
+    const middle = [0, 1].map((k) => (corners[0][k] + corners[2][k]) / 2);
+    return {
+      at: measure(), // how far along the line the frame is closed
+      dip: `${middle[0] - x}px ${middle[1] - y}px`, // from there to the middle of the frame
+      away: Math.hypot(middle[0] - wall.width / 2, middle[1] - wall.height / 2),
+    };
   });
-  d += ` Q ${x + 60} ${y - 90} ${innerWidth - wall.left + 80} ${y - 40}`;
-  const length = measure();
+  const length = stops[stops.length - 1].at;
 
   path.style.strokeDasharray = `${length} ${length}`;
   path.style.strokeDashoffset = `${length}`;
-  ball.style.offsetPath = `path("${d}")`;
-  ball.hidden = false;
   const slide = (from: number, to: number, options: KeyframeAnimationOptions) => {
     path.style.strokeDashoffset = `${to}`;
-    return path.animate({ strokeDashoffset: [from, to] }, options);
+    return path.animate({ strokeDashoffset: [from, to] }, { ...options, fill: "backwards" });
+  };
+  const ride = (agent: HTMLElement, from: number, to: number, duration: number, delay = 0) => {
+    agent.hidden = false;
+    agent.style.offsetPath = `path("${d}")`;
+    agent.style.offsetDistance = `${to}px`;
+    agent.animate({ offsetDistance: [`${from}px`, `${to}px`] }, { duration, delay, fill: "backwards" });
   };
   const clear = () => {
     path.getAnimations().forEach((a) => a.cancel());
     path.removeAttribute("d");
-    ball.hidden = true;
+    for (const agent of agents) {
+      agent.hidden = true;
+      agent.removeAttribute("data-in");
+      agent.getAnimations().forEach((a) => a.cancel());
+    }
   };
   return {
     order,
-    stops,
-    length,
     clear,
-    run(from: number, to: number, duration: number) {
-      ball.style.offsetDistance = `${to}px`;
-      ball.animate({ offsetDistance: [`${from}px`, `${to}px`] }, duration);
-      return slide(length - from, length - to, { duration });
+    /**
+     * Draws round the frames `first` to `end`. Their agents ride in behind its head, each goes in to the middle of its frame
+     * and clicks it onto the wall; the next one waits at the head. `rest` is how long after the line the last click is over.
+     */
+    run(first: number, end: number) {
+      const from = first ? stops[first - 1].at : 0;
+      const to = stops[end - 1].at;
+      // One steady run on desktop. Quicker on phones, and never long, so the line keeps up with the thumb.
+      const ms = wide() ? 3000 : Math.min((to - from) * 0.6, 700);
+      const crew = stops.slice(first, end).map(({ at, dip, away }, n) => {
+        const agent = agents[first + n];
+        const late = (end - first - 1 - n) * 60;
+        const riding = ((at - from) / (to - from)) * ms;
+        ride(agent, from, at, riding, late);
+        agent.animate({ translate: ["0px 0px", dip] }, { duration: 200, delay: late + riding, easing: "ease-in-out", fill: "both" });
+        return { parts: [agent, order[first + n]], away, click: late + riding + 200 };
+      });
+      if (agents[end]) ride(agents[end], from, to, ms);
+      if (wide()) {
+        // They wait for each other, then click in a wave from the middle of the wall.
+        const wave = Math.max(...crew.map(({ click }) => click)) + 280;
+        crew.sort((a, b) => a.away - b.away).forEach((one, n) => (one.click = wave + n * 85));
+      }
+      for (const { parts, click } of crew)
+        for (const part of parts) {
+          part.style.setProperty("--wait", `${click}ms`);
+          part.setAttribute("data-in", "");
+        }
+      return { line: slide(length - from, length - to, { duration: ms }), rest: Math.max(...crew.map(({ click }) => click)) + 620 - ms };
     },
-    /** The line runs off the edge, following itself. */
-    leave() {
-      return slide(0, -length, { duration: 1000, easing: "cubic-bezier(0.5, 0, 0.3, 1)" });
+    /** The line runs off after its own end. */
+    leave(delay: number) {
+      return slide(0, -length, { delay, duration: 1000, easing: "cubic-bezier(0.5, 0, 0.3, 1)" });
     },
   };
 }
 
 /**
- * Every certificate framed on one wall in window light, each a little crooked. One orange line draws them, once, in one
- * go on desktop, when the wall reaches the middle of the screen; on phones frame by frame as they come into view, the ball
- * waiting in between. A click on a frame breaks its glass.
+ * Every certificate framed on one wall in window light, each a little crooked. One orange line draws them with a convoy of
+ * agents on it, who click them onto the wall, once: in one go on desktop, when the wall reaches the middle of the screen; on
+ * phones frame by frame as they come into view, the next agent waiting in between. A click on a frame breaks its glass.
  */
 export function CertificateWall({ certificates }: { certificates: Certificate[] }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -224,20 +261,12 @@ export function CertificateWall({ certificates }: { certificates: Certificate[] 
     const draw = () => {
       if (busy || arrived <= drawn) return;
       line ??= plan(root, frames);
-      const from = drawn ? line.stops[drawn - 1] : 0;
-      const last = arrived === frames.length;
-      const to = last ? line.length : line.stops[arrived - 1];
-      // One steady run on desktop. Quicker on phones, and never long, so the line keeps up with the thumb.
-      const ms = wide() ? 3300 : Math.min((to - from) * 0.6, 700);
-      for (; drawn < arrived; drawn++) {
-        const frame = line.order[drawn];
-        frame.style.setProperty("--wait", `${Math.max(0, ((line.stops[drawn] - from) / (to - from)) * ms - 60)}ms`);
-        frame.setAttribute("data-in", "");
-      }
+      const { line: drawing, rest } = line.run(drawn, arrived);
+      drawn = arrived;
       busy = true;
-      line.run(from, to, ms).onfinish = () => {
+      drawing.onfinish = () => {
         busy = false;
-        if (last) line!.leave().onfinish = done;
+        if (drawn === frames.length) line!.leave(rest).onfinish = done;
         else draw();
       };
     };
@@ -258,7 +287,8 @@ export function CertificateWall({ certificates }: { certificates: Certificate[] 
     // The line fits the wall it was measured on: at another size the frames are simply there.
     const { offsetWidth, offsetHeight } = root;
     const resized = new ResizeObserver(() => {
-      if (root.offsetWidth === offsetWidth && root.offsetHeight === offsetHeight) return;
+      // A pixel or two is only rounding, as the scans load.
+      if (Math.abs(root.offsetWidth - offsetWidth) < 4 && Math.abs(root.offsetHeight - offsetHeight) < 4) return;
       if (!line) return;
       seen.disconnect();
       resized.disconnect();
@@ -283,7 +313,15 @@ export function CertificateWall({ certificates }: { certificates: Certificate[] 
         <svg aria-hidden className="wall-line">
           <path />
         </svg>
-        <span aria-hidden hidden className="wall-ball" />
+        {certificates.map((cert, i) => (
+          <span key={cert.file} aria-hidden hidden className="wall-agent">
+            {/* The site's own arrow (--cursor in globals.css). */}
+            <svg viewBox="44 16 437 563">
+              <path d="M78 50L447 399L233 402L77 545Z" />
+            </svg>
+            <span>{names[i % names.length]}</span>
+          </span>
+        ))}
         {columns.map(([width, ...frames], c) => (
           <ul key={c} style={{ "--w": width } as CSSProperties}>
             {certificates.slice(starts[c], starts[c] + frames.length).map((cert, f) => {
