@@ -17,11 +17,14 @@ export function ProjectShowcase({ project }: { project: Project }) {
   const [[card, opens], setCard] = useState<[HTMLElement | null, number]>([null, 0]);
   // The screens' flight out of the cover; the gallery opens when they land. Skipped under reduced motion.
   const [launching, setLaunching] = useState<false | "open" | "close">(false);
+  // The cover is empty while its screens are out: from the click until the last one has flown home.
+  const [away, setAway] = useState(false);
   const still = useStill();
   const landed = useCallback(() => setOpen(true), []);
+  const home = useCallback(() => setAway(false), []);
   const done = useCallback(() => setLaunching(false), []);
   // Closing sends the screens back home into the cover.
-  const change = useCallback((o: boolean) => (setOpen(o), !o && !still && setLaunching("close")), [still]);
+  const change = useCallback((o: boolean) => (setOpen(o), !o && (still ? setAway(false) : setLaunching("close"))), [still]);
   return (
     <div className="relative z-10">
       <ProjectCover
@@ -29,7 +32,8 @@ export function ProjectShowcase({ project }: { project: Project }) {
         gallery={project.gallery}
         label={coverLabel(project)}
         title={project.title}
-        onOpen={project.gallery ? (el) => (setCard([el, opens + 1]), still ? setOpen(true) : setLaunching("open")) : undefined}
+        away={away}
+        onOpen={project.gallery ? (el) => (setCard([el, opens + 1]), still ? setOpen(true) : (setAway(true), setLaunching("open"))) : undefined}
       />
       {project.gallery && card && (
         // Mounted (closed) at the click, so its code loads while the screens are in flight.
@@ -42,7 +46,7 @@ export function ProjectShowcase({ project }: { project: Project }) {
           card={card}
           modules={project.gallery}
           phone={project.cover.device === "phone"}
-          onLanded={landed}
+          onLanded={launching === "close" ? home : landed}
           onDone={done}
         />
       )}

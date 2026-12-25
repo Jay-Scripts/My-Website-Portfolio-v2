@@ -34,7 +34,7 @@ export function GalleryLaunch({
   phone: boolean;
   /** Play the way home: from a stack in the centre back into the cover. */
   closing?: boolean;
-  /** The stack bursts: time to pop the gallery open. */
+  /** The stack bursts: time to pop the gallery open. When closing: the last screen is home in the cover. */
   onLanded?: () => void;
   /** The screens have handed over to the gallery: unmount. */
   onDone: () => void;
@@ -72,8 +72,8 @@ export function GalleryLaunch({
 
   useEffect(() => {
     if (closing) {
-      const t = setTimeout(onDone, (homeAt + 0.35) * 1000);
-      return () => clearTimeout(t);
+      const t = [setTimeout(() => onLanded?.(), homeAt * 1000), setTimeout(onDone, (homeAt + 0.35) * 1000)];
+      return () => t.forEach(clearTimeout);
     }
     const t = [
       setTimeout(() => setPhase("merge"), mergeAt * 1000),

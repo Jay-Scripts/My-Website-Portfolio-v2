@@ -16,7 +16,7 @@ const corners = [
 /**
  * Mouse only. Four corners close in on whatever can be clicked, and a click sends a ring out from the arrow's tip.
  * The arrow itself is a real CSS cursor (--cursor in globals.css), so it never lags behind the hand.
- * `data-plain` leaves an element out: the theme switch answers a click in its own way.
+ * `data-plain` leaves an element out: the theme switch answers a click in its own way, a cover is empty while its screens are out.
  */
 export function Cursor() {
   const still = useStill();
@@ -41,7 +41,7 @@ export function Cursor() {
 
     // Followed every frame while it shows, so the corners stay on through moving covers and scrolling.
     const follow = () => {
-      if (!target?.matches(":hover")) {
+      if (!target?.matches(":hover:not([data-plain])")) {
         target = null;
         raf = 0;
         frame.style.opacity = "0";

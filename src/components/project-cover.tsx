@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "motion/react";
 import { useStill } from "@/lib/use-still";
+import { cn } from "@/lib/utils";
 import { Arrival, POP, PopGlow } from "@/components/cover-arrival";
 import { openWithWave, playShockwave, prepareThemeWave, RELEASE } from "@/components/theme-wave";
 import type { Cover, Module, Project } from "@/content";
@@ -34,17 +35,20 @@ const phoneFan = [
 // Where each card waits before the cover pops: folded up in its middle. Then they spring out into the deck.
 const folded = (i: number) => ({ x: "20%", y: "30%", scale: 0.15, opacity: 0, rotate: [-25, 20, 35][i % 3] });
 const fly = (i: number) => ({ type: "spring", bounce: 0.45, duration: 0.8, delay: i * 0.1 }) as const;
+// Springing out, trading places once `settled`, or folding away as the screens leave for the gallery.
+const moving = (i: number, { still, away, settled }: { still: boolean; away: boolean; settled: boolean }) =>
+  still ? { duration: 0 } : away ? { duration: 0.2 } : settled ? { duration: 0.9, ease } : fly(i);
 
-/** Cycles the front card every few seconds while visible; rests under reduced motion. */
-function useDeck(count: number, root: React.RefObject<HTMLElement | null>) {
+/** Cycles the front card every few seconds while visible; rests while the screens are out and under reduced motion. */
+function useDeck(count: number, root: React.RefObject<HTMLElement | null>, away: boolean) {
   const still = useStill();
   const visible = useInView(root, { amount: 0.4 });
   const [front, setFront] = useState(0);
   useEffect(() => {
-    if (still || !visible || count < 2) return;
+    if (still || !visible || away || count < 2) return;
     const id = setInterval(() => setFront((f) => (f + 1) % count), 3200);
     return () => clearInterval(id);
-  }, [still, visible, count]);
+  }, [still, visible, away, count]);
   return { front, still };
 }
 
@@ -87,7 +91,8 @@ function Deck({
   still,
   hover,
   entered,
-  landed,
+  away,
+  settled,
 }: {
   frames: Module[];
   phone: boolean;
@@ -95,7 +100,8 @@ function Deck({
   still: boolean;
   hover: boolean;
   entered: boolean;
-  landed: boolean;
+  away: boolean;
+  settled: boolean;
 }) {
   const slots = hover ? (phone ? phoneFan : browserFan) : phone ? phoneSlots : browserSlots;
 
@@ -114,9 +120,9 @@ function Deck({
             key={m.src}
             className={i === 0 ? "relative" : "absolute inset-x-0 top-0"}
             initial={still ? false : folded(i)}
-            animate={entered ? slots[slot] : folded(i)}
+            animate={entered && !away ? slots[slot] : folded(i)}
             style={{ zIndex: frames.length - slot }}
-            transition={still ? { duration: 0 } : landed ? { duration: 0.9, ease } : fly(i)}
+            transition={moving(i, { still, away, settled })}
           >
             {phone ? <PhoneCard src={m.src} /> : <BrowserCard src={m.src} />}
           </motion.div>
@@ -131,20 +137,24 @@ export function ProjectCover({
   gallery,
   label,
   title,
+  away,
   onOpen,
 }: {
   cover: Cover;
   gallery?: Module[];
   label: string;
   title: string;
+  /** The screens are out in the gallery: the cover is an empty ground without hover effects. */
+  away: boolean;
   /** Gets where the cover sits on screen, so the gallery can grow out of it. */
   onOpen?: (card: HTMLElement) => void;
 }) {
-  const [hover, setHover] = useState(false);
+  const [pointed, setHover] = useState(false);
+  const hover = pointed && !away;
   const ref = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLElement>(null);
   const frames = gallery ? deckFrames(cover, gallery) : [];
-  const { front, still } = useDeck(frames.length, ref);
+  const { front, still } = useDeck(frames.length, ref, away);
   // Plays once: when the work section has set this project's text (WorkReveal's "reveal") and the cover itself has reached the
   // middle of the screen (on phones it sits well below the text).
   const near = useInView(ref, { once: true, margin: "100% 0px" });
@@ -176,6 +186,12 @@ export function ProjectCover({
     return () => (clearTimeout(wave), clearTimeout(pop), clearTimeout(land));
   }, [arriving]);
   const entered = popped || still;
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!entered || away) return;
+    const t = setTimeout(() => setSettled(true), 1300);
+    return () => (clearTimeout(t), setSettled(false));
+  }, [entered, away]);
   const body = (
     <>
       {/* Fine dot grid, like a cutting mat. */}
@@ -189,7 +205,7 @@ export function ProjectCover({
 
       {frames.length > 0 && (
         <>
-          <Deck frames={frames} phone={cover.device === "phone"} front={front} still={still} hover={hover} entered={entered} landed={landed} />
+          <Deck frames={frames} phone={cover.device === "phone"} front={front} still={still} hover={hover} entered={entered} away={away} settled={settled} />
           {/* Web apps with phone captures: the front screen's phone view stands in front of the deck. */}
           {cover.device === "browser" && frames.some((m) => m.mobile) && (
             <div className="absolute right-[9%] bottom-[9%] z-10 w-[15%]">
@@ -199,8 +215,8 @@ export function ProjectCover({
                     key={m.mobile}
                     className={i === frames.findIndex((f) => f.mobile) ? "relative" : "absolute inset-0"}
                     initial={still ? false : { opacity: 0, y: "60%" }}
-                    animate={{ opacity: entered && i === front ? 1 : 0, y: !entered ? "60%" : hover ? "-4%" : "0%" }}
-                    transition={still ? { duration: 0 } : landed ? { duration: 0.9, ease } : fly(3)}
+                    animate={{ opacity: entered && !away && i === front ? 1 : 0, y: !entered || away ? "60%" : hover ? "-4%" : "0%" }}
+                    transition={moving(3, { still, away, settled })}
                   >
                     <PhoneCard src={m.mobile} />
                   </motion.div>
@@ -209,7 +225,7 @@ export function ProjectCover({
             </div>
           )}
           {/* The module in front, ticking with the deck. */}
-          <span aria-hidden className="absolute top-4 right-4 hidden overflow-hidden text-right font-mono text-[10px] tracking-[0.2em] uppercase transition-opacity duration-500 group-data-wait/cover:opacity-0 sm:block">
+          <span aria-hidden className={cn("absolute top-4 right-4 hidden overflow-hidden text-right font-mono text-[10px] tracking-[0.2em] uppercase transition-opacity duration-500 group-data-wait/cover:opacity-0 sm:block", away && "opacity-0")}>
             <motion.span
               key={front}
               className="block"
@@ -223,7 +239,7 @@ export function ProjectCover({
         </>
       )}
 
-      {onOpen && gallery && (
+      {onOpen && gallery && !away && (
         <span
           aria-hidden
           className="absolute bottom-4 left-4 z-10 inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-3 py-1.5 font-mono text-[10px] tracking-[0.15em] text-[var(--ground)] uppercase transition-all duration-300 group-data-wait/cover:opacity-0 md:translate-y-2 md:opacity-0 md:group-hover/cover:translate-y-0 md:group-hover/cover:opacity-100"
@@ -250,6 +266,7 @@ export function ProjectCover({
     className,
     style,
     "data-wait": entered ? undefined : "",
+    "data-plain": away ? "" : undefined,
     onPointerEnter: () => setHover(true),
     onPointerLeave: () => setHover(false),
   };
@@ -266,7 +283,8 @@ export function ProjectCover({
         <button
           type="button"
           onClick={(e) => onOpen(e.currentTarget)}
-          onFocus={() => setHover(true)}
+          // Keyboard only: a mouse click's focus comes back when the gallery closes and would leave the deck fanned out.
+          onFocus={(e) => setHover(e.currentTarget.matches(":focus-visible"))}
           onBlur={() => setHover(false)}
           {...shared}
         >
