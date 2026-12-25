@@ -7,7 +7,7 @@ import { useLenis } from "lenis/react";
 import { Menu, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Logo } from "@/components/logo";
+import { HomeLink } from "@/components/home-link";
 import { glide } from "@/components/smooth-scroll";
 import { playThemeWave, prepareThemeWave } from "@/components/theme-wave";
 import { site } from "@/content";
@@ -108,10 +108,7 @@ export function SiteHeader() {
       </a>
       <div className="wrap flex h-16 items-center justify-between font-mono text-xs tracking-[0.15em] uppercase">
         <div className="relative">
-          <a href="#top" className="link-draw flex min-h-11 items-center gap-2 max-sm:tracking-[0.08em]">
-            <Logo className="size-6.5 shrink-0 text-signal" />
-            {site.name}
-          </a>
+          <HomeLink>{site.name}</HomeLink>
           {/* Where the links are behind the menu, the section's name stands under the owner's. */}
           {current && (
             <span
