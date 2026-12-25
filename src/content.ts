@@ -585,5 +585,5 @@ export const journey = {
 };
 
 const climbed = (p: Project) => journey.steps.findIndex((s) => s.image.src === coverSrc(p.slug));
-/** The Work section's order: the climb's. */
-export const work = [...projects].sort((a, b) => climbed(a) - climbed(b));
+/** The Work section's order: the climb from the top down, latest first. */
+export const work = [...projects].sort((a, b) => climbed(b) - climbed(a));
