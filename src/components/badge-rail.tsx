@@ -26,7 +26,7 @@ const month = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric"
 const When = ({ at }: { at: string }) => <time dateTime={at}>{month.format(new Date(at))}</time>;
 
 const part = (badge: Element, name: string) => badge.querySelector<HTMLElement>(name)!;
-const wide = () => matchMedia("(min-width: 80rem)").matches; // Tailwind's xl: the badges hang side by side
+const wide = () => matchMedia("(min-width: 64rem)").matches; // Tailwind's lg: the badges hang side by side
 
 /** The badge has landed at `delay`: it swings out, each time less, then answers the pointer. */
 function sway(badge: HTMLElement, deg: number, delay: number) {
@@ -149,7 +149,7 @@ export function BadgeRail({ jobs }: { jobs: Job[] }) {
   return (
     <>
       <div aria-hidden className="relative z-20 h-3.5 rounded-full bg-linear-to-b from-muted-foreground via-foreground via-40% to-muted-foreground" />
-      <ol ref={ref} className="xl:grid xl:grid-cols-[1fr_1fr_1fr_1.1fr_1.3fr_1.2fr_1.25fr_1.45fr] xl:gap-x-4">
+      <ol ref={ref} className="lg:grid lg:grid-cols-[1fr_1fr_1fr_1.1fr_1.3fr_1.2fr_1.25fr_1.45fr] lg:gap-x-2.5 xl:gap-x-4">
         {jobs.map((job, i) => {
           const last = i === jobs.length - 1;
           const [card, strap] = looks[i];
@@ -160,16 +160,16 @@ export function BadgeRail({ jobs }: { jobs: Job[] }) {
               style={{ "--months": job.months, zIndex: jobs.length - i } as CSSProperties}
               className="badge relative min-w-0"
             >
-              <article className="grid grid-cols-[8.75rem_minmax(0,1fr)] gap-x-5 xl:block">
+              <article className="grid grid-cols-[8.75rem_minmax(0,1fr)] gap-x-5 lg:block">
                 <div aria-hidden className="hang flex origin-top flex-col items-center">
                   <span className={cn("strap origin-top", strap)} />
                   <span className="clip" />
-                  <div className={cn("badge-card px-2.5 pt-6.5 pb-3.5", card, i > 3 && "py-10 xl:py-[clamp(1.6rem,6svh-0.9rem,3rem)]", last && "py-14 xl:py-[clamp(2.75rem,16svh-3rem,7rem)]")}>
-                    <span className={cn("block font-serif text-[1.65rem] leading-none italic", i > 3 && "text-3xl", last && "xl:text-[2.75rem]")}>Cornelio</span>
-                    <span className={cn("mt-1.5 block text-sm leading-tight", last && "xl:mt-3 xl:text-lg")}>{job.role}</span>
+                  <div className={cn("badge-card px-2.5 lg:max-xl:px-1.5 pt-6.5 pb-3.5", card, i > 3 && "py-10 lg:py-[clamp(1.6rem,6svh-0.9rem,3rem)]", last && "py-14 lg:py-[clamp(2.75rem,16svh-3rem,7rem)]")}>
+                    <span className={cn("block font-serif text-[1.65rem] leading-none italic", i > 3 && "text-3xl", i <= 3 && "lg:max-xl:text-[1.35rem]", last && "lg:text-[2rem] xl:text-[2.75rem]")}>Cornelio</span>
+                    <span className={cn("mt-1.5 block text-sm leading-tight", last && "lg:mt-3 lg:text-lg")}>{job.role}</span>
                   </div>
                 </div>
-                <div className="badge-text self-end pt-5 xl:pt-[clamp(0.5rem,3svh-0.6rem,1.4rem)]">
+                <div className="badge-text self-end pt-5 lg:pt-[clamp(0.5rem,3svh-0.6rem,1.4rem)]">
                   <h3 className="text-lg leading-tight font-semibold tracking-[-0.01em]">
                     <span className="sr-only">{job.role}, </span>
                     {job.company}

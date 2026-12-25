@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant tall (@media (min-height: 50rem));
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
@@ -373,7 +374,7 @@
 @media (min-width: 64rem) {
   /* The whole section is one screen: --room is what the heading and the table leave, and the tallest pile fills it. */
   .pile {
-    --room: calc(100svh - 360px);
+    --room: calc(100svh - 368px);
     --thin: clamp(20px, var(--room) * 0.0687, 44px);
     --step: clamp(3px, var(--room) * 0.0134, 8.5px);
     --deep: clamp(110px, var(--room) * 0.36, 220px);
@@ -691,8 +692,13 @@
   border-radius: 4px;
   background: var(--background);
 }
-@media (min-width: 80rem) {
+@media (min-width: 64rem) {
   /* The whole section is one screen: the straps take up what a taller window leaves. */
+  .badge {
+    --pull: clamp(0.5px, 1.5svh - 8.6px, 9px);
+  }
+}
+@media (min-width: 80rem) {
   .badge {
     --pull: clamp(1.6px, 1.5svh - 7.2px, 9px);
   }
@@ -709,7 +715,7 @@
 [data-armed] [data-badge]:not([data-in]) .hang {
   opacity: 0;
 }
-@media (min-width: 80rem) {
+@media (min-width: 64rem) {
   [data-armed] [data-badge]:not([data-in]) .badge-text {
     opacity: 0;
   }

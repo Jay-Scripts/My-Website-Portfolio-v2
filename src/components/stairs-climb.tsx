@@ -35,7 +35,7 @@ function land(step: HTMLElement) {
   setTimeout(() => swipe(step), 300);
 }
 
-const wide = () => matchMedia("(min-width: 80rem)").matches; // Tailwind's xl: the steps stand side by side
+const wide = () => matchMedia("(min-width: 64rem)").matches; // Tailwind's lg: the steps stand side by side
 /** Where on a step the ball lands: its middle, or beside the picture when the steps are stacked. */
 const ballX = (step: HTMLElement) => (wide() ? step.offsetWidth / 2 : 28);
 

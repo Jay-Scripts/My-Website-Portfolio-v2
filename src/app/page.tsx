@@ -42,24 +42,25 @@ export default function Home() {
       <main id="main" className="overflow-x-clip">
         <Hero />
 
-        <section id="work" aria-labelledby="work-title" className="wrap py-20 sm:py-32">
-          <div data-reveal className="relative">
+        <section id="work" aria-labelledby="work-title" className="wrap py-20 sm:py-32 lg:scroll-mt-0 lg:pt-16 lg:pb-0">
+          {/* From lg each project is one screen; the first shares its own with the heading, the last with the GitHub link. */}
+          <div data-reveal className="relative lg:h-20 lg:[&>header]:mb-0">
             <SectionHead id="work-title" title={<Words text="Selected work" />} />
           </div>
           <WorkReveal />
           <ol>
             {work.map((p) => (
-              <li key={p.title} className="border-b">
-                <article data-reveal className="group relative grid gap-6 py-8 transition-colors sm:py-10 md:grid-cols-12 md:px-4 md:hover:bg-card">
+              <li key={p.title} className="border-b lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:pt-16 lg:first:min-h-[calc(100svh-9rem)] lg:first:pt-0 lg:last:min-h-[calc(100svh-5rem)]">
+                <article data-reveal className="group relative grid gap-6 py-8 transition-colors sm:py-10 lg:py-[clamp(0.5rem,3svh,2.5rem)] lg:[@media(max-height:42rem)]:leading-snug md:grid-cols-12 md:px-4 md:hover:bg-card">
                   <p aria-hidden className="font-mono text-xs text-muted-foreground md:col-span-1">
                     <Words text={p.year} />
                   </p>
 
-                  <div className="md:col-span-6">
+                  <div className="md:col-span-6 xl:tall:col-span-5 xl:tall:text-lg">
                     <p className="mb-2 font-mono text-xs tracking-[0.15em] text-muted-foreground uppercase">
                       <Words text={p.kind} />
                     </p>
-                    <h3 className="flex items-start gap-3 text-2xl font-semibold tracking-[-0.02em] md:text-4xl">
+                    <h3 className="flex items-start gap-3 text-2xl font-semibold tracking-[-0.02em] md:text-4xl lg:max-xl:text-3xl">
                       {p.href ? (
                         // The title link stretches over the whole row, so the row is one tap target.
                         <a href={p.href} target="_blank" rel="noreferrer" className="after:absolute after:inset-0">
@@ -98,7 +99,7 @@ export default function Home() {
                     </ul>
                   </div>
 
-                  <div className="md:col-span-5">
+                  <div className="md:col-span-5 xl:tall:col-span-6">
                     <ProjectShowcase project={p} />
                   </div>
                 </article>
@@ -109,27 +110,35 @@ export default function Home() {
             href={site.github}
             target="_blank"
             rel="me noreferrer"
-            className="link-draw mt-8 inline-flex items-center gap-2 py-3 font-mono text-xs tracking-[0.15em] text-muted-foreground uppercase hover:text-foreground"
+            className="link-draw mt-8 inline-flex items-center gap-2 py-3 lg:my-4 font-mono text-xs tracking-[0.15em] text-muted-foreground uppercase hover:text-foreground"
           >
             More on GitHub <ArrowUpRight aria-hidden className="size-4" />
           </a>
         </section>
 
-        <section id="journey" aria-labelledby="journey-title" className="wrap py-20 sm:py-32">
-          <div data-reveal className="relative">
+        <section
+          id="journey"
+          aria-labelledby="journey-title"
+          className="wrap relative py-20 sm:py-32 lg:flex lg:min-h-svh lg:scroll-mt-0 lg:flex-col lg:pt-18 lg:pb-3"
+        >
+          {/* From lg the section is one screen: the heading stands in the empty corner above the low steps. */}
+          <div
+            data-reveal
+            className="relative lg:absolute lg:w-[38%] lg:[&_h2]:text-[clamp(1.75rem,6svh,3rem)] lg:[&>header]:mb-[1.5svh] lg:[&>header]:border-0 lg:[&>header]:pb-0"
+          >
             <SectionHead id="journey-title" title={<Words text="The climb" />} />
-            <p className="mb-12 max-w-2xl text-lg text-muted-foreground sm:mb-16 sm:text-xl">
+            <p className="mb-12 max-w-2xl text-lg text-muted-foreground sm:mb-16 sm:text-xl lg:mb-0 lg:text-base lg:leading-snug lg:[@media(max-height:42rem)]:hidden lg:max-xl:[@media(max-height:46rem)]:hidden xl:tall:text-lg">
               <Words text="Built between classes and two jobs. Each system asked for something the last one had not taught me yet." />
             </p>
           </div>
           <WorkReveal />
-          {/* Stacked on phones, each step further in; side by side from xl, each step taller, all on the same ground. */}
-          <div className="relative">
-            <ol className="xl:grid xl:grid-cols-9 xl:items-end">
-              <li data-step className="relative mb-10 xl:order-last xl:col-span-9 xl:mb-0">
+          {/* Stacked on phones, each step further in; side by side from lg, each step taller by --rise, all on the same ground. */}
+          <div className="relative lg:flex lg:flex-1 lg:flex-col">
+            <ol className="lg:grid lg:flex-1 lg:grid-cols-9 lg:grid-rows-[1fr_auto] lg:[--rise:clamp(0.35rem,(100svh-33.5rem)/8,5rem)]">
+              <li data-step className="relative mb-10 lg:order-last lg:col-span-9 lg:mb-0">
                 <article
                   data-stair="block"
-                  className="grid origin-left gap-x-8 gap-y-2 bg-foreground p-5 text-background xl:grid-cols-[auto_1fr] xl:items-baseline xl:px-6"
+                  className="grid origin-left gap-x-8 gap-y-2 bg-foreground p-5 text-background lg:grid-cols-[auto_1fr] lg:items-baseline lg:px-6 lg:py-[clamp(0.5rem,1.6svh,1.25rem)] lg:leading-snug"
                 >
                   <h3 className="text-2xl font-semibold tracking-[-0.02em]">
                     <Words text={journey.ground.title} />{" "}
@@ -149,24 +158,24 @@ export default function Home() {
                     key={s.name}
                     data-step
                     style={{ "--step": i } as React.CSSProperties}
-                    className="relative ml-[calc(var(--step)*0.6rem)] xl:ml-0"
+                    className="relative ml-[calc(var(--step)*0.6rem)] lg:ml-0 lg:flex lg:flex-col lg:pt-[calc((8-var(--step))*var(--rise))]"
                   >
                     <div
                       data-stair="picture"
-                      className="relative mr-3 ml-auto aspect-[16/11] w-3/5 max-w-xs origin-bottom overflow-hidden rounded-t-md xl:mx-2 xl:w-auto"
+                      className="relative mr-3 ml-auto aspect-[16/11] w-3/5 max-w-xs origin-bottom overflow-hidden rounded-t-md lg:mx-2 lg:w-auto"
                     >
                       <Image
                         src={s.image.src}
                         alt={s.image.alt}
                         fill
-                        sizes="(min-width: 1280px) 11vw, (min-width: 640px) 320px, 60vw"
+                        sizes="(min-width: 1024px) 11vw, (min-width: 640px) 320px, 60vw"
                         className="object-cover"
                       />
                     </div>
                     <article
                       data-stair="block"
                       className={cn(
-                        "relative origin-left overflow-hidden border-t-4 border-signal bg-card p-4 pb-8 xl:origin-bottom xl:min-h-[calc(18rem+var(--step)*2.75rem)] xl:p-4",
+                        "relative origin-left overflow-hidden border-t-4 border-signal bg-card p-4 pb-8 lg:flex-1 lg:origin-bottom lg:px-2 lg:py-[clamp(0.25rem,1.5svh-0.25rem,0.75rem)] xl:px-3",
                         top && "text-primary-foreground"
                       )}
                     >
@@ -177,13 +186,13 @@ export default function Home() {
                             <Words text={s.year} />
                           </time>
                         </p>
-                        <h3 className="mt-1 text-xl leading-tight font-semibold tracking-[-0.02em]">
+                        <h3 className="mt-1 text-xl leading-tight font-semibold tracking-[-0.02em] lg:mt-0 lg:text-lg lg:leading-tight xl:tall:text-xl">
                           <Words text={s.title} />
                         </h3>
-                        <p className={cn("mt-1 font-serif text-lg leading-snug italic", !top && "text-signal")}>
+                        <p className={cn("mt-1 font-serif text-lg leading-snug italic lg:text-base lg:leading-snug xl:tall:text-lg", !top && "text-signal")}>
                           <Words text={s.name} />
                         </p>
-                        <p className={cn("mt-3 leading-snug", !top && "text-muted-foreground")}>
+                        <p className={cn("mt-3 leading-snug lg:mt-1.5 lg:max-xl:text-[15px] xl:tall:mt-3", !top && "text-muted-foreground")}>
                           <Words text={s.text} />
                         </p>
                       </div>
@@ -242,12 +251,12 @@ export default function Home() {
         <section
           id="experience"
           aria-labelledby="experience-title"
-          className="scroll-mt-0 overflow-clip pt-28 pb-20 xl:min-h-svh xl:pt-[clamp(4.5rem,10svh,7rem)] xl:pb-3"
+          className="scroll-mt-0 overflow-clip pt-28 pb-20 lg:min-h-svh lg:pt-[clamp(4.5rem,10svh,7rem)] lg:pb-3"
         >
           <div className="wrap">
             <h2
               id="experience-title"
-              className="mb-9 font-serif text-[clamp(2rem,4.4vw,3.75rem)] leading-[1.06] tracking-[-0.015em] text-balance italic xl:mb-[clamp(0.75rem,6svh-1.5rem,2.5rem)] xl:text-[clamp(2rem,min(4.4vw,7svh),3.75rem)]"
+              className="mb-9 font-serif text-[clamp(2rem,4.4vw,3.75rem)] leading-[1.06] tracking-[-0.015em] text-balance italic lg:mb-[clamp(0.75rem,6svh-1.5rem,2.5rem)] lg:text-[clamp(2rem,min(4.4vw,7svh),3.75rem)]"
             >
               {experienceTitle}
             </h2>
@@ -271,7 +280,11 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="contact" aria-labelledby="contact-title" className="wrap py-20 sm:py-32">
+        <section
+          id="contact"
+          aria-labelledby="contact-title"
+          className="wrap py-20 sm:py-32 lg:flex lg:min-h-[calc(100svh-6rem)] lg:scroll-mt-0 lg:flex-col lg:justify-center lg:pt-20 lg:pb-4"
+        >
           <SectionHead id="contact-title" title="Contact" />
           <p className="max-w-xl text-lg text-muted-foreground sm:text-xl">
             Hiring a full-stack engineer? Email me or grab my résumé.
@@ -304,7 +317,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="wrap flex flex-col justify-between gap-2 border-t py-6 font-mono text-xs tracking-[0.15em] text-muted-foreground uppercase sm:flex-row sm:items-center">
+      <footer className="wrap flex flex-col lg:h-24 justify-between gap-2 border-t py-6 font-mono text-xs tracking-[0.15em] text-muted-foreground uppercase sm:flex-row sm:items-center">
         <p>
           © {site.year} {site.name}
         </p>

@@ -529,7 +529,7 @@ export const journey = {
       year: "2024",
       title: "Keeping records",
       name: "TSIS Enrollment",
-      text: "Forms, document uploads and a registrar's approval. My first freelance build.",
+      text: "Forms, uploads and a registrar's approval. My first freelance build.",
       image: { src: coverSrc("tsis-enrollment"), alt: "TSIS Enrollment cover: an enrollment certificate and a student's QR status" },
     },
     {

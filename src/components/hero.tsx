@@ -81,7 +81,7 @@ function Name({ still }: { still: boolean }) {
     <span
       key={i}
       aria-hidden
-      className="block pb-[0.06em] text-[14.5vw] sm:text-[clamp(2.75rem,12.5vw,8.5rem)] leading-[0.88] font-semibold tracking-[-0.05em]"
+      className="block pb-[0.06em] text-[14.5vw] sm:text-[clamp(2.75rem,12.5vw,8.5rem)] lg:text-[clamp(2.75rem,min(12.5vw,17svh),8.5rem)] leading-[0.88] font-semibold tracking-[-0.05em]"
     >
       {line.split(" ").map((word, w) => (
         <Fragment key={w}>
@@ -143,7 +143,7 @@ function Scene({ still }: { still: boolean }) {
       ref={ref}
       id="top"
       aria-labelledby="hero-title"
-      className="relative flex min-h-svh touch-pan-y touch-pinch-zoom flex-col justify-end overflow-hidden pt-[calc(4rem+min(60vw,34svh))] pb-8 sm:pb-16 md:pt-24"
+      className="relative flex min-h-svh touch-pan-y touch-pinch-zoom flex-col justify-end overflow-hidden pt-[calc(4rem+min(60vw,34svh))] pb-8 sm:pb-16 md:pt-24 lg:pt-20 lg:pb-[clamp(1rem,7svh,4rem)]"
     >
       <div className="absolute inset-0">
         <CoverReel animate={!still && onScreen} dark={resolvedTheme !== "light"} since={born} surface={ref} />
@@ -170,14 +170,14 @@ function Scene({ still }: { still: boolean }) {
 
         <motion.p
           {...show(T.copy)}
-          className="mt-5 max-w-xl text-lg leading-snug text-foreground/90 sm:mt-8 sm:text-xl md:text-2xl"
+          className="mt-5 max-w-xl text-lg leading-snug text-foreground/90 sm:mt-8 sm:text-xl md:text-2xl lg:mt-[clamp(0.75rem,3.5svh,2rem)]"
         >
           <Tagline text={site.tagline} />
         </motion.p>
 
         <motion.div
           {...show(T.copy + 0.15)}
-          className="mt-6 flex gap-3 sm:mt-10 sm:w-fit"
+          className="mt-6 flex gap-3 sm:mt-10 sm:w-fit lg:mt-[clamp(1rem,4.4svh,2.5rem)]"
         >
           <a href="#work" className={cn(buttonVariants({ size: "lg" }), "h-12 flex-1 px-6 text-sm sm:flex-none")}>
             View selected work
@@ -201,7 +201,7 @@ function Scene({ still }: { still: boolean }) {
         <motion.ul
           {...show(T.copy + 0.3)}
           aria-label="Highlights"
-          className="mt-10 hidden flex-wrap gap-x-8 gap-y-2 border-t pt-5 font-mono sm:flex text-xs tracking-[0.15em] text-muted-foreground uppercase sm:mt-14"
+          className="mt-10 hidden flex-wrap gap-x-8 gap-y-2 border-t pt-5 font-mono sm:flex text-xs tracking-[0.15em] text-muted-foreground uppercase sm:mt-14 lg:mt-[clamp(1rem,6svh,3.5rem)]"
         >
           {site.facts.map((f) => (
             <li key={f}>{f}</li>
