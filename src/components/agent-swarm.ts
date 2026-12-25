@@ -1,8 +1,9 @@
+import { takeApart } from "@/components/card-pieces";
 import { playShockwave, smooth } from "@/components/theme-wave";
 
 // The Software Engineer badge lands (badge-rail.tsx) and warps the page, and on that wave sends out a swarm of agents. Each
-// checks one thing on the screen, ticks it off and reports back. Drawn on a canvas that is gone when they are home; the page
-// under it still scrolls and clicks.
+// takes a piece of the card along (card-pieces.ts), checks one thing on the screen, ticks it off and brings
+// its piece back. Drawn on a canvas that is gone when they are home; the page under it still scrolls and clicks.
 
 type P = [number, number];
 const ALL_HOME = 5030; // the agents are out for 5 seconds
@@ -34,7 +35,10 @@ function fly(from: P, to: P, bow: number, t: number): P {
 
 /** `cards` are the earlier badges and `texts` what else there is to check; `onCheck` gets the index of a card as its agent arrives. */
 export function sendAgents(home: HTMLElement, cards: Element[], texts: Element[], onCheck: (card: number) => void) {
-  let card = home.getBoundingClientRect();
+  // Where the badge will hang still: it is on its last pixels now, and swings after that.
+  const hang = home.parentElement!;
+  const { left, top } = hang.parentElement!.getBoundingClientRect();
+  const card = new DOMRect(left, top + hang.offsetHeight - home.offsetHeight, home.offsetWidth, home.offsetHeight);
   const [x, y] = mid(card);
   const [W, H] = [innerWidth, innerHeight];
   const seen = ([px, py]: P) => px > 0 && px < W && py > 0 && py < H;
@@ -60,6 +64,8 @@ export function sendAgents(home: HTMLElement, cards: Element[], texts: Element[]
     ...cards.map((el, i) => ({ box: el.getBoundingClientRect(), badge: i })),
     ...texts.map((el) => ({ box: boxOf(el), badge: -1 })),
   ].filter(({ box }) => seen(mid(box)));
+  if (!targets.length) return canvas.remove();
+  const pieces = takeApart(home, targets.length);
   const far = Math.max(1, ...targets.map(({ box }) => Math.hypot(mid(box)[0] - x, mid(box)[1] - y)));
   const team = targets
     .map((target) => ({ ...target, to: mid(target.box), away: Math.hypot(mid(target.box)[0] - x, mid(target.box)[1] - y) / far }))
@@ -76,6 +82,8 @@ export function sendAgents(home: HTMLElement, cards: Element[], texts: Element[]
         back,
         home: Math.min(ALL_HOME, back + 600 + agent.away * 1000),
         checked: false,
+        landed: false,
+        place: pieces.places[i],
         crew: Array.from({ length: small ? 7 : 11 }, () => ({ late: rnd(20, 200), off: rnd(-55, 55), phase: rnd(0, 7), r: rnd(2, 4.5) })),
       };
     });
@@ -121,20 +129,15 @@ export function sendAgents(home: HTMLElement, cards: Element[], texts: Element[]
     line([[tx, cy + 1], [tx + size * 0.3, cy + size * 0.36], [tx + size * 0.85, cy - size * 0.32]]);
   };
 
-  // The badge is still flying its last pixels when they leave: it is measured again before the first is back, and once it hangs still.
-  let back: P = [x, y];
-  const again = [1700, ALL_HOME - 40];
+  type Agent = (typeof team)[number];
+  /** Where an agent is, `off` to the side of its path: from the place of its piece and back to it. */
+  const at = (a: Agent, now: number, off = 0) => {
+    const place: P = [x + a.place[0], y + a.place[1]];
+    return now < a.back ? fly(place, a.to, a.bow + off, smooth(a.leave, a.arrive, now)) : fly(a.to, place, a.bow + off, smooth(a.back, a.home, now));
+  };
 
   const draw = (ms: number) => {
-    if (ms > again[0]) {
-      again.shift();
-      card = home.getBoundingClientRect();
-      card.y += scrollY - scrolled;
-      back = mid(card);
-    }
     for (const a of team) {
-      const at = (now: number, off = 0) =>
-        now < a.back ? fly([x, y], a.to, a.bow + off, smooth(a.leave, a.arrive, now)) : fly(a.to, back, a.bow + off, smooth(a.back, a.home, now));
       const out = between(a.leave, a.leave + 110, a.home - 80, a.home, ms);
       if (ms > a.arrive && !a.checked) {
         a.checked = true;
@@ -146,14 +149,14 @@ export function sendAgents(home: HTMLElement, cards: Element[], texts: Element[]
       g.strokeStyle = signal;
       for (let k = 0; k < 9; k++) {
         g.globalAlpha = out * 0.6 * (1 - k / 9);
-        line([at(ms - k * 30), at(ms - (k + 1) * 30)]);
+        line([at(a, ms - k * 30), at(a, ms - (k + 1) * 30)]);
       }
       if (ms > a.arrive) corners(a.box, smooth(a.arrive, a.arrive + 160, ms), 1 - smooth(a.home - 100, a.home + 120, ms), a.badge < 0 ? 11 : 20);
       a.crew.forEach((c, k) => {
         const now = ms - c.late;
         // At work they circle what they check.
         const work = between(a.arrive, a.arrive + 110, a.back, a.back + 110, now);
-        const [px, py] = at(now, c.off);
+        const [px, py] = at(a, now, c.off);
         g.globalAlpha = between(a.leave, a.leave + 90, a.home - 60, a.home, now);
         g.fillStyle = k % 3 ? ink : signal;
         g.beginPath();
@@ -162,24 +165,37 @@ export function sendAgents(home: HTMLElement, cards: Element[], texts: Element[]
       });
     }
     // Over every crew, and off what they check so it can still be read.
-    for (const a of team) {
-      const [px, py] = ms < a.back ? fly([x, y], a.to, a.bow, smooth(a.leave, a.arrive, ms)) : fly(a.to, back, a.bow, smooth(a.back, a.home, ms));
+    const moves: Parameters<typeof pieces.carry>[0] = [];
+    team.forEach((a, piece) => {
+      const [px, py] = at(a, ms);
       const work = between(a.arrive - 60, a.arrive + 60, a.back, a.back + 160, ms);
       const out = between(a.leave, a.leave + 110, a.home - 80, a.home, ms);
       const size = a.badge < 0 ? 12 : 15;
-      if (out) tag(a.name, mix(px, a.badge < 0 ? Math.min(W - 40, a.box.right) : px, work), mix(py, a.box.top - size - 4, work), size, ms > a.arrive + 200, out);
-    }
+      const [tx, ty] = [mix(px, a.badge < 0 ? Math.min(W - 40, a.box.right) : px, work), mix(py, a.box.top - size - 4, work)];
+      if (out) tag(a.name, tx, ty, size, ms > a.arrive + 200, out);
+      if (a.landed) return;
+      // The piece rides on the tag.
+      const loose = between(a.leave, a.leave + 160, a.home - 200, a.home, ms);
+      moves.push({ piece, to: [tx - x, ty - size - pieces.half - y], loose });
+      if (ms < a.home) return;
+      a.landed = true;
+      pieces.land(piece);
+    });
+    pieces.carry(moves);
     const done = between(ALL_HOME - 40, ALL_HOME + 130, END - 150, END, ms);
     if (done) {
       corners(card, smooth(ALL_HOME - 40, ALL_HOME + 130, ms), done, 26);
-      tag("Shipped", back[0], card.top - 6, 19, true, done);
+      tag("Shipped", x, card.top - 6, 19, true, done);
     }
   };
 
   const start = performance.now();
   const frame = () => {
     const ms = performance.now() - start;
-    if (ms >= END) return canvas.remove();
+    if (ms >= END) {
+      pieces.restore(); // a tab that was hidden skips the landings
+      return canvas.remove();
+    }
     canvas.style.translate = `0 ${scrolled - scrollY}px`;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);

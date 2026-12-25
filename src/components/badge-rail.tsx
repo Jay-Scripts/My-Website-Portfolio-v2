@@ -109,13 +109,12 @@ export function BadgeRail({ jobs }: { jobs: Job[] }) {
     const badges = [...root.querySelectorAll<HTMLElement>("[data-badge]")];
     root.setAttribute("data-armed", "");
     const last = badges.at(-1)!;
-    let swarm = 0;
     const sendAfter = (landing: number) => {
       prepareThemeWave();
       const [home, ...cards] = [last, ...badges.slice(0, -1)].map((badge) => part(badge, ".badge-card"));
       const texts = root.closest("section")!.querySelectorAll("h2, h3, .badge-text > :last-child");
-      // A little early: the last pixels of the flight are slow.
-      swarm = window.setTimeout(() => sendAgents(home, cards, [...texts], (i) => sway(badges[i], i % 2 ? -11 : 11, 0)), landing - 110);
+      // A little early: the last pixels of the flight are slow. An animation, not a timer: it starts late when the flight does.
+      last.animate(null, landing - 110).onfinish = () => sendAgents(home, cards, [...texts], (i) => sway(badges[i], i % 2 ? -11 : 11, 0));
     };
     const seen = new IntersectionObserver(
       (entries) => {
@@ -140,7 +139,6 @@ export function BadgeRail({ jobs }: { jobs: Job[] }) {
     badges.forEach((badge) => seen.observe(badge));
     return () => {
       seen.disconnect();
-      clearTimeout(swarm);
       root.removeAttribute("data-armed");
       root.getAnimations({ subtree: true }).forEach((a) => a.cancel());
       badges.forEach((badge) => badge.removeAttribute("data-in"));
