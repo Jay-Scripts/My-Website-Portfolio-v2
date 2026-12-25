@@ -125,8 +125,8 @@ export default function Home() {
           <WorkReveal />
           {/* Stacked on phones, each step further in; side by side from lg, each step taller, all on the same ground. */}
           <div className="relative">
-            <ol className="lg:grid lg:grid-cols-7 lg:items-end">
-              <li data-step className="relative mb-10 lg:order-last lg:col-span-7 lg:mb-0">
+            <ol className="lg:grid lg:grid-cols-8 lg:items-end">
+              <li data-step className="relative mb-10 lg:order-last lg:col-span-8 lg:mb-0">
                 <article
                   data-stair="block"
                   className="grid origin-left gap-x-8 gap-y-2 bg-foreground p-5 text-background lg:grid-cols-[auto_1fr] lg:items-baseline lg:px-6"

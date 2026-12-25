@@ -452,7 +452,7 @@ export const certificates = [
 ];
 export type Certificate = (typeof certificates)[number];
 
-// The climb: what it all stands on, then what each project taught, in the order they were built.
+// The climb: what it all stands on, then what each project taught, in the order the owner chose.
 export const journey = {
   ground: {
     year: "2022",
@@ -460,6 +460,13 @@ export const journey = {
     text: "BS Information Technology, an IT support desk and a McDonald's counter, all begun in 2022 and carried together for four years. Everything I built stands on that.",
   },
   steps: [
+    {
+      year: "2025",
+      title: "Staying correct under pressure",
+      name: "GRC Queuing",
+      text: "Locked transactions, so two windows never call the same number.",
+      image: { src: coverSrc("grc-queue"), alt: "GRC Queuing cover: a brochure with the ticket kiosk and the now-serving display" },
+    },
     {
       year: "2024",
       title: "Getting a screen right",
@@ -476,13 +483,6 @@ export const journey = {
     },
     {
       year: "2025",
-      title: "Keeping screens in sync",
-      name: "Smart POS",
-      text: "The milk-tea counter became my capstone: five screens on one live order.",
-      image: { src: coverSrc("smart-pos"), alt: "Smart POS cover: a booklet with the kiosk menu, a barista ticket and the sales page" },
-    },
-    {
-      year: "2025",
       title: "Giving each role its own door",
       name: "Car Rental",
       text: "Customers, admins and agents share a booking, and each sees only their part.",
@@ -490,17 +490,24 @@ export const journey = {
     },
     {
       year: "2025",
-      title: "Staying correct under pressure",
-      name: "GRC Queuing",
-      text: "Locked transactions, so two windows never call the same number.",
-      image: { src: coverSrc("grc-queue"), alt: "GRC Queuing cover: a brochure with the ticket kiosk and the now-serving display" },
+      title: "Keeping screens in sync",
+      name: "Smart POS",
+      text: "The milk-tea counter became my capstone: five screens on one live order.",
+      image: { src: coverSrc("smart-pos"), alt: "Smart POS cover: a booklet with the kiosk menu, a barista ticket and the sales page" },
     },
     {
       year: "2026",
       title: "Earning trust with real data",
-      name: "BloodNetwork.net",
-      text: "Every route checks permissions and every change is logged, on web and mobile.",
+      name: "Blood Network",
+      text: "Every route checks permissions and every change is logged.",
       image: { src: coverSrc("bloodnetwork-web"), alt: "BloodNetwork cover: a brochure with the dashboard and blood inventory" },
+    },
+    {
+      year: "2026",
+      title: "Fitting it in one hand",
+      name: "Blood Network Mobile",
+      text: "The donor's side as a phone app: book a blood drive, answer the health questions, follow each donation.",
+      image: { src: coverSrc("bloodnetwork"), alt: "Donor App cover: three phones with badges, donations and a donor's profile" },
     },
     {
       year: "2026",
