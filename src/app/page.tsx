@@ -105,14 +105,6 @@ export default function Home() {
               </li>
             ))}
           </ol>
-          <a
-            href={site.github}
-            target="_blank"
-            rel="me noreferrer"
-            className="link-draw mt-8 inline-flex items-center gap-2 py-3 font-mono text-xs tracking-[0.15em] text-muted-foreground uppercase hover:text-foreground"
-          >
-            More on GitHub <ArrowUpRight aria-hidden className="size-4" />
-          </a>
         </section>
 
         <section

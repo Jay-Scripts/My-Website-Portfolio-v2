@@ -19,7 +19,6 @@ export const site = {
   facts: ["Shipping web & mobile apps since 2024", "95 public repositories", "Next.js · TypeScript · Supabase"],
   email: "corneliogatbontonjr21@gmail.com",
   resume: "/resume.pdf",
-  github: "https://github.com/Jay-Scripts",
   links: [
     { label: "GitHub", href: "https://github.com/Jay-Scripts" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/corneliogatbonton" },
