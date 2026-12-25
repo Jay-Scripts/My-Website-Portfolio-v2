@@ -1,15 +1,14 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
-import Image from "next/image";
-import { about, type Job } from "@/content";
+import { type Job } from "@/content";
 import { useStill } from "@/lib/use-still";
 import { cn } from "@/lib/utils";
 
 const sand = "bg-[color-mix(in_srgb,var(--foreground)_13%,var(--background))]";
 const blush = "bg-[color-mix(in_srgb,var(--signal)_40%,var(--background))]";
 const ink = "bg-foreground text-background";
-// Card and strap of each badge, in the order of the jobs. The last one also carries the photo.
+// Card and strap of each badge, in the order of the jobs.
 const looks = [
   [sand, "bg-foreground"],
   [blush, "bg-signal"],
@@ -36,7 +35,7 @@ function sway(badge: HTMLElement, deg: number, delay: number) {
 
 /**
  * One card in the middle turns over from the first role to the current one. At every new role the badge before it flies up
- * to its place on the rail; the last one, with the photo, is held a little longer.
+ * to its place on the rail; the last one is larger and held a little longer.
  */
 function promote(badges: HTMLElement[]) {
   const stage = badges[0].parentElement!.getBoundingClientRect();
@@ -47,7 +46,7 @@ function promote(badges: HTMLElement[]) {
     const { left, top, width, height } = cards[i];
     const x = stage.left + stage.width / 2 - left - width / 2;
     const y = stage.top + Math.min(stage.height, innerHeight * 0.7) / 2 + 20 - top - height / 2;
-    const middle = `perspective(1100px) translate(${x}px, ${y}px) scale(${last ? 1.12 : 260 / width})`;
+    const middle = `perspective(1100px) translate(${x}px, ${y}px) scale(${(last ? 330 : 260) / width})`;
     const [turn, hold, fly] = last ? [260, 900, 850] : [260, 150, 620];
     const duration = turn + hold + fly;
     const delay = i * 560;
@@ -147,14 +146,9 @@ export function BadgeRail({ jobs }: { jobs: Job[] }) {
                 <div aria-hidden className="hang flex origin-top flex-col items-center">
                   <span className={cn("strap origin-top", strap)} />
                   <span className="clip" />
-                  <div className={cn("badge-card", card, i > 3 && "py-10 xl:py-[clamp(1.6rem,6svh-0.9rem,3rem)]", last && "pt-6.5 pb-3.5 xl:pt-6.5 xl:pb-3")}>
-                    {last && (
-                      <span className="relative mb-2.5 block h-32 overflow-hidden rounded-sm xl:mx-auto xl:aspect-[1/1.05] xl:h-[clamp(6.5rem,60svh-15.3rem,22rem)] xl:max-w-full">
-                        <Image src={about.portrait} alt="" fill sizes="360px" className="origin-[50%_27%] scale-150 object-cover object-top" />
-                      </span>
-                    )}
-                    <span className={cn("block font-serif text-[1.65rem] leading-none italic", i > 3 && "text-3xl")}>Cornelio</span>
-                    <span className="mt-1.5 block text-sm leading-tight">{job.role}</span>
+                  <div className={cn("badge-card px-2.5 pt-6.5 pb-3.5", card, i > 3 && "py-10 xl:py-[clamp(1.6rem,6svh-0.9rem,3rem)]", last && "py-14 xl:py-[clamp(2.75rem,16svh-3rem,7rem)]")}>
+                    <span className={cn("block font-serif text-[1.65rem] leading-none italic", i > 3 && "text-3xl", last && "xl:text-[2.75rem]")}>Cornelio</span>
+                    <span className={cn("mt-1.5 block text-sm leading-tight", last && "xl:mt-3 xl:text-lg")}>{job.role}</span>
                   </div>
                 </div>
                 <div className="badge-text self-end pt-5 xl:pt-[clamp(0.5rem,3svh-0.6rem,1.4rem)]">
