@@ -34,7 +34,8 @@ motion, and one 2D-canvas scene in the hero (`cover-reel.tsx`, the project cover
 
 - Animate only `transform` and `opacity`. Never animate layout (width, height, top, margin).
 - Respect `prefers-reduced-motion`: `useReducedMotion()` in motion, `motion-safe:` in Tailwind.
-- The animated canvas stays in the hero only, loaded with `next/dynamic` (`ssr: false`), paused
+- The animated canvas stays in the hero only (one exception, chosen by the owner: `agent-swarm.ts`, 3 s when the
+  Software Engineer badge lands, then removed), loaded with `next/dynamic` (`ssr: false`), paused
   off-screen, drawn once under reduced motion. No new 3D scene or WebGL without asking.
 - No scroll-triggered fade-in on every block (it reads as a template and delays content).
 - A new dependency needs a reason a few lines of code can't cover.

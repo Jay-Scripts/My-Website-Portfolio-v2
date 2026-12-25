@@ -9,25 +9,31 @@ const MAP = 512;
 const WAVE_SPAN = 3.1;
 const SQUEEZE_SIZE = 1200;
 
-const smooth = (a: number, b: number, v: number) => {
+export const smooth = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
 const bell = (v: number, w: number) => Math.exp(-((v / w) ** 2));
 
-// A picture whose red and green say how far each pixel moves away from (+) or towards (-) the middle.
-function drawMap(pull: (d: number) => number) {
+/** How far the pixel at (x, y) moves right and down, all from -1 to 1. */
+type Bend = (x: number, y: number) => [number, number];
+/** Away from (+) or towards (-) the middle, by the distance to it. */
+const radial = (pull: (d: number) => number): Bend => (x, y) => {
+  const d = Math.hypot(x, y);
+  const k = pull(d) / d;
+  return [x * k, y * k];
+};
+
+// A picture whose red and green say how far each pixel moves.
+function drawMap(bend: Bend) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = MAP;
   const g = canvas.getContext("2d")!;
   const image = g.createImageData(MAP, MAP);
   const half = MAP / 2;
   for (let i = 0; i < MAP * MAP; i++) {
-    const x = (i % MAP) + 0.5 - half;
-    const y = Math.floor(i / MAP) + 0.5 - half;
-    const d = Math.hypot(x, y);
-    const k = (127 * pull(d / half)) / d;
-    image.data.set([128 + x * k, 128 + y * k, 128, 255], i * 4);
+    const [x, y] = bend(((i % MAP) + 0.5) / half - 1, (Math.floor(i / MAP) + 0.5) / half - 1);
+    image.data.set([128 + 127 * x, 128 + 127 * y, 128, 255], i * 4);
   }
   g.putImageData(image, 0, 0);
   return canvas.toDataURL();
@@ -41,30 +47,38 @@ const filter = (id: string, map: string) =>
     <feGaussianBlur stdDeviation="0"/>
   </filter>`;
 
-/** Draws the two bend filters once. Call before the switch (hover, focus) so their pictures are loaded in time. */
-export function prepareThemeWave() {
-  // Only Chromium takes SVG filters in backdrop-filter; other browsers get the wave without the bend.
-  if (!("userAgentData" in navigator) || document.getElementById("theme-squeeze")) return;
-  const squeeze = drawMap((r) => {
-    const d = (r * SQUEEZE_SIZE) / 2 / 90;
-    return d * Math.exp(1 - d);
-  });
-  const wave = drawMap((r) => {
-    const x = (r * WAVE_SPAN) / 2 - 1;
-    return -bell(x, 0.22) + bell(x + 0.38, 0.19) * 0.35 - bell(x + 0.72, 0.17) * 0.12;
-  });
+/** Draws a bend filter for each id, once. */
+export function addBends(bends: Record<string, Bend>) {
+  // Only Chromium takes SVG filters in backdrop-filter; other browsers get the effects without the bend.
+  if (!("userAgentData" in navigator) || document.getElementById(Object.keys(bends)[0])) return;
+  const filters = Object.entries(bends).map(([id, bend]) => filter(id, drawMap(bend)));
   document.body.insertAdjacentHTML(
     "beforeend",
-    `<svg aria-hidden="true" width="0" height="0" style="position:fixed">${filter("theme-squeeze", squeeze)}${filter("theme-bend", wave)}</svg>`
+    `<svg aria-hidden="true" width="0" height="0" style="position:fixed">${filters.join("")}</svg>`
   );
 }
 
-function bendTo(id: string, x: number, y: number, size: number, push: number) {
+/** Draws the two bend filters once. Call before the switch (hover, focus) so their pictures are loaded in time. */
+export const prepareThemeWave = () =>
+  addBends({
+    "theme-squeeze": radial((r) => {
+      const d = (r * SQUEEZE_SIZE) / 2 / 90;
+      return d * Math.exp(1 - d);
+    }),
+    "theme-bend": radial((r) => {
+      const x = (r * WAVE_SPAN) / 2 - 1;
+      return -bell(x, 0.22) + bell(x + 0.38, 0.19) * 0.35 - bell(x + 0.72, 0.17) * 0.12;
+    }),
+  });
+
+const around = (x: number, y: number, size: number) => ({ x: x - size / 2, y: y - size / 2, width: size, height: size });
+
+/** Lays a bend over `box` on the screen; it moves pixels by up to `push`. */
+export function bendTo(id: string, box: ReturnType<typeof around>, push: number) {
   const el = document.getElementById(id);
   if (!el) return;
   el.setAttribute("width", `${innerWidth}`);
   el.setAttribute("height", `${innerHeight}`);
-  const box = { x: x - size / 2, y: y - size / 2, width: size, height: size };
   Object.entries(box).forEach(([name, value]) => el.querySelector("feImage")!.setAttribute(name, `${value}`));
   el.querySelector("feDisplacementMap")!.setAttribute("scale", `${push * 2}`);
   // The bend moves whole pixels: a touch of blur, only while it moves them, hides the steps.
@@ -85,10 +99,10 @@ function at(ms: number, x: number, y: number) {
 function bend(ms: number, x: number, y: number, strength = 1) {
   const { squeeze, front } = at(ms, x, y);
   // Any harder and the screen edge next to the button shows a mirrored copy of the header.
-  bendTo("theme-squeeze", x, y, SQUEEZE_SIZE, 36 * squeeze * strength);
+  bendTo("theme-squeeze", around(x, y, SQUEEZE_SIZE), 36 * squeeze * strength);
   // Held well under the wave's own width (0.22 of its radius), or the page would fold over itself.
   const push = Math.min(90 / (1 + front / 2500), front * 0.17) * (1 - smooth(1100, END, ms));
-  bendTo("theme-bend", x, y, Math.max(1, front * WAVE_SPAN), push * strength);
+  bendTo("theme-bend", around(x, y, Math.max(1, front * WAVE_SPAN)), push * strength);
 }
 
 function glow(ms: number, x: number, y: number) {

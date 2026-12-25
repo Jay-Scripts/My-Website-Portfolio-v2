@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
+import { prepareAgents, sendAgents } from "@/components/agent-swarm";
 import { type Job } from "@/content";
 import { useStill } from "@/lib/use-still";
 import { cn } from "@/lib/utils";
@@ -36,12 +37,13 @@ function sway(badge: HTMLElement, deg: number, delay: number) {
 /**
  * One card in the middle turns over from the first role to the current one. At every new role the badge before it flies up
  * to its place on the rail; the last one is larger and held a little longer.
+ * Returns the ms until that one lands.
  */
 function promote(badges: HTMLElement[]) {
   const stage = badges[0].parentElement!.getBoundingClientRect();
   // Measured before anything moves.
   const cards = badges.map((badge) => part(badge, ".badge-card").getBoundingClientRect());
-  badges.forEach((badge, i) => {
+  const landings = badges.map((badge, i) => {
     const last = i === badges.length - 1;
     const { left, top, width, height } = cards[i];
     const x = stage.left + stage.width / 2 - left - width / 2;
@@ -72,10 +74,12 @@ function promote(badges: HTMLElement[]) {
     part(badge, ".clip").animate({ opacity: [0, 1] }, { duration: 120, delay: landed - 120, fill: "backwards" });
     part(badge, ".badge-text").animate({ opacity: [0, 1] }, { duration: 350, delay: landed - 150, fill: "backwards" });
     sway(badge, i % 2 ? -7 : 7, landed);
+    return landed;
   });
+  return landings.at(-1)!;
 }
 
-/** Stacked (phones), each badge turns over in its own place as the reader gets to it. */
+/** Stacked (phones), each badge turns over in its own place as the reader gets to it. Returns the ms until it lands. */
 function turnOver(badge: HTMLElement) {
   part(badge, ".badge-card").animate(
     [
@@ -86,11 +90,13 @@ function turnOver(badge: HTMLElement) {
     900
   );
   sway(badge, 6, 850);
+  return 850;
 }
 
 /**
  * Every job as the badge worn there, hung on one rail in order. The strap is as long as the job lasted. They are given out
- * once, when they reach the middle of the screen. One under the other below xl, side by side from there.
+ * once, when they reach the middle of the screen; the last one lands with a swarm of agents (agent-swarm.ts). One under the
+ * other below xl, side by side from there.
  */
 export function BadgeRail({ jobs }: { jobs: Job[] }) {
   const ref = useRef<HTMLOListElement>(null);
@@ -101,6 +107,15 @@ export function BadgeRail({ jobs }: { jobs: Job[] }) {
     const root = ref.current!;
     const badges = [...root.querySelectorAll<HTMLElement>("[data-badge]")];
     root.setAttribute("data-armed", "");
+    const last = badges.at(-1)!;
+    let swarm = 0;
+    const sendAfter = (landing: number) => {
+      prepareAgents();
+      const [home, ...cards] = [last, ...badges.slice(0, -1)].map((badge) => part(badge, ".badge-card"));
+      const texts = root.closest("section")!.querySelectorAll("h2, h3, .badge-text > :last-child");
+      // A little early: the last pixels of the flight are slow.
+      swarm = window.setTimeout(() => sendAgents(home, cards, [...texts], (i) => sway(badges[i], i % 2 ? -11 : 11, 0)), landing - 110);
+    };
     const seen = new IntersectionObserver(
       (entries) => {
         for (const { isIntersecting, target } of entries) {
@@ -110,10 +125,12 @@ export function BadgeRail({ jobs }: { jobs: Job[] }) {
             // The ones a narrower window has already shown stay where they are.
             const waiting = badges.filter((b) => !b.hasAttribute("data-in"));
             waiting.forEach((b) => b.setAttribute("data-in", ""));
-            promote(waiting);
+            const landing = promote(waiting);
+            if (waiting.includes(last)) sendAfter(landing);
           } else {
             badge.setAttribute("data-in", "");
-            turnOver(badge);
+            const landing = turnOver(badge);
+            if (badge === last) sendAfter(landing);
           }
         }
       },
@@ -122,6 +139,7 @@ export function BadgeRail({ jobs }: { jobs: Job[] }) {
     badges.forEach((badge) => seen.observe(badge));
     return () => {
       seen.disconnect();
+      clearTimeout(swarm);
       root.removeAttribute("data-armed");
       root.getAnimations({ subtree: true }).forEach((a) => a.cancel());
       badges.forEach((badge) => badge.removeAttribute("data-in"));
