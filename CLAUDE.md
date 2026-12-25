@@ -57,7 +57,7 @@ motion, and one 2D-canvas scene in the hero (`projector.tsx`, the slide projecto
 - Two themes, one set of tokens in `src/app/globals.css` (`:root` = light, `.dark` = dark).
   Use token classes (`bg-background`, `text-muted-foreground`, `text-signal`), never raw hex in
   components (the hero's projector and OG image are the only exceptions).
-  The hero is a dark room in both themes: `.room` holds its colours, and the header wears it while over the hero.
+  The hero is a room, a white wall in light and dark in dark: `.room` holds its colours, and the header wears it while over the hero.
 - Text contrast at least 4.5:1 in both themes. Check new colours before using them.
 - No purple/violet gradients, glassmorphism or emoji bullets.
 

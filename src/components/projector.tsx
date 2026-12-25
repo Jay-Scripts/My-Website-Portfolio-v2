@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { useTheme } from "next-themes";
 import { projects } from "@/content";
 import { loadCover, loadTray } from "./load-tray";
 
@@ -44,7 +45,8 @@ export default function Projector({
   onLamp: (on: boolean) => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const scene = useRef<{ set: (p: { turn: number; lit: boolean; animate: boolean; still: boolean }) => void }>(null);
+  const day = useTheme().resolvedTheme === "light";
+  const scene = useRef<{ set: (p: { turn: number; lit: boolean; animate: boolean; still: boolean; day: boolean }) => void }>(null);
 
   useEffect(() => {
     const canvas = ref.current!;
@@ -59,7 +61,7 @@ export default function Projector({
       phase: Math.random() * 6,
       speed: 0.01 + Math.random() * 0.025,
     }));
-    let now = { turn: 0, lit: true, animate: false, still: false };
+    let now = { turn: 0, lit: true, animate: false, still: false, day: false };
     let [W, H] = [0, 0];
     let floor: [Point, Point] = [[0, 0], [0, 0]]; // the picture's bottom corners
     let angle = 0;
@@ -99,9 +101,11 @@ export default function Projector({
       g.save();
       g.globalCompositeOperation = "lighter";
       const beam = g.createLinearGradient(...lens, lens[0], left[1]);
-      beam.addColorStop(0, `rgba(255,240,214,${0.42 * light})`);
-      beam.addColorStop(0.25, `rgba(255,240,214,${0.13 * light})`);
-      beam.addColorStop(1, `rgba(255,240,214,${0.05 * light})`);
+      // A white wall needs a whiter, stronger beam to show it.
+      const [ray, near, mid, far] = now.day ? ["255,255,250", 0.95, 0.7, 0.45] : ["255,240,214", 0.42, 0.13, 0.05];
+      beam.addColorStop(0, `rgba(${ray},${near * light})`);
+      beam.addColorStop(0.25, `rgba(${ray},${mid * light})`);
+      beam.addColorStop(1, `rgba(${ray},${far * light})`);
       g.fillStyle = beam;
       g.beginPath();
       g.moveTo(...lens);
@@ -143,7 +147,8 @@ export default function Projector({
       const mount = (slot: number) => {
         const a = facing(slot);
         const [A, B, C, D] = [at(R - M, a, 0), at(R, a, 0), at(R, a, M), at(R - M, a, M)];
-        const shade = 0.3 + 0.5 * Math.abs(Math.cos(a)) + 0.2 * Math.max(0, -Math.sin(a));
+        const dusk = 0.3 + 0.5 * Math.abs(Math.cos(a)) + 0.2 * Math.max(0, -Math.sin(a));
+        const shade = now.day ? mix(dusk, 1.06, 0.6) : dusk;
         g.beginPath();
         for (const p of [A, B, C, D]) g.lineTo(...p);
         g.closePath();
@@ -262,7 +267,7 @@ export default function Projector({
     };
   }, [picture, cover, onLamp]);
 
-  useEffect(() => scene.current?.set({ turn, lit, animate, still }), [turn, lit, animate, still]);
+  useEffect(() => scene.current?.set({ turn, lit, animate, still, day }), [turn, lit, animate, still, day]);
 
   return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 z-1 size-full" />;
 }

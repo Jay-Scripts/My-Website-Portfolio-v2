@@ -90,8 +90,17 @@
   color-scheme: dark;
 }
 
-/* The hero's dark room (hero.tsx), also worn by the header while it stands in it. The same in both themes. */
+/* The hero's room (hero.tsx), also worn by the header while it stands in it: a white wall by day, dark at night. */
 .room {
+  --background: #dededb;
+  --foreground: #15161a;
+  --signal: #ad3a0a;
+  --muted: #d6d6d3;
+  --muted-foreground: #43454b;
+  --border: rgb(21 22 26 / 16%);
+  --ring: #15161a;
+}
+.dark .room {
   --background: #15161a;
   --foreground: #f3f1ec;
   --signal: #ff5b1f;
@@ -99,7 +108,6 @@
   --muted-foreground: #d2d0ca;
   --border: rgb(243 241 236 / 16%);
   --ring: #f3f1ec;
-  color-scheme: dark;
 }
 
 @layer base {
@@ -278,11 +286,19 @@
   display: flex;
   flex-direction: column;
   min-height: 100svh;
+  padding: calc(var(--top) + var(--tall) + 3cqw) var(--gut) 23cqw;
+}
+/* The white name may lie over the picture; the black one would get lost there. */
+.dark .show {
   padding: calc(var(--top) + var(--tall) - 7cqw) var(--gut) 34cqw;
 }
 .show-glow {
   position: absolute;
   inset: 0;
+  /* By day the lamp only brightens the white wall; the project's colour stays in the picture's shadow. */
+  background: radial-gradient(var(--spot), #fff, transparent 80%);
+}
+.dark .show-glow {
   background:
     radial-gradient(var(--spot), color-mix(in oklab, var(--cast) 72%, transparent), transparent 72%),
     radial-gradient(60% 40% at 62% 108%, color-mix(in oklab, var(--cast) 60%, transparent), transparent 75%);
@@ -304,10 +320,15 @@
   border-radius: 1.6% / 2.2%;
   background: var(--cast);
   box-shadow:
-    0 0 120px 6px color-mix(in oklab, var(--cast) 70%, transparent),
-    0 0 26px rgb(255 244 224 / 35%);
+    0 2.5rem 4.5rem -1.5rem color-mix(in oklab, var(--cast) 45%, rgb(21 22 26 / 60%)),
+    0 0.25rem 1rem rgb(21 22 26 / 18%);
   transform: rotateX(-7deg);
   transform-origin: 50% 100%;
+}
+.dark .show-slide {
+  box-shadow:
+    0 0 120px 6px color-mix(in oklab, var(--cast) 70%, transparent),
+    0 0 26px rgb(255 244 224 / 35%);
 }
 .show-slide img {
   object-fit: cover;
@@ -321,6 +342,9 @@
   content: "";
   position: absolute;
   inset: 0;
+  background: radial-gradient(90% 95% at 50% 50%, rgb(255 240 214 / 10%), transparent 55%, rgb(0 0 0 / 14%));
+}
+.dark .show-slide::after {
   background: radial-gradient(90% 95% at 50% 50%, rgb(255 240 214 / 10%), transparent 55%, rgb(0 0 0 / 42%));
 }
 .show-name {
@@ -330,8 +354,10 @@
   font: 700 17cqw / 0.9 var(--font-name), sans-serif;
   letter-spacing: -0.055em;
   white-space: nowrap;
-  text-shadow: -0.05em -0.06em 0.14em rgb(0 0 0 / 42%);
   pointer-events: none;
+}
+.dark .show-name {
+  text-shadow: -0.05em -0.06em 0.14em rgb(0 0 0 / 42%);
 }
 .show-copy {
   position: relative;
@@ -343,7 +369,8 @@
   line-height: 1.42;
 }
 @media (min-width: 48rem) {
-  .show {
+  .show,
+  .dark .show {
     --gut: calc(max(0px, (100cqw - 88rem) / 2) + clamp(1.25rem, 4cqw, 3rem));
     /* On very wide screens the picture grows past the page's column. */
     --right: calc(var(--gut) - max(0px, (100cqw - 100rem) / 2));
@@ -372,9 +399,12 @@
   z-index: 30;
   width: 100%;
   height: 100svh;
-  background: #0b0b0d;
+  background: #dededb;
   pointer-events: none;
   animation: opening-late 0.4s 3s forwards;
+}
+.dark .opening {
+  background: #0b0b0d;
 }
 html:has(:target:not(#top)) .opening {
   display: none;

@@ -20,7 +20,7 @@ Version 1: [My-Website-Portfolio](https://github.com/Jay-Scripts/My-Website-Port
 
 ## What's inside
 
-- **Slide show hero.** A slide projector in a dark room shows one project at a time: the tray turns,
+- **Slide show hero.** A slide projector in a room (a white wall in light mode, dark in dark mode) shows one project at a time: the tray turns,
   the picture lands out of focus and sharpens, and the room takes its colour. Click, tap or swipe for the next one. On load, all the covers fill the screen
   and fly into the tray (`load-tray.ts`); any click, scroll or key skips that.
 - **Devtools inspector.** With a mouse, a crosshair shows coordinates and hovering a block

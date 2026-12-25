@@ -15,7 +15,7 @@ const TURN = 420; // how long the shutter is closed while the tray turns one slo
 const slideAt = (turn: number) => ((turn % projects.length) + projects.length) % projects.length;
 
 /**
- * A slide projector in a dark room, dark in both themes. The tray turns one slot, the shutter blinks, the next project
+ * A slide projector in a room: a white wall by day, dark at night. The tray turns one slot, the shutter blinks, the next project
  * lands out of focus and sharpens, and the room takes its colour. On load the covers fly into the tray (load-tray.ts).
  */
 export function Hero() {
@@ -118,7 +118,7 @@ export function Hero() {
           </h1>
 
           <div className="show-copy">
-            <p className="min-h-[4.3em] text-muted-foreground md:min-h-0">
+            <p className="min-h-[5.7em] text-muted-foreground md:min-h-0">
               <strong className="font-semibold text-foreground">{project.title}</strong>, <time>{project.year}</time>
               <br />
               {project.result}

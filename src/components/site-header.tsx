@@ -37,7 +37,7 @@ const sectionInView = () => {
   return nav.findLast(({ id }) => atEnd || document.getElementById(id)!.getBoundingClientRect().top <= innerHeight / 2);
 };
 
-/** The hero is a dark room in both themes: the header has no ground of its own at the top of it, and the room's colours until it leaves. */
+/** The hero is a room with its own colours: the header has no ground of its own at the top of it, and the room's colours until it leaves. */
 const surroundings = () =>
   document.getElementById("top")!.getBoundingClientRect().bottom < 32 ? "page" : scrollY > 8 ? "room" : "top";
 
