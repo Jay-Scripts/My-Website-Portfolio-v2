@@ -17,10 +17,10 @@ const part = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a
 const out = (x: number) => 1 - (1 - x) ** 3;
 const pop = (x: number) => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2; // a little past its size, then back
 
-/** A cover through Next's image optimizer, for a canvas. */
-export function loadCover(slug: string, width: 256 | 640) {
+/** A cover, for a canvas. */
+export function loadCover(slug: string) {
   const img = new Image();
-  img.src = `/_next/image?url=${encodeURIComponent(coverSrc(slug))}&w=${width}&q=75`;
+  img.src = coverSrc(slug);
   return img;
 }
 
@@ -45,7 +45,7 @@ export function loadTray(wall: HTMLCanvasElement, tray: HTMLCanvasElement, onLam
   const tiles = projects
     .slice(0, CELL.length)
     .map(({ slug, cover }, i) => ({
-      img: loadCover(slug, 640),
+      img: loadCover(slug),
       glow: cover.glow,
       col: CELL[i] % 3,
       row: Math.floor(CELL[i] / 3),

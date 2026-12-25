@@ -29,6 +29,7 @@ export const metadata: Metadata = {
     title,
     description: site.description,
     locale: "en_US",
+    images: [{ url: "og.png", width: 1200, height: 630, alt: title }],
   },
   twitter: { card: "summary_large_image", title, description: site.description },
   robots: { index: true, follow: true },

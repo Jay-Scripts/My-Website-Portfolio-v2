@@ -1,13 +1,16 @@
 // Every word on the site lives here, and the SEO metadata reads from it too.
 // Sources: résumé (public/resume.pdf), v1 site (cornelio-portfolio.vercel.app), github.com/Jay-Scripts.
 
+// GitHub Pages serves the site under /<repo>. next/link adds that by itself; images, videos and files don't.
+const asset = (path: string) => (process.env.NEXT_PUBLIC_BASE_PATH ?? "") + path;
+
 export const site = {
   name: "Cornelio A. Gatbonton Jr",
   // How the name breaks in the hero headline.
   nameLines: ["Cornelio A.", "Gatbonton Jr"],
   role: "Full-Stack Software Engineer",
   // Deployed address, no trailing slash. Canonical URL, sitemap and social cards use it.
-  url: "https://cornelio-portfolio.vercel.app",
+  url: "https://jay-scripts.github.io/My-Website-Portfolio-v2",
   location: "Manila, PH",
   year: "2026",
   // The hero's two sentences: the role on its own line, then what it means in practice.
@@ -19,7 +22,7 @@ export const site = {
   description:
     "Cornelio Gatbonton Jr, full-stack developer in Manila building responsive, user-friendly web and mobile apps with Next.js, React, TypeScript and Supabase.",
   email: "corneliogatbontonjr21@gmail.com",
-  resume: "/resume.pdf",
+  resume: asset("/resume.pdf"),
   links: [
     { label: "GitHub", href: "https://github.com/Jay-Scripts" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/corneliogatbonton" },
@@ -61,7 +64,7 @@ export type Cover = {
 };
 
 /** The cover picture in the hero's slide show and on the climb, drawn from the system's own screens by scripts/covers.mjs. */
-export const coverSrc = (slug: string) => `/projects/${slug}/cover.webp`;
+export const coverSrc = (slug: string) => asset(`/projects/${slug}/cover.webp`);
 
 export type Project = {
   slug: string;
@@ -82,7 +85,7 @@ export type Project = {
 // `phone: true` adds the "-mobile" capture of the same screen.
 const shots = (slug: string, items: (Omit<Module, "src" | "mobile"> & { phone?: boolean })[]): Module[] =>
   items.map(({ phone, ...m }, i) => {
-    const base = `/projects/${slug}/${slug}-${String(i + 1).padStart(2, "0")}`;
+    const base = asset(`/projects/${slug}/${slug}-${String(i + 1).padStart(2, "0")}`);
     return { ...m, src: `${base}.webp`, ...(phone && { mobile: `${base}-mobile.webp` }) };
   });
 
@@ -152,7 +155,7 @@ export const projects: Project[] = [
     stack: ["Expo React Native", "TypeScript", "Supabase", "PostgreSQL"],
     year: "2026",
     cover: { ground: "#4a0d12", accent: "#ff8a8a", device: "phone", frames: [2, 1, 4], glow: "#c3283c" },
-    video: "/videos/bloodnetwork.mp4",
+    video: asset("/videos/bloodnetwork.mp4"),
     gallery: shots("bloodnetwork", [
       { role: "Donor", title: "Sign in", text: "Donors sign in with email and password or with Google." },
       { role: "Donor", title: "Home", text: "Blood type, units donated and the next booked drive, with the one step to do before it." },
@@ -179,7 +182,7 @@ export const projects: Project[] = [
     stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS", "Chart.js"],
     year: "2025",
     cover: { ground: "#2a1b12", accent: "#f3c58f", device: "browser", frames: [18, 34, 0], glow: "#27a552" },
-    video: "/videos/smart-pos.mp4",
+    video: asset("/videos/smart-pos.mp4"),
     gallery: shots("smart-pos", [
       { role: "Manager", title: "Overview", text: "Daily sales, transactions and products sold, with the sales trend, payment methods, top sellers and order sources." },
       { role: "Manager", title: "Register staff", text: "A new staff member gets a name and one or more roles: Barista, Cashier or Manager." },
@@ -233,7 +236,7 @@ export const projects: Project[] = [
     stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS", "PHPMailer", "Dompdf"],
     year: "2025",
     cover: { ground: "#13212b", accent: "#f2996b", device: "browser", frames: [0, 3, 14], glow: "#b9604e" },
-    video: "/videos/car-rental.mp4",
+    video: asset("/videos/car-rental.mp4"),
     gallery: shots("car-rental", [
       { role: "Customer", title: "Landing page", text: "The public site where customers learn about the service and start a booking." },
       { role: "Customer", title: "Create account", text: "Sign-up takes contact details, a birthdate and an uploaded ID, and the account waits for an admin to approve it." },
@@ -374,7 +377,7 @@ export const projects: Project[] = [
 
 export const about = {
   text: "I'm a full-stack developer from Manila. I build the whole feature: the schema, the API, and an interface that works as well on a budget phone as on a wide monitor. Four years at a support desk is why I design screens that don't need one.",
-  portrait: "/portrait.webp",
+  portrait: asset("/portrait.webp"),
   stackTitle: "The stack I keep reaching for",
   stack: [
     // Only what a shipped project uses (see each project's `stack`).
@@ -508,7 +511,7 @@ export const certificates = [
   { label: "Chicken McDo master", title: "Station Champion: Chicken McDo Master", issuer: "McDonald's (Golden Arches)", date: "Jun 2025", file: "/certificates/mcdo-chicken-mcdo-master.webp", width: 1228, height: 1600 },
   { label: "Service sunshine", title: "Station Champion: Service Sunshine", issuer: "McDonald's (Golden Arches)", date: "Sep 2023", file: "/certificates/mcdo-service-sunshine.webp", width: 1262, height: 1600 },
   { label: "CSS", title: "Learn CSS for Beginners", issuer: "Udemy, YouAccel Training", date: "Apr 2026", file: "/certificates/udemy-css.webp", width: 1600, height: 1190 },
-];
+].map((c) => ({ ...c, file: asset(c.file) }));
 export type Certificate = (typeof certificates)[number];
 
 // The climb: what it all stands on, then what each project taught, in the order the owner chose.

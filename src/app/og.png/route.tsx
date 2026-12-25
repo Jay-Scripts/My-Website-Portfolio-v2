@@ -2,12 +2,10 @@ import { ImageResponse } from "next/og";
 import { logoGaps, logoStroke } from "@/components/logo";
 import { site } from "@/content";
 
-// The card shown when your link is shared on LinkedIn, Slack, X, etc.
-export const alt = `${site.name} — ${site.role}`;
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+// The card shown when your link is shared. A route named og.png so GitHub Pages serves it as a PNG.
+export const dynamic = "force-static"; // written to a file at build time (static export)
 
-export default function OpengraphImage() {
+export function GET() {
   return new ImageResponse(
     (
       <div
@@ -37,6 +35,6 @@ export default function OpengraphImage() {
         <div style={{ width: 160, height: 10, background: "#ff5b1f", marginTop: 48 }} />
       </div>
     ),
-    size
+    { width: 1200, height: 630 }
   );
 }

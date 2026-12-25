@@ -74,7 +74,7 @@ export default function Projector({
     const opening = loadTray(cover.current!, canvas, onLamp);
 
     const slides = projects.map(({ slug }) => {
-      const img = loadCover(slug, 256);
+      const img = loadCover(slug);
       img.onload = () => !raf && draw(0);
       return img;
     });
