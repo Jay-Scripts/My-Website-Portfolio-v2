@@ -23,9 +23,75 @@ const looks = [
 const month = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 const When = ({ at }: { at: string }) => <time dateTime={at}>{month.format(new Date(at))}</time>;
 
+const part = (badge: Element, name: string) => badge.querySelector<HTMLElement>(name)!;
+const wide = () => matchMedia("(min-width: 80rem)").matches; // Tailwind's xl: the badges hang side by side
+
+/** The badge has landed at `delay`: it swings out, each time less, then answers the pointer. */
+function sway(badge: HTMLElement, deg: number, delay: number) {
+  part(badge, ".hang").animate(
+    [0, 1, -0.62, 0.38, -0.24, 0.15, -0.09, 0].map((k) => ({ transform: `rotate(${deg * k}deg)`, easing: "ease-in-out" })),
+    { duration: 1700, delay }
+  ).onfinish = () => badge.setAttribute("data-set", "");
+}
+
 /**
- * Every job as the badge worn there, hung on one rail in order. The strap is as long as the job lasted. Each badge drops
- * in and swings once, when it reaches the middle of the screen. One under the other below xl, side by side from there.
+ * One card in the middle turns over from the first role to the current one. At every new role the badge before it flies up
+ * to its place on the rail; the last one, with the photo, is held a little longer.
+ */
+function promote(badges: HTMLElement[]) {
+  const stage = badges[0].parentElement!.getBoundingClientRect();
+  // Measured before anything moves.
+  const cards = badges.map((badge) => part(badge, ".badge-card").getBoundingClientRect());
+  badges.forEach((badge, i) => {
+    const last = i === badges.length - 1;
+    const { left, top, width, height } = cards[i];
+    const x = stage.left + stage.width / 2 - left - width / 2;
+    const y = stage.top + Math.min(stage.height, innerHeight * 0.7) / 2 + 20 - top - height / 2;
+    const middle = `perspective(1100px) translate(${x}px, ${y}px) scale(${last ? 1.12 : 260 / width})`;
+    const [turn, hold, fly] = last ? [260, 900, 850] : [260, 150, 620];
+    const duration = turn + hold + fly;
+    const delay = i * 560;
+    const landed = delay + duration;
+    const card = part(badge, ".badge-card");
+
+    // The newest card is on top, and in front of the rail.
+    badge.animate({ zIndex: [30 + i, 30 + i] }, { duration: landed, fill: "backwards" });
+    card.animate({ opacity: [0, 0] }, { duration: delay });
+    card.animate(
+      [
+        { transform: `${middle} rotateX(${i ? -90 : 0}deg)`, opacity: i ? 1 : 0, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+        { transform: `${middle} rotateX(0deg)`, opacity: 1, offset: turn / duration },
+        { transform: `${middle} rotateX(0deg)`, offset: (turn + hold) / duration, easing: "cubic-bezier(0.6, 0, 0.2, 1)" },
+        { transform: "perspective(1100px) translate(0px, 0px) scale(1) rotateX(0deg)" },
+      ],
+      { duration, delay }
+    );
+    part(badge, ".strap").animate(
+      { transform: ["scaleY(0)", "none"] },
+      { duration: 380, delay: landed - 380, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" }
+    );
+    part(badge, ".clip").animate({ opacity: [0, 1] }, { duration: 120, delay: landed - 120, fill: "backwards" });
+    part(badge, ".badge-text").animate({ opacity: [0, 1] }, { duration: 350, delay: landed - 150, fill: "backwards" });
+    sway(badge, i % 2 ? -7 : 7, landed);
+  });
+}
+
+/** Stacked (phones), each badge turns over in its own place as the reader gets to it. */
+function turnOver(badge: HTMLElement) {
+  part(badge, ".badge-card").animate(
+    [
+      { transform: "perspective(800px) scale(1.1) rotateX(-90deg)", easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+      { transform: "perspective(800px) scale(1.1) rotateX(0deg)", offset: 0.55, easing: "cubic-bezier(0.6, 0, 0.2, 1)" },
+      { transform: "perspective(800px) scale(1) rotateX(0deg)" },
+    ],
+    900
+  );
+  sway(badge, 6, 850);
+}
+
+/**
+ * Every job as the badge worn there, hung on one rail in order. The strap is as long as the job lasted. They are given out
+ * once, when they reach the middle of the screen. One under the other below xl, side by side from there.
  */
 export function BadgeRail({ jobs }: { jobs: Job[] }) {
   const ref = useRef<HTMLOListElement>(null);
@@ -34,21 +100,32 @@ export function BadgeRail({ jobs }: { jobs: Job[] }) {
   useEffect(() => {
     if (still) return;
     const root = ref.current!;
+    const badges = [...root.querySelectorAll<HTMLElement>("[data-badge]")];
     root.setAttribute("data-armed", "");
     const seen = new IntersectionObserver(
       (entries) => {
         for (const { isIntersecting, target } of entries) {
-          if (!isIntersecting) continue;
-          seen.unobserve(target);
-          target.setAttribute("data-in", "");
+          const badge = target as HTMLElement;
+          if (!isIntersecting || badge.hasAttribute("data-in")) continue;
+          if (wide()) {
+            // The ones a narrower window has already shown stay where they are.
+            const waiting = badges.filter((b) => !b.hasAttribute("data-in"));
+            waiting.forEach((b) => b.setAttribute("data-in", ""));
+            promote(waiting);
+          } else {
+            badge.setAttribute("data-in", "");
+            turnOver(badge);
+          }
         }
       },
       { rootMargin: "0px 0px -50% 0px" }
     );
-    root.querySelectorAll("[data-badge]").forEach((badge) => seen.observe(badge));
+    badges.forEach((badge) => seen.observe(badge));
     return () => {
       seen.disconnect();
       root.removeAttribute("data-armed");
+      root.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      badges.forEach((badge) => badge.removeAttribute("data-in"));
     };
   }, [still]);
 
@@ -63,12 +140,12 @@ export function BadgeRail({ jobs }: { jobs: Job[] }) {
             <li
               key={job.from + job.company}
               data-badge
-              style={{ "--i": i, "--months": job.months, zIndex: jobs.length - i } as CSSProperties}
+              style={{ "--months": job.months, zIndex: jobs.length - i } as CSSProperties}
               className="badge relative min-w-0"
             >
               <article className="grid grid-cols-[8.75rem_minmax(0,1fr)] gap-x-5 xl:block">
                 <div aria-hidden className="hang flex origin-top flex-col items-center">
-                  <span className={cn("strap", strap)} />
+                  <span className={cn("strap origin-top", strap)} />
                   <span className="clip" />
                   <div className={cn("badge-card", card, i > 3 && "py-10 xl:py-[clamp(1.6rem,6svh-0.9rem,3rem)]", last && "pt-6.5 pb-3.5 xl:pt-6.5 xl:pb-3")}>
                     {last && (
@@ -80,7 +157,7 @@ export function BadgeRail({ jobs }: { jobs: Job[] }) {
                     <span className="mt-1.5 block text-sm leading-tight">{job.role}</span>
                   </div>
                 </div>
-                <div className="self-end pt-5 xl:pt-[clamp(0.5rem,3svh-0.6rem,1.4rem)]">
+                <div className="badge-text self-end pt-5 xl:pt-[clamp(0.5rem,3svh-0.6rem,1.4rem)]">
                   <h3 className="text-lg leading-tight font-semibold tracking-[-0.01em]">
                     <span className="sr-only">{job.role}, </span>
                     {job.company}

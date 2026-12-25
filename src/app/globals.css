@@ -422,7 +422,6 @@
 /* Experience as badges on a rail (badge-rail.tsx). */
 .badge {
   --pull: 1.6px; /* strap per month of the job */
-  --drop: -170px;
 }
 .strap {
   flex: 1 0 calc(24px + var(--months) * var(--pull)); /* on phones it also reaches the badge above */
@@ -463,39 +462,22 @@
   /* The whole section is one screen: the straps take up what a taller window leaves. */
   .badge {
     --pull: clamp(1.6px, 1.5svh - 6.7px, 9px);
-    --drop: -100svh;
-    --wait: calc(var(--i) * 110ms);
   }
 }
-/* `rotate`, not an animation: that would replace the drop and play it again when the pointer leaves. */
+/* Only once a badge hangs still (badge-rail.tsx), so the pointer cannot tilt one in flight. */
 .hang {
   transition: rotate 0.7s cubic-bezier(0.3, 2.4, 0.5, 1);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .badge:hover .hang {
+  .badge[data-set]:hover .hang {
     rotate: 4deg;
   }
 }
 [data-armed] [data-badge]:not([data-in]) .hang {
   opacity: 0;
 }
-[data-armed] [data-badge][data-in] .hang {
-  animation: badge-swing 2.2s ease-in-out var(--wait, 0ms) backwards;
-}
-@keyframes badge-swing {
-  0% {
-    transform: translateY(var(--drop)) rotate(16deg);
-  }
-  22% {
-    transform: rotate(12deg);
-  }
-  42% {
-    transform: rotate(-8deg);
-  }
-  60% {
-    transform: rotate(5deg);
-  }
-  78% {
-    transform: rotate(-2.5deg);
+@media (min-width: 80rem) {
+  [data-armed] [data-badge]:not([data-in]) .badge-text {
+    opacity: 0;
   }
 }
