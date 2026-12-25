@@ -70,7 +70,7 @@ export function ProjectGallery({
           if (e.key === "ArrowLeft") go(index - 1);
         }}
       >
-        <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b px-4 py-3 pr-14 sm:px-6">
+        <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b py-3 pr-16 pl-4 sm:pl-6">
           <div className="mr-auto">
             <DialogTitle className="text-lg font-semibold tracking-[-0.02em]">{project.title}</DialogTitle>
             <DialogDescription className="font-mono text-[11px] tracking-[0.15em] uppercase">
