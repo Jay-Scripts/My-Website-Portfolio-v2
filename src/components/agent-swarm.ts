@@ -1,6 +1,6 @@
 import { playShockwave, smooth } from "@/components/theme-wave";
 
-// The Software Engineer badge lands (badge-rail.tsx) with the theme switch's wave, and on it sends out a swarm of agents. Each
+// The Software Engineer badge lands (badge-rail.tsx) and warps the page, and on that wave sends out a swarm of agents. Each
 // checks one thing on the screen, ticks it off and reports back. Drawn on a canvas that is gone when they are home; the page
 // under it still scrolls and clicks.
 
@@ -40,7 +40,7 @@ export function sendAgents(home: HTMLElement, cards: Element[], texts: Element[]
   const seen = ([px, py]: P) => px > 0 && px < W && py > 0 && py < H;
   // The reader has scrolled on.
   if (!card.width || !seen([x, y])) return;
-  playShockwave(home, 1);
+  playShockwave(home, 1, false);
 
   const canvas = document.createElement("canvas");
   canvas.ariaHidden = "true";
