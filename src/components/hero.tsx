@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 // The projector only loads in the browser, after the text is on screen.
 const Projector = dynamic(() => import("./projector"), { ssr: false });
 
-const STAY = 4000; // how long a slide is shown, in ms
+const EVERY = 2000; // a new project this often, in ms, the shutter included
 const TURN = 420; // how long the shutter is closed while the tray turns one slot
 const slideAt = (turn: number) => ((turn % projects.length) + projects.length) % projects.length;
 
@@ -45,7 +45,7 @@ export function Hero() {
       return () => clearTimeout(land);
     }
     if (still || held || !onScreen) return;
-    const next = setTimeout(() => setTray((t) => ({ ...t, turn: t.turn + 1 })), STAY);
+    const next = setTimeout(() => setTray((t) => ({ ...t, turn: t.turn + 1 })), EVERY - TURN);
     return () => clearTimeout(next);
   }, [lit, landed, still, held, onScreen]);
 
