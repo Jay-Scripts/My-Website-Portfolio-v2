@@ -426,7 +426,6 @@ const jobs: { role: string; company: string; from: string; to?: string; text: st
     role: "Software Engineer",
     company: "Little Ark Foundation",
     from: "2026-04",
-    to: "2026-10",
     text: "Website rebuild, plus BloodNetwork on web and mobile.",
     better: "Intern to engineer.",
   },
@@ -469,13 +468,6 @@ export const journey = {
   },
   steps: [
     {
-      year: "2025",
-      title: "Staying correct under pressure",
-      name: "GRC Queuing",
-      text: "Locked transactions, so two windows never call the same number.",
-      image: { src: coverSrc("grc-queue"), alt: "GRC Queuing cover: a brochure with the ticket kiosk and the now-serving display" },
-    },
-    {
       year: "2024",
       title: "Getting a screen right",
       name: "Big Brew POS",
@@ -488,6 +480,13 @@ export const journey = {
       name: "TSIS Enrollment",
       text: "Forms, document uploads and a registrar's approval. My first freelance build.",
       image: { src: coverSrc("tsis-enrollment"), alt: "TSIS Enrollment cover: an enrollment certificate and a student's QR status" },
+    },
+    {
+      year: "2025",
+      title: "Staying correct under pressure",
+      name: "GRC Queuing",
+      text: "Locked transactions, so two windows never call the same number.",
+      image: { src: coverSrc("grc-queue"), alt: "GRC Queuing cover: a brochure with the ticket kiosk and the now-serving display" },
     },
     {
       year: "2025",
