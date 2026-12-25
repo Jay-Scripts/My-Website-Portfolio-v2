@@ -8,16 +8,16 @@ import { useTheme } from "next-themes";
 import { ArrowDownRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { projects, site } from "@/content";
+import { site } from "@/content";
 
 // The cover reel only loads in the browser, after the text is on screen.
 const CoverReel = dynamic(() => import("./cover-reel"), { ssr: false });
 
 const ease = [0.2, 0.7, 0.2, 1] as const;
 
-// The reel plays its full-screen intro first; the text starts as the last project lands,
-// 0.9 s before LAND = COLLAPSE (2.1) + BEAT (0.85) × projects in cover-reel.tsx, so it grows with each new project.
-const INTRO = Math.min(2.1 + 0.85 * projects.length, 5) - 0.9;
+// The reel plays its full-screen intro first; the text starts as the last two covers land,
+// 0.9 s before the end of the intro's 3 s (SPEED in cover-reel.tsx).
+const INTRO = 3 - 0.9;
 
 // Then the text builds: the name decodes letter by letter, then the tagline, actions and facts follow.
 const T = {
