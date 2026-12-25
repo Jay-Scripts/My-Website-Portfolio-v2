@@ -468,7 +468,7 @@
   transform-origin: 50% -26px;
   transition: transform 0.9s cubic-bezier(0.3, 2.6, 0.5, 1);
 }
-:is(button:hover, button:focus-visible) > .frame {
+:is(button:hover, button:focus-visible, button[data-empty]) > .frame {
   transform: none;
 }
 /* The wire it hangs from. */
@@ -498,6 +498,23 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(115deg, transparent 28%, rgb(255 255 255 / 42%) 28% 40%, transparent 40% 45%, rgb(255 255 255 / 26%) 45% 49%, transparent 49%);
+  transition: opacity 0.5s;
+}
+/* Its glass is broken and the scan is out (glass-break.ts). */
+[data-empty] .mat img {
+  visibility: hidden;
+}
+[data-empty] .mat::after {
+  opacity: 0;
+}
+.shard {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  stroke-linejoin: round;
 }
 @media (min-width: 64rem) {
   /* One screen: --u is 1/150 of the wall's width, small enough that the tallest column fits under the heading. */

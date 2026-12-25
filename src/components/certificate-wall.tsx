@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { XIcon } from "lucide-react";
+import { breakGlass } from "@/components/glass-break";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogDescription, DialogPortal, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { type Certificate } from "@/content";
 import { useStill } from "@/lib/use-still";
 
@@ -20,35 +22,100 @@ const columns: [number, ...string[]][] = [
 ];
 const tilts = [-1.4, 0.9, -0.6, 1.6, -1, 0.5, 1.2];
 
-/** The scan as large as the window allows: its width follows the height left under the title. */
-function Scan({ cert }: { cert: Certificate }) {
+/**
+ * One certificate behind glass. A click breaks the glass and the scan comes out over the whole screen, as large as the
+ * window allows; any click there, or Escape, puts it back (glass-break.ts). Under reduced motion it is simply there.
+ */
+function Framed({ cert, frame }: { cert: Certificate; frame: string }) {
+  const [open, setOpen] = useState(false);
+  const still = useStill();
+  const button = useRef<HTMLButtonElement>(null);
+  const hit = useRef<[number, number] | null>(null);
+  const glass = useRef<ReturnType<typeof breakGlass> | null>(null);
+
+  const shown = useCallback(
+    (popup: HTMLDivElement | null) => {
+      if (!popup || still) return;
+      const broken = breakGlass(button.current!, popup, hit.current);
+      glass.current = broken;
+      return () => {
+        broken.stop();
+        glass.current = null;
+      };
+    },
+    [still]
+  );
+  const close = () => (glass.current ? glass.current.mend(() => setOpen(false)) : setOpen(false));
+
   return (
-    <DialogContent
-      showCloseButton={false}
-      data-lenis-prevent
-      style={{ "--ratio": cert.width / cert.height } as CSSProperties}
-      className="max-h-[calc(100svh-1rem)] w-[min(100%-1rem,max(18rem,(100svh-9rem)*var(--ratio)+2rem),64rem)] max-w-none overflow-y-auto sm:max-w-none"
+    <Dialog
+      open={open}
+      onOpenChange={(next, { event }) => {
+        if (!next) return close();
+        // A click from the keyboard has no place on the screen.
+        hit.current = event instanceof MouseEvent && event.detail ? [event.clientX, event.clientY] : null;
+        setOpen(true);
+      }}
     >
-      <header className="pr-10">
-        <DialogTitle className="font-serif text-2xl leading-tight font-normal text-balance italic">{cert.title}</DialogTitle>
-        <DialogDescription className="mt-1 text-base text-balance">
-          {cert.issuer}, {cert.date}
-        </DialogDescription>
-      </header>
-      <Image
-        src={cert.file}
-        alt={`Scan of the certificate: ${cert.title}`}
-        width={cert.width}
-        height={cert.height}
-        sizes="(min-width: 64rem) 62rem, 100vw"
-        loading="eager"
-        className="h-auto w-full bg-muted"
-      />
-      <DialogClose render={<Button variant="ghost" size="icon" className="absolute top-2 right-2 size-11" />}>
-        <XIcon aria-hidden />
-        <span className="sr-only">Close</span>
-      </DialogClose>
-    </DialogContent>
+      <DialogTrigger ref={button} className="block w-full">
+        <span className="frame" data-frame={frame}>
+          <span className="mat">
+            <Image
+              src={cert.file}
+              alt={`Certificate: ${cert.title}, ${cert.issuer}, ${cert.date}`}
+              width={cert.width}
+              height={cert.height}
+              sizes="(min-width: 64rem) 17vw, 45vw"
+              className="h-auto w-full"
+            />
+          </span>
+        </span>
+        <span className="mt-2.5 block text-center font-serif text-[0.95rem] leading-[1.15] text-balance italic lg:mt-1.5">
+          {cert.label}
+        </span>
+      </DialogTrigger>
+      <DialogPortal>
+        {/* Night in both themes: the glass only shows on a dark ground. */}
+        <DialogPrimitive.Popup
+          ref={shown}
+          data-lenis-prevent
+          onClick={close}
+          style={{ "--ratio": cert.width / cert.height } as CSSProperties}
+          className="dark fixed inset-0 z-50 flex overflow-x-clip overflow-y-auto p-4 text-foreground outline-none"
+        >
+          <div
+            data-glass="ground"
+            className="fixed inset-0 bg-[radial-gradient(ellipse_at_50%_42%,var(--accent),var(--background)_72%)]"
+          />
+          <div className="m-auto flex w-[min(100%,max(18rem,(100svh-14rem)*var(--ratio)),70rem)] flex-col items-center gap-5 md:w-[min(100%-8rem,max(18rem,(100svh-12rem)*var(--ratio)),70rem)]">
+            <div data-glass="scan" className="relative w-full">
+              <Image
+                src={cert.file}
+                alt={`Scan of the certificate: ${cert.title}`}
+                width={cert.width}
+                height={cert.height}
+                sizes="(min-width: 80rem) 70rem, 100vw"
+                loading="eager"
+                className="h-auto w-full"
+              />
+            </div>
+            <div aria-hidden data-glass="shards" className="pointer-events-none fixed inset-0 overflow-hidden perspective-[1900px]" />
+            <div data-glass="words" className="text-center">
+              <DialogTitle className="relative font-serif text-[clamp(1.35rem,2.4vw,2rem)] leading-tight font-normal text-balance italic">
+                {cert.title}
+              </DialogTitle>
+              <DialogDescription className="relative mt-1 text-base text-balance text-foreground">
+                {cert.issuer}, {cert.date}
+              </DialogDescription>
+              <DialogClose render={<Button variant="ghost" size="icon" className="fixed top-2 right-2 size-11 bg-foreground/15" />}>
+                <XIcon aria-hidden />
+                <span className="sr-only">Close</span>
+              </DialogClose>
+            </div>
+          </div>
+        </DialogPrimitive.Popup>
+      </DialogPortal>
+    </Dialog>
   );
 }
 
@@ -132,7 +199,7 @@ function plan(root: HTMLElement, frames: HTMLLIElement[]) {
 /**
  * Every certificate framed on one wall in window light, each a little crooked. One orange line draws them, once, in one
  * go on desktop, when the wall reaches the middle of the screen; on phones frame by frame as they come into view, the ball
- * waiting in between. A frame opens its scan in a dialog.
+ * waiting in between. A click on a frame breaks its glass.
  */
 export function CertificateWall({ certificates }: { certificates: Certificate[] }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -223,26 +290,7 @@ export function CertificateWall({ certificates }: { certificates: Certificate[] 
               const i = starts[c] + f;
               return (
                 <li key={cert.file} style={{ "--tilt": `${tilts[i % tilts.length]}deg` } as CSSProperties}>
-                  <Dialog>
-                    <DialogTrigger className="block w-full">
-                      <span className="frame" data-frame={frames[f]}>
-                        <span className="mat">
-                          <Image
-                            src={cert.file}
-                            alt={`Certificate: ${cert.title}, ${cert.issuer}, ${cert.date}`}
-                            width={cert.width}
-                            height={cert.height}
-                            sizes="(min-width: 64rem) 17vw, 45vw"
-                            className="h-auto w-full"
-                          />
-                        </span>
-                      </span>
-                      <span className="mt-2.5 block text-center font-serif text-[0.95rem] leading-[1.15] text-balance italic lg:mt-1.5">
-                        {cert.label}
-                      </span>
-                    </DialogTrigger>
-                    <Scan cert={cert} />
-                  </Dialog>
+                  <Framed cert={cert} frame={frames[f]} />
                 </li>
               );
             })}
