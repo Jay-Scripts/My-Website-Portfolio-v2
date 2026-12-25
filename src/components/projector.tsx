@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { coverSrc, projects } from "@/content";
+import { projects } from "@/content";
+import { loadCover, loadTray } from "./load-tray";
 
 // The projector in the hero, drawn on a 2D canvas: a round slide tray at the bottom of the room, its lamp, and the beam
 // with dust in it. Raw colours are allowed here (scene exception).
@@ -25,6 +26,8 @@ export default function Projector({
   animate,
   still,
   picture,
+  opening: cover,
+  onLamp,
 }: {
   /** How many slots the tray has turned since the page loaded. */
   turn: number;
@@ -35,6 +38,10 @@ export default function Projector({
   still: boolean;
   /** The picture on the wall, which the beam reaches for. */
   picture: RefObject<HTMLElement | null>;
+  /** The dark cover over the whole screen, which the opening plays on. */
+  opening: RefObject<HTMLCanvasElement | null>;
+  /** The opening switches the lamp off while it loads the tray, and on when it is done. Must be stable. */
+  onLamp: (on: boolean) => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const scene = useRef<{ set: (p: { turn: number; lit: boolean; animate: boolean; still: boolean }) => void }>(null);
@@ -62,10 +69,10 @@ export default function Projector({
     let time = 0;
     let last = 0;
     let raf = 0;
+    const opening = loadTray(cover.current!, canvas, onLamp);
 
     const slides = projects.map(({ slug }) => {
-      const img = new window.Image();
-      img.src = `/_next/image?url=${encodeURIComponent(coverSrc(slug))}&w=256&q=75`;
+      const img = loadCover(slug, 256);
       img.onload = () => !raf && draw(0);
       return img;
     });
@@ -130,7 +137,7 @@ export default function Projector({
         for (let j = 0; j <= 60; j++) g.lineTo(...at(r, mix(a0, a1, j / 60), y));
       };
       const M = R * 0.265; // a mount's side
-      const facing = (slot: number) => angle + slot * STEP - Math.PI / 2;
+      const facing = (slot: number) => angle + (opening?.spin ?? 0) + slot * STEP - Math.PI / 2;
 
       // A card mount standing in its slot, with its slide in the window.
       const mount = (slot: number) => {
@@ -201,6 +208,8 @@ export default function Projector({
       g.strokeStyle = "rgba(255,255,255,.26)";
       g.lineWidth = 1.3;
       g.stroke();
+
+      if (dt && opening && !opening.done) opening.frame(dt, at(R - M / 2, 1.37, M / 2), M);
     };
 
     const loop = (t: number) => {
@@ -239,15 +248,19 @@ export default function Projector({
         if (next.animate) {
           last = performance.now();
           raf = requestAnimationFrame(loop);
-        } else draw(0);
+        } else {
+          opening?.skip();
+          draw(0);
+        }
       },
     };
     return () => {
       cancelAnimationFrame(raf);
+      opening?.leave();
       resize.disconnect();
       scene.current = null;
     };
-  }, [picture]);
+  }, [picture, cover, onLamp]);
 
   useEffect(() => scene.current?.set({ turn, lit, animate, still }), [turn, lit, animate, still]);
 

@@ -21,7 +21,8 @@ Version 1: [My-Website-Portfolio](https://github.com/Jay-Scripts/My-Website-Port
 ## What's inside
 
 - **Slide show hero.** A slide projector in a dark room shows one project at a time: the tray turns,
-  the picture lands out of focus and sharpens, and the room takes its colour. Click, tap or swipe for the next one.
+  the picture lands out of focus and sharpens, and the room takes its colour. Click, tap or swipe for the next one. On load, all the covers fill the screen
+  and fly into the tray (`load-tray.ts`); any click, scroll or key skips that.
 - **Devtools inspector.** With a mouse, a crosshair shows coordinates and hovering a block
   outlines it with its tag and size.
 - **Shockwave theme switch.** The new theme bursts out of the toggle with a glowing wavefront.

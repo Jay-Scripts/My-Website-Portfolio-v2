@@ -36,7 +36,8 @@ motion, and one 2D-canvas scene in the hero (`projector.tsx`, the slide projecto
 - Respect `prefers-reduced-motion`: `useReducedMotion()` in motion, `motion-safe:` in Tailwind.
 - The animated canvas stays in the hero only (one exception, chosen by the owner: `agent-swarm.ts`, under 6 s when the
   Software Engineer badge lands, then removed), loaded with `next/dynamic` (`ssr: false`), paused
-  off-screen, drawn once under reduced motion. No new 3D scene or WebGL without asking.
+  off-screen, drawn once under reduced motion. The page's opening (`load-tray.ts`, 2.5 s) runs on the projector's clock
+  and must stay skippable by any click, scroll or key. No new 3D scene or WebGL without asking.
 - No scroll-triggered fade-in on every block (it reads as a template and delays content).
 - A new dependency needs a reason a few lines of code can't cover.
 

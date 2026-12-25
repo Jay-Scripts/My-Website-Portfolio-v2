@@ -10,24 +10,27 @@ import { cn } from "@/lib/utils";
 // The projector only loads in the browser, after the text is on screen.
 const Projector = dynamic(() => import("./projector"), { ssr: false });
 
-const EVERY = 2000; // a new project this often, in ms, the shutter included
+const EVERY = 3500; // a new project this often, in ms, the shutter included
 const TURN = 420; // how long the shutter is closed while the tray turns one slot
 const slideAt = (turn: number) => ((turn % projects.length) + projects.length) % projects.length;
 
 /**
  * A slide projector in a dark room, dark in both themes. The tray turns one slot, the shutter blinks, the next project
- * lands out of focus and sharpens, and the room takes its colour.
+ * lands out of focus and sharpens, and the room takes its colour. On load the covers fly into the tray (load-tray.ts).
  */
 export function Hero() {
   const still = useStill();
   const section = useRef<HTMLElement>(null);
   const picture = useRef<HTMLButtonElement>(null);
+  const opening = useRef<HTMLCanvasElement>(null);
+  const [lamp, setLamp] = useState(true); // off while the opening loads the tray
   // `turn` is where the tray is heading, `landed` the slide on the wall. The shutter is closed while they differ.
   const [{ turn, landed }, setTray] = useState({ turn: 0, landed: 0 });
   const [held, setHeld] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
   const press = useRef({ x: 0, swiped: false });
-  const lit = turn === landed;
+  const turning = turn !== landed;
+  const lit = lamp && !turning;
   const project = projects[slideAt(landed)];
 
   const advance = (by: number) =>
@@ -40,92 +43,104 @@ export function Hero() {
   }, []);
 
   useEffect(() => {
-    if (!lit) {
+    if (turning) {
       const land = setTimeout(() => setTray((t) => ({ ...t, landed: t.turn })), TURN);
       return () => clearTimeout(land);
     }
-    if (still || held || !onScreen) return;
+    if (!lamp || still || held || !onScreen) return;
     const next = setTimeout(() => setTray((t) => ({ ...t, turn: t.turn + 1 })), EVERY - TURN);
     return () => clearTimeout(next);
-  }, [lit, landed, still, held, onScreen]);
+  }, [turning, lamp, landed, still, held, onScreen]);
 
   return (
-    <section
-      ref={section}
-      id="top"
-      aria-labelledby="hero-title"
-      className="room @container relative isolate overflow-hidden bg-background text-foreground"
-    >
-      <div className="show" style={{ "--cast": project.cover.glow } as CSSProperties}>
-        <div aria-hidden className={cn("show-glow transition-opacity duration-250", !lit && "opacity-10")} />
+    <>
+      <section
+        ref={section}
+        id="top"
+        aria-labelledby="hero-title"
+        className="room @container relative isolate overflow-hidden bg-background text-foreground"
+      >
+        <div className="show" style={{ "--cast": project.cover.glow } as CSSProperties}>
+          <div aria-hidden className={cn("show-glow transition-opacity duration-250", !lit && "opacity-10")} />
 
-        {/* Pointing at the picture or tabbing to it holds the slide. */}
-        <button
-          ref={picture}
-          type="button"
-          aria-label={`${project.title}. Show the next project`}
-          className="show-picture"
-          onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
-          onPointerLeave={() => setHeld(false)}
-          onFocus={(e) => e.currentTarget.matches(":focus-visible") && setHeld(true)}
-          onBlur={() => setHeld(false)}
-          onPointerDown={(e) => (press.current = { x: e.clientX, swiped: false })}
-          onPointerUp={(e) => {
-            const dx = e.clientX - press.current.x;
-            if (Math.abs(dx) < 40) return;
-            press.current.swiped = true;
-            advance(dx < 0 ? 1 : -1);
-          }}
-          onClick={() => !press.current.swiped && advance(1)}
-        >
-          {/* The slide on the wall, and the next one already loading behind the shutter. */}
-          {[...new Set([landed, turn, landed + 1])].map((n) => {
-            const { slug, title } = projects[slideAt(n)];
-            const image = { src: coverSrc(slug), fill: true, sizes: "(min-width: 768px) 51vw, 92vw", draggable: false } as const;
-            return (
-              <span
-                key={n}
-                className={cn("show-slide", !(lit && n === landed) && "invisible")}
-                style={n === 0 ? ({ "--wait": "0.4s" } as CSSProperties) : undefined}
-              >
-                <Image {...image} alt={`${title} cover`} preload={n === 0} loading={n === 0 ? undefined : "eager"} />
-                {/* The same picture out of focus, fading away as the lens finds it. */}
-                {lit && n === landed && <Image {...image} alt="" loading="eager" className="show-blur" />}
+          {/* Pointing at the picture or tabbing to it holds the slide. */}
+          <button
+            ref={picture}
+            type="button"
+            aria-label={`${project.title}. Show the next project`}
+            className="show-picture"
+            onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
+            onPointerLeave={() => setHeld(false)}
+            onFocus={(e) => e.currentTarget.matches(":focus-visible") && setHeld(true)}
+            onBlur={() => setHeld(false)}
+            onPointerDown={(e) => (press.current = { x: e.clientX, swiped: false })}
+            onPointerUp={(e) => {
+              const dx = e.clientX - press.current.x;
+              if (Math.abs(dx) < 40) return;
+              press.current.swiped = true;
+              advance(dx < 0 ? 1 : -1);
+            }}
+            onClick={() => !press.current.swiped && advance(1)}
+          >
+            {/* The slide on the wall, and the next one already loading behind the shutter. */}
+            {[...new Set([landed, turn, landed + 1])].map((n) => {
+              const { slug, title } = projects[slideAt(n)];
+              const image = { src: coverSrc(slug), fill: true, sizes: "(min-width: 768px) 51vw, 92vw", draggable: false } as const;
+              return (
+                <span
+                  key={n}
+                  className={cn("show-slide", !(lit && n === landed) && "invisible")}
+                >
+                  <Image {...image} alt={`${title} cover`} preload={n === 0} loading={n === 0 ? undefined : "eager"} />
+                  {/* The same picture out of focus, fading away as the lens finds it. */}
+                  {lit && n === landed && <Image {...image} alt="" loading="eager" className="show-blur" />}
+                </span>
+              );
+            })}
+          </button>
+
+          <Projector
+            turn={turn}
+            lit={lit}
+            animate={!still && onScreen}
+            still={still}
+            picture={picture}
+            opening={opening}
+            onLamp={setLamp}
+          />
+
+          <h1 id="hero-title" className="show-name">
+            {site.nameLines.map((line) => (
+              <span key={line} className="block">
+                {line}{" "}
               </span>
-            );
-          })}
-        </button>
+            ))}
+          </h1>
 
-        <Projector turn={turn} lit={lit} animate={!still && onScreen} still={still} picture={picture} />
-
-        <h1 id="hero-title" className="show-name">
-          {site.nameLines.map((line) => (
-            <span key={line} className="block">
-              {line}{" "}
-            </span>
-          ))}
-        </h1>
-
-        <div className="show-copy">
-          <p className="min-h-[4.3em] text-muted-foreground md:min-h-0">
-            <strong className="font-semibold text-foreground">{project.title}</strong>, <time>{project.year}</time>
-            <br />
-            {project.result}
-          </p>
-          <p className="text-balance">
-            <strong className="block font-semibold">{site.pitch.role}</strong>
-            {site.pitch.text}
-          </p>
-          <p className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <a href="#work" className="flex min-h-12 items-center bg-foreground px-5.5 font-semibold text-background">
-              See all {projects.length} projects
-            </a>
-            <a href={site.resume} className="flex min-h-12 items-center font-semibold underline underline-offset-4">
-              Résumé
-            </a>
-          </p>
+          <div className="show-copy">
+            <p className="min-h-[4.3em] text-muted-foreground md:min-h-0">
+              <strong className="font-semibold text-foreground">{project.title}</strong>, <time>{project.year}</time>
+              <br />
+              {project.result}
+            </p>
+            <p className="text-balance">
+              <strong className="block font-semibold">{site.pitch.role}</strong>
+              {site.pitch.text}
+            </p>
+            <p className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <a href="#work" className="flex min-h-12 items-center bg-foreground px-5.5 font-semibold text-background">
+                See all {projects.length} projects
+              </a>
+              <a href={site.resume} className="flex min-h-12 items-center font-semibold underline underline-offset-4">
+                Résumé
+              </a>
+            </p>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      {/* Outside the section, so it stands over the header too. */}
+      <canvas ref={opening} aria-hidden className="opening" />
+    </>
   );
 }
