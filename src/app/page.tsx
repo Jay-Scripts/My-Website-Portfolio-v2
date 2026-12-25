@@ -258,7 +258,7 @@ export default function Home() {
         <section
           id="certificates"
           aria-labelledby="certificates-title"
-          className="relative isolate scroll-mt-0 overflow-clip bg-[color-mix(in_oklab,var(--signal)_26%,var(--background))] pt-28 pb-20 lg:flex lg:min-h-svh lg:flex-col lg:pt-[clamp(4.5rem,10svh,7rem)] lg:pb-4"
+          className="relative isolate scroll-mt-0 overflow-clip bg-secondary pt-28 dark:bg-[color-mix(in_oklab,var(--signal)_26%,var(--background))] pb-20 lg:flex lg:min-h-svh lg:flex-col lg:pt-[clamp(4.5rem,10svh,7rem)] lg:pb-4"
         >
           <div className="wrap lg:flex lg:flex-1 lg:flex-col">
             <h2

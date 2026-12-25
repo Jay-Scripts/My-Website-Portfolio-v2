@@ -249,6 +249,7 @@
 ::view-transition-new(theme-lens) {
   display: none;
 }
+.shock-glow,
 ::view-transition-group(theme-glow) {
   background:
     radial-gradient(
@@ -415,8 +416,33 @@
   inset: 0;
   background: linear-gradient(transparent 31%, #7a4a30 31% 33%, transparent 33% 64%, #7a4a30 64% 66%, transparent 66%);
 }
+/* The line that draws the frames, behind them (certificate-wall.tsx). */
+.wall-line {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: visible;
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.wall-ball {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 6px 10px -2px rgb(40 15 0 / 50%);
+  offset-rotate: 0deg;
+}
 .wall {
   position: relative;
+  z-index: 0;
   columns: 2;
   column-gap: 18px;
 }
@@ -487,39 +513,42 @@
     width: calc(var(--u) * var(--w));
   }
   .wall li {
-    --wait: calc(var(--i) * 70ms);
     padding: 0;
   }
+  .wall-line {
+    stroke-width: 7;
+  }
+}
+/* Almost clear, on layers of their own: at 0 the browser would paint each frame only as it appears, and stall the line. */
+[data-armed] .wall li {
+  will-change: transform;
 }
 [data-armed] .wall li:not([data-in], :focus-within) {
-  opacity: 0;
+  opacity: 0.002;
 }
 [data-armed] .wall li[data-in] .frame {
-  animation: frame-hang 1.9s ease-out var(--wait, 0ms) backwards;
+  animation: frame-drawn 0.48s var(--wait) backwards;
 }
 [data-armed] .wall li[data-in] .frame + span {
-  animation: wall-sun 0.4s calc(var(--wait, 0ms) + 0.35s) backwards;
+  animation: wall-sun 0.4s calc(var(--wait) + 0.2s) backwards;
 }
 [data-armed]:has(li[data-in]) .wall-light {
   animation: wall-sun 1.8s ease-out backwards;
 }
-@keyframes frame-hang {
+@media (min-width: 64rem) {
+  [data-armed]:has(li[data-in]) .wall-light {
+    animation-delay: 1.6s;
+  }
+}
+@keyframes frame-drawn {
   0% {
     opacity: 0;
-    transform: translateY(-60px) rotate(9deg);
+    transform: scale(0.55) rotate(calc(var(--tilt) - 5deg));
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
   }
-  18% {
+  55% {
     opacity: 1;
-    transform: rotate(7deg);
-  }
-  40% {
-    transform: rotate(-5deg);
-  }
-  62% {
-    transform: rotate(3deg);
-  }
-  82% {
-    transform: rotate(-1.5deg);
+    transform: scale(1.09) rotate(calc(var(--tilt) + 1deg));
   }
 }
 /* Opacity only: Chrome leaves stray edges when a clipped, blended layer moves. */
