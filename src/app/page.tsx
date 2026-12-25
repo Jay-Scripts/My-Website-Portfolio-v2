@@ -4,13 +4,14 @@ import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { BadgeRail } from "@/components/badge-rail";
+import { CertificateWall } from "@/components/certificate-wall";
 import { Hero } from "@/components/hero";
 import { ProjectShowcase } from "@/components/project-showcase";
 import { SiteHeader } from "@/components/site-header";
 import { StackPile } from "@/components/stack-pile";
 import { StairsClimb } from "@/components/stairs-climb";
 import { WorkReveal } from "@/components/work-reveal";
-import { about, certificates, experience, experienceTitle, journey, projects, site, stack } from "@/content";
+import { about, certificates, certificatesTitle, experience, experienceTitle, journey, projects, site, stack } from "@/content";
 import { cn } from "@/lib/utils";
 
 /** Text split into words, so WorkReveal can find where its lines break. */
@@ -32,8 +33,6 @@ function SectionHead({ id, title }: { id: string; title: ReactNode }) {
     </header>
   );
 }
-
-const certCount = certificates.reduce((n, g) => n + g.items.length, 0);
 
 export default function Home() {
   return (
@@ -256,45 +255,19 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="certificates" aria-labelledby="certificates-title" className="wrap py-20 sm:py-32">
-          <SectionHead id="certificates-title" title="Certificates" />
-          <p className="mb-12 max-w-xl text-muted-foreground">
-            {certCount} certificates and awards. Each one opens the original scan.
-          </p>
-          <div className="grid gap-x-16 gap-y-14 md:grid-cols-2">
-            {certificates.map((g) => (
-              <section key={g.group} aria-labelledby={`cert-${g.group}`}>
-                <h3
-                  id={`cert-${g.group}`}
-                  className="mb-2 flex justify-between font-mono text-xs tracking-[0.15em] text-signal uppercase"
-                >
-                  {g.group} <span className="text-muted-foreground">{g.items.length}</span>
-                </h3>
-                <ul>
-                  {g.items.map((c) => (
-                    <li key={c.file} className="border-b">
-                      <a
-                        href={c.file}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="group flex items-start justify-between gap-4 py-4"
-                      >
-                        <span>
-                          <span className="block font-medium transition-colors group-hover:text-signal">{c.title}</span>
-                          <span className="mt-1 block text-sm text-muted-foreground">
-                            {c.issuer} · {c.date}
-                          </span>
-                        </span>
-                        <ArrowUpRight
-                          aria-hidden
-                          className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-signal"
-                        />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
+        <section
+          id="certificates"
+          aria-labelledby="certificates-title"
+          className="relative isolate scroll-mt-0 overflow-clip bg-[color-mix(in_oklab,var(--signal)_26%,var(--background))] pt-28 pb-20 lg:flex lg:min-h-svh lg:flex-col lg:pt-[clamp(4.5rem,10svh,7rem)] lg:pb-4"
+        >
+          <div className="wrap lg:flex lg:flex-1 lg:flex-col">
+            <h2
+              id="certificates-title"
+              className="relative z-10 mb-9 font-serif text-[clamp(2rem,4.4vw,3.75rem)] leading-[1.06] tracking-[-0.015em] text-balance italic lg:mb-0 lg:text-[clamp(2rem,min(4.4vw,7svh),3.75rem)]"
+            >
+              {certificatesTitle}
+            </h2>
+            <CertificateWall certificates={certificates} />
           </div>
         </section>
 
