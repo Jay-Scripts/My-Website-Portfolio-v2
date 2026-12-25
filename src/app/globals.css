@@ -694,7 +694,7 @@
 @media (min-width: 80rem) {
   /* The whole section is one screen: the straps take up what a taller window leaves. */
   .badge {
-    --pull: clamp(1.6px, 1.5svh - 6.7px, 9px);
+    --pull: clamp(1.6px, 1.5svh - 7.2px, 9px);
   }
 }
 /* Only once a badge hangs still (badge-rail.tsx), so the pointer cannot tilt one in flight. */

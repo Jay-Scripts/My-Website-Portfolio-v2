@@ -395,17 +395,24 @@ const jobs: { role: string; company: string; from: string; to?: string; text: st
     role: "Service Crew",
     company: "McDonald's",
     from: "2022-08",
-    to: "2026-08",
+    to: "2026-10",
     text: "First-line fixes on POS terminals.",
     better: "Standout Performer, June 2025.",
   },
   {
-    role: "IT Support Assistant",
+    role: "Software Developer & IT Support",
     company: "Global Reciprocal Colleges",
     from: "2022-07",
     to: "2026-07",
-    text: "Two computer labs, repairs and networks.",
-    better: "From stock to computers.",
+    text: "The queuing system, labs and repairs.",
+    better: "From stock to code.",
+  },
+  {
+    role: "Software Developer",
+    company: "Freelance",
+    from: "2024-07",
+    text: "Booking, enrollment and management systems, from phone to desktop.",
+    better: "Clients of my own.",
   },
   {
     role: "Developer Intern",
@@ -418,9 +425,10 @@ const jobs: { role: string; company: string; from: string; to?: string; text: st
   {
     role: "Software Engineer",
     company: "Little Ark Foundation",
-    from: "2026-08",
-    text: "Website modernization, the BloodNetwork mobile app and BloodNetwork.net.",
-    better: "From intern to engineer.",
+    from: "2026-04",
+    to: "2026-10",
+    text: "Website rebuild, plus BloodNetwork on web and mobile.",
+    better: "Intern to engineer.",
   },
 ];
 

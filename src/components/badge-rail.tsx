@@ -17,6 +17,7 @@ const looks = [
   [ink, "bg-muted-foreground"],
   [sand, "bg-signal"],
   [ink, "bg-foreground"],
+  [sand, "bg-muted-foreground"],
   [blush, "bg-signal"],
   ["bg-primary text-primary-foreground", "bg-signal"],
 ];
@@ -36,7 +37,7 @@ function sway(badge: HTMLElement, deg: number, delay: number) {
 }
 
 /**
- * One card in the middle turns over from the first role to the current one. At every new role the badge before it flies up
+ * One card in the middle turns over from the first role to the latest one. At every new role the badge before it flies up
  * to its place on the rail; the last one is larger and held a little longer.
  * Returns the ms until that one lands.
  */
@@ -148,7 +149,7 @@ export function BadgeRail({ jobs }: { jobs: Job[] }) {
   return (
     <>
       <div aria-hidden className="relative z-20 h-3.5 rounded-full bg-linear-to-b from-muted-foreground via-foreground via-40% to-muted-foreground" />
-      <ol ref={ref} className="xl:grid xl:grid-cols-[1fr_1fr_1fr_1.1fr_1.3fr_1.25fr_1.45fr] xl:gap-x-4">
+      <ol ref={ref} className="xl:grid xl:grid-cols-[1fr_1fr_1fr_1.1fr_1.3fr_1.2fr_1.25fr_1.45fr] xl:gap-x-4">
         {jobs.map((job, i) => {
           const last = i === jobs.length - 1;
           const [card, strap] = looks[i];
