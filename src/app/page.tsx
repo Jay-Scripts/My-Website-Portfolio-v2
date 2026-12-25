@@ -196,11 +196,12 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="about" aria-labelledby="about-title" className="pt-20 sm:pt-32">
-          <div className="wrap">
+        <section id="about" aria-labelledby="about-title" className="scroll-mt-0">
+          {/* One whole screen, header included; svh so a phone's address bar can't make it jump. */}
+          <div className="wrap flex min-h-svh flex-col pt-28 md:pb-14">
             <SectionHead id="about-title" title="About" />
-            <div className="grid gap-10 md:grid-cols-12 md:gap-16">
-              <figure className="relative mx-auto aspect-[4/5] w-full max-w-xs overflow-hidden rounded-md bg-card md:col-span-4 md:max-w-none">
+            <div className="grid gap-10 md:my-auto md:grid-cols-12 md:gap-16 lg:max-h-160 lg:flex-1">
+              <figure className="relative mx-auto aspect-[4/5] w-full max-w-xs overflow-hidden rounded-md bg-card md:col-span-4 md:max-w-none lg:aspect-auto">
                 <Image
                   src={about.portrait}
                   alt={`${site.name} in a graduation gown and medal`}
@@ -209,8 +210,8 @@ export default function Home() {
                   className="object-cover"
                 />
               </figure>
-              <div className="md:col-span-8">
-                <p className="font-serif text-2xl leading-snug italic md:text-3xl">{about.text}</p>
+              <div className="flex flex-col justify-between md:col-span-8">
+                <p className="font-serif text-2xl leading-snug italic md:text-3xl xl:text-4xl xl:leading-snug">{about.text}</p>
                 <div className="mt-12 border-t pt-6">
                   <h3 className="font-mono text-xs tracking-[0.15em] text-signal uppercase">Education</h3>
                   <p className="mt-3 text-xl font-semibold">{about.education.degree}</p>
@@ -222,7 +223,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="mt-20 overflow-clip pt-6 sm:mt-28">
+          <div className="mt-20 overflow-clip pt-6 md:mt-10">
             <h3 className="wrap mb-14 font-serif text-[clamp(2rem,4.4vw,3.75rem)] leading-[1.06] tracking-[-0.015em] text-balance italic lg:mb-18">
               {about.stackTitle}
             </h3>
