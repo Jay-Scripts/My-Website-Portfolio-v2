@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { logoGaps, logoStroke } from "@/components/logo";
 import { site } from "@/content";
 
 // The card shown when your link is shared on LinkedIn, Slack, X, etc.
@@ -29,6 +30,10 @@ export default function OpengraphImage() {
             <span key={line}>{line}</span>
           ))}
         </div>
+        <svg width="150" height="150" viewBox="0 0 64 64" style={{ position: "absolute", top: 80, right: 80 }}>
+          <path d={logoStroke} fill="#ff5b1f" />
+          <path d={logoGaps} fill="none" stroke="#0e0e0c" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
         <div style={{ width: 160, height: 10, background: "#ff5b1f", marginTop: 48 }} />
       </div>
     ),

@@ -7,6 +7,7 @@ import { useLenis } from "lenis/react";
 import { Menu, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Logo } from "@/components/logo";
 import { glide } from "@/components/smooth-scroll";
 import { playThemeWave, prepareThemeWave } from "@/components/theme-wave";
 import { site } from "@/content";
@@ -107,7 +108,8 @@ export function SiteHeader() {
       </a>
       <div className="wrap flex h-16 items-center justify-between font-mono text-xs tracking-[0.15em] uppercase">
         <div className="relative">
-          <a href="#top" className="link-draw block py-3">
+          <a href="#top" className="link-draw flex min-h-11 items-center gap-2 max-sm:tracking-[0.08em]">
+            <Logo className="size-6.5 shrink-0 text-signal" />
             {site.name}
           </a>
           {/* Where the links are behind the menu, the section's name stands under the owner's. */}
@@ -115,7 +117,7 @@ export function SiteHeader() {
             <span
               key={current.id}
               aria-hidden
-              className="ink pointer-events-none absolute top-8 left-0 pb-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 lg:hidden"
+              className="ink pointer-events-none absolute top-8 left-8.5 pb-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 lg:hidden"
             >
               {current.label}
             </span>
