@@ -441,7 +441,7 @@
   transform-origin: 50% -26px;
   transition: transform 0.9s cubic-bezier(0.3, 2.6, 0.5, 1);
 }
-:is(a:hover, a:focus-visible) > .frame {
+:is(button:hover, button:focus-visible) > .frame {
   transform: none;
 }
 /* The wire it hangs from. */

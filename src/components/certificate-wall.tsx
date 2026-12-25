@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import Image from "next/image";
+import { XIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { type Certificate } from "@/content";
 import { useStill } from "@/lib/use-still";
 
@@ -17,9 +20,41 @@ const columns: [number, ...string[]][] = [
 ];
 const tilts = [-1.4, 0.9, -0.6, 1.6, -1, 0.5, 1.2];
 
+/** The scan as large as the window allows: its width follows the height left under the title. */
+function Scan({ cert }: { cert: Certificate }) {
+  return (
+    <DialogContent
+      showCloseButton={false}
+      data-lenis-prevent
+      style={{ "--ratio": cert.width / cert.height } as CSSProperties}
+      className="max-h-[calc(100svh-1rem)] w-[min(100%-1rem,max(18rem,(100svh-9rem)*var(--ratio)+2rem),64rem)] max-w-none overflow-y-auto sm:max-w-none"
+    >
+      <header className="pr-10">
+        <DialogTitle className="font-serif text-2xl leading-tight font-normal text-balance italic">{cert.title}</DialogTitle>
+        <DialogDescription className="mt-1 text-base text-balance">
+          {cert.issuer}, {cert.date}
+        </DialogDescription>
+      </header>
+      <Image
+        src={cert.file}
+        alt={`Scan of the certificate: ${cert.title}`}
+        width={cert.width}
+        height={cert.height}
+        sizes="(min-width: 64rem) 62rem, 100vw"
+        loading="eager"
+        className="h-auto w-full bg-muted"
+      />
+      <DialogClose render={<Button variant="ghost" size="icon" className="absolute top-2 right-2 size-11" />}>
+        <XIcon aria-hidden />
+        <span className="sr-only">Close</span>
+      </DialogClose>
+    </DialogContent>
+  );
+}
+
 /**
  * Every certificate framed on one wall in window light, each a little crooked. They are hung once, when they reach the
- * middle of the screen: all together on desktop, one by one in two columns on phones. A frame opens its scan.
+ * middle of the screen: all together on desktop, one by one in two columns on phones. A frame opens its scan in a dialog.
  */
 export function CertificateWall({ certificates }: { certificates: Certificate[] }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -59,23 +94,26 @@ export function CertificateWall({ certificates }: { certificates: Certificate[] 
               const i = starts[c] + f;
               return (
                 <li key={cert.file} style={{ "--i": i, "--tilt": `${tilts[i % tilts.length]}deg` } as CSSProperties}>
-                  <a href={cert.file} target="_blank" rel="noreferrer" className="block">
-                    <span className="frame" data-frame={frames[f]}>
-                      <span className="mat">
-                        <Image
-                          src={cert.file}
-                          alt={`Certificate: ${cert.title}, ${cert.issuer}, ${cert.date}`}
-                          width={cert.width}
-                          height={cert.height}
-                          sizes="(min-width: 64rem) 17vw, 45vw"
-                          className="h-auto w-full"
-                        />
+                  <Dialog>
+                    <DialogTrigger className="block w-full">
+                      <span className="frame" data-frame={frames[f]}>
+                        <span className="mat">
+                          <Image
+                            src={cert.file}
+                            alt={`Certificate: ${cert.title}, ${cert.issuer}, ${cert.date}`}
+                            width={cert.width}
+                            height={cert.height}
+                            sizes="(min-width: 64rem) 17vw, 45vw"
+                            className="h-auto w-full"
+                          />
+                        </span>
                       </span>
-                    </span>
-                    <span className="mt-2.5 block text-center font-serif text-[0.95rem] leading-[1.15] text-balance italic lg:mt-1.5">
-                      {cert.label}
-                    </span>
-                  </a>
+                      <span className="mt-2.5 block text-center font-serif text-[0.95rem] leading-[1.15] text-balance italic lg:mt-1.5">
+                        {cert.label}
+                      </span>
+                    </DialogTrigger>
+                    <Scan cert={cert} />
+                  </Dialog>
                 </li>
               );
             })}

@@ -435,20 +435,20 @@ export type Job = (typeof experience)[number];
 export const certificatesTitle = "Framed, every one of them";
 // In the order they hang on the wall (certificate-wall.tsx). `label` is the short name under the frame.
 export const certificates = [
-  { label: "React", title: "Learn React by Building the Simplest App from Scratch", issuer: "Udemy, Pierre Henry", date: "Apr 2026", file: "/certificates/udemy-react.jpg", width: 1600, height: 1190 },
-  { label: "Standout performer", title: "Standout Performer", issuer: "McDonald's (Golden Arches)", date: "Jun 2025", file: "/certificates/mcdo-standout-performer.jpeg", width: 1624, height: 2148 },
-  { label: "AI and IT careers", title: "AI Leveling: How AI Is Shaping IT Careers", issuer: "GRC College of Computer Studies", date: "Feb 2026", file: "/certificates/seminar-ai-leveling.png", width: 2000, height: 1414 },
-  { label: "Presented my capstone", title: "CCS Research Colloquium 2026 Presenter", issuer: "GRC College of Computer Studies", date: "Mar 2026", file: "/certificates/school-research-colloquium.jpg", width: 2000, height: 1428 },
-  { label: "2nd place, programming battle", title: "2nd Place, Programming Battle", issuer: "GRC College of Computer Studies", date: "Jun 2023", file: "/certificates/school-programming-battle.jpeg", width: 1660, height: 2372 },
-  { label: "Champion, promo video contest", title: "Champion, CCS Promotional Video Contest", issuer: "GRC College of Computer Studies", date: "Jun 2023", file: "/certificates/school-promo-video-champion.jpeg", width: 1580, height: 2216 },
-  { label: "Breakthrough conference", title: "Breakthrough: Unleashing Your Potential 2026", issuer: "Global Reciprocal Colleges", date: "Mar 2026", file: "/certificates/school-breakthrough-2026.jpeg", width: 2100, height: 1600 },
-  { label: "JavaScript, Bootstrap and PHP", title: "JavaScript, Bootstrap & PHP for Beginners", issuer: "Udemy, YouAccel Training", date: "Apr 2026", file: "/certificates/udemy-js-bootstrap-php.jpg", width: 1600, height: 1190 },
-  { label: "AWS and tech interviews", title: "Breaking into Tech: AWS Fundamentals & Technical Interviews", issuer: "GRC College of Computer Studies", date: "Feb 2026", file: "/certificates/seminar-aws-interviews.png", width: 2000, height: 1414 },
-  { label: "Data design, from Minecraft", title: "What Minecraft Taught Me About Data Architecture", issuer: "GRC College of Computer Studies", date: "Feb 2026", file: "/certificates/seminar-minecraft-data.png", width: 2000, height: 1414 },
-  { label: "Your first year of work", title: "From Student to Professional: Your First Year of Work", issuer: "GRC College of Computer Studies", date: "Feb 2026", file: "/certificates/seminar-student-to-professional.png", width: 2000, height: 1414 },
-  { label: "Chicken McDo master", title: "Station Champion: Chicken McDo Master", issuer: "McDonald's (Golden Arches)", date: "Jun 2025", file: "/certificates/mcdo-chicken-mcdo-master.jpeg", width: 1768, height: 2304 },
-  { label: "Service sunshine", title: "Station Champion: Service Sunshine", issuer: "McDonald's (Golden Arches)", date: "Sep 2023", file: "/certificates/mcdo-service-sunshine.jpeg", width: 1672, height: 2120 },
-  { label: "CSS", title: "Learn CSS for Beginners", issuer: "Udemy, YouAccel Training", date: "Apr 2026", file: "/certificates/udemy-css.jpg", width: 1600, height: 1190 },
+  { label: "React", title: "Learn React by Building the Simplest App from Scratch", issuer: "Udemy, Pierre Henry", date: "Apr 2026", file: "/certificates/udemy-react.webp", width: 1600, height: 1190 },
+  { label: "Standout performer", title: "Standout Performer", issuer: "McDonald's (Golden Arches)", date: "Jun 2025", file: "/certificates/mcdo-standout-performer.webp", width: 1210, height: 1600 },
+  { label: "AI and IT careers", title: "AI Leveling: How AI Is Shaping IT Careers", issuer: "GRC College of Computer Studies", date: "Feb 2026", file: "/certificates/seminar-ai-leveling.webp", width: 1600, height: 1131 },
+  { label: "Presented my capstone", title: "CCS Research Colloquium 2026 Presenter", issuer: "GRC College of Computer Studies", date: "Mar 2026", file: "/certificates/school-research-colloquium.webp", width: 1600, height: 1142 },
+  { label: "2nd place, programming battle", title: "2nd Place, Programming Battle", issuer: "GRC College of Computer Studies", date: "Jun 2023", file: "/certificates/school-programming-battle.webp", width: 1120, height: 1600 },
+  { label: "Champion, promo video contest", title: "Champion, CCS Promotional Video Contest", issuer: "GRC College of Computer Studies", date: "Jun 2023", file: "/certificates/school-promo-video-champion.webp", width: 1141, height: 1600 },
+  { label: "Breakthrough conference", title: "Breakthrough: Unleashing Your Potential 2026", issuer: "Global Reciprocal Colleges", date: "Mar 2026", file: "/certificates/school-breakthrough-2026.webp", width: 1600, height: 1219 },
+  { label: "JavaScript, Bootstrap and PHP", title: "JavaScript, Bootstrap & PHP for Beginners", issuer: "Udemy, YouAccel Training", date: "Apr 2026", file: "/certificates/udemy-js-bootstrap-php.webp", width: 1600, height: 1190 },
+  { label: "AWS and tech interviews", title: "Breaking into Tech: AWS Fundamentals & Technical Interviews", issuer: "GRC College of Computer Studies", date: "Feb 2026", file: "/certificates/seminar-aws-interviews.webp", width: 1600, height: 1131 },
+  { label: "Data design, from Minecraft", title: "What Minecraft Taught Me About Data Architecture", issuer: "GRC College of Computer Studies", date: "Feb 2026", file: "/certificates/seminar-minecraft-data.webp", width: 1600, height: 1131 },
+  { label: "Your first year of work", title: "From Student to Professional: Your First Year of Work", issuer: "GRC College of Computer Studies", date: "Feb 2026", file: "/certificates/seminar-student-to-professional.webp", width: 1600, height: 1131 },
+  { label: "Chicken McDo master", title: "Station Champion: Chicken McDo Master", issuer: "McDonald's (Golden Arches)", date: "Jun 2025", file: "/certificates/mcdo-chicken-mcdo-master.webp", width: 1228, height: 1600 },
+  { label: "Service sunshine", title: "Station Champion: Service Sunshine", issuer: "McDonald's (Golden Arches)", date: "Sep 2023", file: "/certificates/mcdo-service-sunshine.webp", width: 1262, height: 1600 },
+  { label: "CSS", title: "Learn CSS for Beginners", issuer: "Udemy, YouAccel Training", date: "Apr 2026", file: "/certificates/udemy-css.webp", width: 1600, height: 1190 },
 ];
 export type Certificate = (typeof certificates)[number];
 
