@@ -61,7 +61,7 @@ function BrowserCard({ src }: { src: string }) {
         ))}
       </div>
       <div className="relative aspect-[16/9]">
-        <Image src={src} alt="" fill sizes="(min-width: 768px) 30vw, 58vw" className="object-cover object-top" />
+        <Image src={src} alt="" fill sizes="(min-width: 768px) 24vw, 58vw" className="object-cover object-top" />
       </div>
     </div>
   );

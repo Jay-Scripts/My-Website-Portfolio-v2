@@ -42,25 +42,24 @@ export default function Home() {
       <main id="main" className="overflow-x-clip">
         <Hero />
 
-        <section id="work" aria-labelledby="work-title" className="wrap py-20 sm:py-32 lg:scroll-mt-0 lg:pt-16 lg:pb-0">
-          {/* From lg each project is one screen; the first shares its own with the heading, the last with the GitHub link. */}
-          <div data-reveal className="relative lg:h-20 lg:[&>header]:mb-0">
+        <section id="work" aria-labelledby="work-title" className="wrap py-20 sm:py-32">
+          <div data-reveal className="relative">
             <SectionHead id="work-title" title={<Words text="Selected work" />} />
           </div>
           <WorkReveal />
           <ol>
             {work.map((p) => (
-              <li key={p.title} className="border-b lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:pt-16 lg:first:min-h-[calc(100svh-9rem)] lg:first:pt-0 lg:last:min-h-[calc(100svh-5rem)]">
-                <article data-reveal className="group relative grid gap-6 py-8 transition-colors sm:py-10 lg:py-[clamp(0.5rem,3svh,2.5rem)] lg:[@media(max-height:42rem)]:leading-snug md:grid-cols-12 md:px-4 md:hover:bg-card">
+              <li key={p.title} className="border-b">
+                <article data-reveal className="group relative grid gap-6 py-8 transition-colors sm:py-10 md:grid-cols-12 md:px-4 md:hover:bg-card">
                   <p aria-hidden className="font-mono text-xs text-muted-foreground md:col-span-1">
                     <Words text={p.year} />
                   </p>
 
-                  <div className="md:col-span-6 xl:tall:col-span-5 xl:tall:text-lg">
+                  <div className="md:col-span-6">
                     <p className="mb-2 font-mono text-xs tracking-[0.15em] text-muted-foreground uppercase">
                       <Words text={p.kind} />
                     </p>
-                    <h3 className="flex items-start gap-3 text-2xl font-semibold tracking-[-0.02em] md:text-4xl lg:max-xl:text-3xl">
+                    <h3 className="flex items-start gap-3 text-2xl font-semibold tracking-[-0.02em] md:text-4xl">
                       {p.href ? (
                         // The title link stretches over the whole row, so the row is one tap target.
                         <a href={p.href} target="_blank" rel="noreferrer" className="after:absolute after:inset-0">
@@ -99,7 +98,7 @@ export default function Home() {
                     </ul>
                   </div>
 
-                  <div className="md:col-span-5 xl:tall:col-span-6">
+                  <div className="md:col-span-5">
                     <ProjectShowcase project={p} />
                   </div>
                 </article>
@@ -110,7 +109,7 @@ export default function Home() {
             href={site.github}
             target="_blank"
             rel="me noreferrer"
-            className="link-draw mt-8 inline-flex items-center gap-2 py-3 lg:my-4 font-mono text-xs tracking-[0.15em] text-muted-foreground uppercase hover:text-foreground"
+            className="link-draw mt-8 inline-flex items-center gap-2 py-3 font-mono text-xs tracking-[0.15em] text-muted-foreground uppercase hover:text-foreground"
           >
             More on GitHub <ArrowUpRight aria-hidden className="size-4" />
           </a>
