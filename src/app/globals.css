@@ -195,7 +195,8 @@
 }
 
 /* Theme switch (theme-wave.ts moves it): the new theme is a growing circle under two empty layers, one that glows and
-   one that bends everything below it. The variables are registered so they can animate. */
+   one that bends everything below it. The variables are registered so they can animate.
+   .shock-glow is the same wave out of a work cover. */
 @property --wave {
   syntax: "<length>";
   inherits: false;

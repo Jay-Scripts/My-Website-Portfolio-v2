@@ -3,14 +3,14 @@ import { useEffect, useRef, type ReactNode } from "react";
 import type { Module } from "@/content";
 
 // One beat of the hero's intro, played on a project's own cover as it appears: its screens spiral in one by one, sparking
-// as they land, while the cover prints in from its middle; then it pops with a glow, a shockwave and a ring of sparks.
+// as they land; then it pops with a glow, a ring of sparks and the theme switch's shockwave, which opens the cover's
+// ground behind it (theme-wave.ts).
 // Distances are in cqw: shares of the cover's width.
 
 /** Seconds from the first screen to the pop. */
 export const POP = 0.95;
 const FLY = 0.55;
 const STEPS = 12;
-const STRIPS = 16;
 const io = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 const out = "cubic-bezier(0.2, 0.7, 0.2, 1)";
 const cq = (n: number) => `${n.toFixed(2)}cqw`;
@@ -22,7 +22,6 @@ function Play({
   delay,
   easing = "linear",
   go = true,
-  stay,
   ...span
 }: {
   frames: PropertyIndexedKeyframes;
@@ -30,8 +29,6 @@ function Play({
   delay: number;
   easing?: string;
   go?: boolean;
-  /** Keeps its last frame. */
-  stay?: boolean;
   className: string;
   style?: React.CSSProperties;
   children?: ReactNode;
@@ -39,33 +36,12 @@ function Play({
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (!go) return;
-    const a = ref.current!.animate(frames, { duration: duration * 1000, delay: delay * 1000, easing, fill: stay ? "both" : "backwards" });
+    const a = ref.current!.animate(frames, { duration: duration * 1000, delay: delay * 1000, easing, fill: "backwards" });
     return () => a.cancel();
     // Plays once per mount: its frames never change after that.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [go]);
   return <span ref={ref} {...span} style={{ opacity: 0, ...span.style }} />;
-}
-
-/** The cover's ground, unfolding strip by strip from the middle, each with a bright print edge. */
-export function PrintIn({ ground }: { ground: string }) {
-  return Array.from({ length: STRIPS }, (_, i) => {
-    const delay = 0.25 + Math.abs((i + 0.5) / STRIPS - 0.5) * 0.7;
-    return (
-      <Play
-        key={i}
-        stay
-        className="absolute inset-y-0"
-        style={{ left: `${(i / STRIPS) * 100}%`, width: `calc(${100 / STRIPS}% + 1px)`, background: ground }}
-        frames={{ transform: ["scaleY(0.4)", "none"], opacity: [0, 1] }}
-        duration={0.35}
-        easing={out}
-        delay={delay}
-      >
-        <Play className="absolute inset-0 border-y-2 border-signal" frames={{ opacity: [1, 0] }} duration={0.3} delay={delay + 0.2} />
-      </Play>
-    );
-  });
 }
 
 function Sparks({ n, reach, delay }: { n: number; reach: number; delay: number }) {
@@ -85,7 +61,7 @@ function Sparks({ n, reach, delay }: { n: number; reach: number; delay: number }
   });
 }
 
-/** Behind the cover: the glow and the shockwave of its pop. */
+/** Behind the cover: the glow of its pop. */
 export function PopGlow() {
   return (
     <span aria-hidden className="pointer-events-none absolute inset-0">
@@ -94,13 +70,6 @@ export function PopGlow() {
         frames={{ transform: ["scale(0.7)", "scale(1.1)"], opacity: [0, 0.45, 0] }}
         duration={0.9}
         delay={POP - 0.1}
-      />
-      <Play
-        className="absolute inset-x-0 top-1/2 h-2/3 rounded-[50%] border-2 border-signal"
-        frames={{ transform: ["scale(0.6)", "scale(1.6)"], opacity: [0, 0.8, 0] }}
-        duration={1.1}
-        easing="ease-out"
-        delay={POP}
       />
     </span>
   );

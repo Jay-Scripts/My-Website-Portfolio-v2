@@ -2,7 +2,8 @@
 // bends it and leaves the new theme behind. View Transitions photograph the page; SVG displacement filters bend it.
 
 const END = 1500;
-const RELEASE = 310;
+/** When the squeeze lets go and the wave leaves, in ms. */
+export const RELEASE = 310;
 const MAP = 512;
 // The wave map is this many times wider than the wave's radius, so it holds the whole wave and its rebounds.
 const WAVE_SPAN = 3.1;
@@ -61,6 +62,8 @@ export function prepareThemeWave() {
 function bendTo(id: string, x: number, y: number, size: number, push: number) {
   const el = document.getElementById(id);
   if (!el) return;
+  el.setAttribute("width", `${innerWidth}`);
+  el.setAttribute("height", `${innerHeight}`);
   const box = { x: x - size / 2, y: y - size / 2, width: size, height: size };
   Object.entries(box).forEach(([name, value]) => el.querySelector("feImage")!.setAttribute(name, `${value}`));
   el.querySelector("feDisplacementMap")!.setAttribute("scale", `${push * 2}`);
@@ -68,33 +71,82 @@ function bendTo(id: string, x: number, y: number, size: number, push: number) {
   el.querySelector("feGaussianBlur")!.setAttribute("stdDeviation", `${Math.min(0.6, push / 15)}`);
 }
 
+function at(ms: number, x: number, y: number) {
+  const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const t = Math.min(1, Math.max(0, (ms - RELEASE) / 1750));
+  const front = 1.3 * reach * (1 - (1 - t) ** 2);
+  return {
+    squeeze: smooth(0, 300, ms) * (1 - smooth(300, 390, ms)),
+    front,
+    size: smooth(0, 60, front) / (1 + front / 1100),
+  };
+}
+
+function bend(ms: number, x: number, y: number, strength = 1) {
+  const { squeeze, front } = at(ms, x, y);
+  // Any harder and the screen edge next to the button shows a mirrored copy of the header.
+  bendTo("theme-squeeze", x, y, SQUEEZE_SIZE, 36 * squeeze * strength);
+  // Held well under the wave's own width (0.22 of its radius), or the page would fold over itself.
+  const push = Math.min(90 / (1 + front / 2500), front * 0.17) * (1 - smooth(1100, END, ms));
+  bendTo("theme-bend", x, y, Math.max(1, front * WAVE_SPAN), push * strength);
+}
+
+function glow(ms: number, x: number, y: number) {
+  const { squeeze, front, size } = at(ms, x, y);
+  return { "--x": `${x}px`, "--y": `${y}px`, "--wave": `${front}px`, "--squeeze": `${squeeze}`, "--glow": `${size}` };
+}
+
+// The two effects share one pair of filters, so only the latest may move them.
+let turn = 0;
+let switching = false;
+
+/** The same squeeze and wave out of the middle of `el`, with a tenth of the bend, over the live page: it still scrolls and clicks. */
+export function playShockwave(el: HTMLElement) {
+  if (switching) return;
+  prepareThemeWave();
+  const mine = ++turn;
+  const layers = ["shock-glow", "shock-lens"].map((name) => {
+    const layer = document.createElement("div");
+    layer.ariaHidden = "true";
+    layer.className = `theme-layer z-30 ${name}`;
+    return layer;
+  });
+  const [light, lens] = layers;
+  document.body.append(...layers);
+  const start = performance.now();
+  const frame = () => {
+    const ms = performance.now() - start;
+    if (ms >= END || mine !== turn) return layers.forEach((layer) => layer.remove());
+    // Read every frame: the page may be scrolling.
+    const b = el.getBoundingClientRect();
+    const [x, y] = [b.left + b.width / 2, b.top + b.height / 2];
+    Object.entries(glow(ms, x, y)).forEach(([name, value]) => light.style.setProperty(name, value));
+    light.style.opacity = `${1 - smooth(1100, END, ms)}`;
+    bend(ms, x, y, 0.1);
+    if (document.getElementById("theme-bend"))
+      lens.style.backdropFilter = `${ms < 390 ? "url(#theme-squeeze)" : ""} ${ms > RELEASE ? "url(#theme-bend)" : ""}`;
+    requestAnimationFrame(frame);
+  };
+  frame();
+}
+
+/** Opens `el` as a circle from its middle, its edge on the shockwave's. Call together with playShockwave; unseen until the wave leaves. */
+export function openWithWave(el: HTMLElement) {
+  const b = el.getBoundingClientRect();
+  const [x, y] = [b.left + b.width / 2, b.top + b.height / 2];
+  const radii = Array.from({ length: 21 }, (_, i) => at(RELEASE + i * 40, x, y).front);
+  const opening = el.animate({ clipPath: radii.map((r) => `circle(${r}px)`) }, { duration: 800, delay: RELEASE, fill: "backwards" });
+  // The wave's own clock: left alone, the browser starts it a few frames late.
+  opening.startTime = performance.now();
+}
+
 /** Plays the switch from (x, y); `flip` must have changed the theme by the time it returns. Resolves when it is over. */
 export async function playThemeWave(x: number, y: number, flip: () => void) {
   prepareThemeWave();
+  turn++;
+  switching = true;
   const root = document.documentElement;
-  const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  const at = (ms: number) => {
-    const t = Math.min(1, Math.max(0, (ms - RELEASE) / 1750));
-    const front = 1.3 * reach * (1 - (1 - t) ** 2);
-    return {
-      squeeze: smooth(0, 300, ms) * (1 - smooth(300, 390, ms)),
-      front,
-      size: smooth(0, 60, front) / (1 + front / 1100),
-    };
-  };
-  const bend = (ms: number) => {
-    const { squeeze, front } = at(ms);
-    // Any harder and the screen edge next to the button shows a mirrored copy of the header.
-    bendTo("theme-squeeze", x, y, SQUEEZE_SIZE, 36 * squeeze);
-    // Held well under the wave's own width (0.22 of its radius), or the page would fold over itself.
-    const push = Math.min(90 / (1 + front / 2500), front * 0.17) * (1 - smooth(1100, END, ms));
-    bendTo("theme-bend", x, y, Math.max(1, front * WAVE_SPAN), push);
-  };
-  for (const id of ["theme-squeeze", "theme-bend"]) {
-    document.getElementById(id)?.setAttribute("width", `${innerWidth}`);
-    document.getElementById(id)?.setAttribute("height", `${innerHeight}`);
-  }
-  bend(0);
+  bend(0, x, y);
 
   // The lens comes last, so it bends the glow along with the page.
   const layers = ["theme-glow", "theme-lens"].map((name) => {
@@ -113,11 +165,8 @@ export async function playThemeWave(x: number, y: number, flip: () => void) {
     const play = (layer: string, frames: Keyframe[]) =>
       root.animate(frames, { duration: END, fill: "both", pseudoElement: `::view-transition-${layer}` });
     const moments = Array.from({ length: 61 }, (_, i) => i / 60);
-    play("new(root)", moments.map((offset) => ({ offset, clipPath: `circle(${at(offset * END).front}px at ${x}px ${y}px)` })));
-    const clock = play("group(theme-glow)", moments.map((offset) => {
-      const { squeeze, front, size } = at(offset * END);
-      return { offset, "--x": `${x}px`, "--y": `${y}px`, "--wave": `${front}px`, "--squeeze": squeeze, "--glow": size };
-    }));
+    play("new(root)", moments.map((offset) => ({ offset, clipPath: `circle(${at(offset * END, x, y).front}px at ${x}px ${y}px)` })));
+    const clock = play("group(theme-glow)", moments.map((offset) => ({ offset, ...glow(offset * END, x, y) })));
     if (document.getElementById("theme-bend")) {
       const [squeeze, wave] = ["url(#theme-squeeze)", "url(#theme-bend)"];
       const steps: [string, number, number][] = [[squeeze, 0, RELEASE], [`${squeeze} ${wave}`, RELEASE, 390], [wave, 390, END]];
@@ -128,13 +177,17 @@ export async function playThemeWave(x: number, y: number, flip: () => void) {
     }
     const frame = () => {
       if (clock.playState !== "running") return;
-      bend(Number(clock.currentTime));
+      bend(Number(clock.currentTime), x, y);
       requestAnimationFrame(frame);
     };
     frame();
   } catch {
     // Skipped by the browser (a hidden tab, say): the theme has changed all the same.
   }
-  await vt.finished;
-  layers.forEach((layer) => layer.remove());
+  try {
+    await vt.finished;
+  } finally {
+    switching = false;
+    layers.forEach((layer) => layer.remove());
+  }
 }

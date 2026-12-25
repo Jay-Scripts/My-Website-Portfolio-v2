@@ -4,7 +4,8 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "motion/react";
 import { useStill } from "@/lib/use-still";
-import { Arrival, POP, PopGlow, PrintIn } from "@/components/cover-arrival";
+import { Arrival, POP, PopGlow } from "@/components/cover-arrival";
+import { openWithWave, playShockwave, prepareThemeWave, RELEASE } from "@/components/theme-wave";
 import type { Cover, Module, Project } from "@/content";
 
 const ease = [0.65, 0, 0.35, 1] as const;
@@ -141,6 +142,7 @@ export function ProjectCover({
 }) {
   const [hover, setHover] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLElement>(null);
   const frames = gallery ? deckFrames(cover, gallery) : [];
   const { front, still } = useDeck(frames.length, ref);
   // Plays once: when the work section has set this project's text (WorkReveal's "reveal") and the cover itself has reached the
@@ -155,19 +157,27 @@ export function ProjectCover({
     return () => row.removeEventListener("reveal", reveal);
   }, []);
   const arriving = inView && revealed && !still;
-  // The screens are in and the cover pops: its cards spring out.
+  useEffect(() => {
+    if (near && !still) prepareThemeWave();
+  }, [near, still]);
+  // The screens are in and the cover pops: a shockwave runs over the page and opens the ground, and its cards spring out.
+  const [ground, setGround] = useState(false);
   const [popped, setPopped] = useState(false);
   const [landed, setLanded] = useState(false);
   useEffect(() => {
     if (!arriving) return;
+    const wave = setTimeout(() => {
+      playShockwave(ref.current!);
+      openWithWave(card.current!);
+      setGround(true);
+    }, POP * 1000 - RELEASE);
     const pop = setTimeout(() => setPopped(true), POP * 1000);
     const land = setTimeout(() => setLanded(true), POP * 1000 + 1300);
-    return () => (clearTimeout(pop), clearTimeout(land));
+    return () => (clearTimeout(wave), clearTimeout(pop), clearTimeout(land));
   }, [arriving]);
   const entered = popped || still;
   const body = (
     <>
-      {arriving && !landed && <PrintIn ground={cover.ground} />}
       {/* Fine dot grid, like a cutting mat. */}
       <span
         aria-hidden
@@ -226,8 +236,8 @@ export function ProjectCover({
   );
 
   const style = {
-    // Until it has printed in, the strips of PrintIn are its ground.
-    background: landed || still ? cover.ground : "transparent",
+    // The screens gather on the bare page; the ground comes with the shockwave.
+    background: ground || still ? cover.ground : "transparent",
     color: cover.accent,
     "--ground": cover.ground,
     "--accent": cover.accent,
@@ -236,6 +246,7 @@ export function ProjectCover({
     "group/cover relative block aspect-[16/11] w-full overflow-hidden rounded-md text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--accent)]";
 
   const shared = {
+    ref: (el: HTMLElement | null) => void (card.current = el),
     className,
     style,
     "data-wait": entered ? undefined : "",
