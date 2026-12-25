@@ -114,7 +114,7 @@ export function SiteHeader() {
             <span
               key={current.id}
               aria-hidden
-              className="pointer-events-none absolute top-8 left-0 text-signal motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 lg:hidden"
+              className="ink pointer-events-none absolute top-8 left-0 pb-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 lg:hidden"
             >
               {current.label}
             </span>
@@ -127,7 +127,7 @@ export function SiteHeader() {
               key={n.id}
               href={`#${n.id}`}
               aria-current={here(n.id)}
-              className="link-draw py-3 text-muted-foreground hover:text-foreground aria-[current]:text-foreground"
+              className="link-draw ink relative py-3 text-muted-foreground hover:text-foreground aria-[current]:text-foreground"
             >
               {n.label}
             </a>

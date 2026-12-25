@@ -141,10 +141,36 @@
 .link-draw:focus-visible {
   background-size: 100% 1px;
 }
-/* The section on screen (site-header.tsx) keeps its line, thicker and orange. */
-.link-draw[aria-current] {
-  background-image: linear-gradient(var(--signal), var(--signal));
-  background-size: 100% 2px;
+/* The section on screen (site-header.tsx) gets one tapered pen stroke, drawn from the left.
+   ::before, because the cursor reads an absolute ::after as a link stretched over its card. */
+.ink::before {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  left: -5px;
+  width: calc(100% + 8px);
+  height: 7px;
+  background: var(--signal);
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'><path d='M0 5C20 2.4 55 1.2 100 2C70 3 35 4.8 1 7.4C-1 7.6-1 5.3 0 5Z'/></svg>") 0 0 / 100% 100% no-repeat;
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition:
+    transform 0.38s cubic-bezier(0.3, 0, 0.1, 1),
+    opacity 0.2s;
+}
+.ink:is([aria-current], span)::before {
+  opacity: 1;
+  transform: none;
+}
+.ink[aria-current] {
+  background: none;
+}
+/* The phone's label is a new element per section, so its stroke starts here. */
+@starting-style {
+  span.ink::before {
+    transform: scaleX(0);
+  }
 }
 
 /* A click sends one ring out from the arrow's tip (cursor.tsx). */
