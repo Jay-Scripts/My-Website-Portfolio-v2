@@ -322,7 +322,7 @@ export const projects: Project[] = [
 
 export const about = {
   text: "I'm a full-stack developer from Manila. I build the whole feature: the schema, the API, and an interface that works as well on a budget phone as on a wide monitor. Four years at a support desk is why I design screens that don't need one.",
-  portrait: "/portrait.png",
+  portrait: "/portrait.webp",
   stack: [
     // Only what a shipped project uses (see each project's `stack`).
     {

@@ -202,10 +202,10 @@ export default function Home() {
             <figure className="relative mx-auto aspect-[4/5] w-full max-w-xs overflow-hidden rounded-md bg-card md:col-span-4 md:max-w-none">
               <Image
                 src={about.portrait}
-                alt={`Portrait of ${site.name}`}
+                alt={`${site.name} in a graduation gown and medal`}
                 fill
                 sizes="(min-width: 768px) 30vw, 320px"
-                className="object-contain object-bottom"
+                className="object-cover"
               />
             </figure>
             <div className="md:col-span-8">
