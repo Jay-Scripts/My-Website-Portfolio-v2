@@ -5,8 +5,8 @@ import { addBends, bendTo, smooth } from "@/components/theme-wave";
 // when they are home; the page under it still scrolls and clicks.
 
 type P = [number, number];
-const ALL_HOME = 3030; // the agents are out for 3 seconds
-const END = 3600;
+const ALL_HOME = 5030; // the agents are out for 5 seconds
+const END = 5700;
 const NAMES = [
   "Ship", "Review", "Test", "Build", "Design", "Plan", "Debug", "API", "Schema", "Docs", "Auth", "Mobile",
   "Lint", "Deploy", "Frontend", "Backend", "Research", "Security", "Refactor", "Monitor", "Types", "Search",
@@ -73,16 +73,16 @@ export function sendAgents(home: Element, cards: Element[], texts: Element[], on
     .map((target) => ({ ...target, to: mid(target.box), away: Math.hypot(mid(target.box)[0] - x, mid(target.box)[1] - y) / far }))
     .sort((a, b) => a.away - b.away)
     .map((agent, i, { length }) => {
-      const arrive = 450 + agent.away * 1050;
-      const back = arrive + 600 + rnd(0, 180);
+      const arrive = 600 + agent.away * 1600;
+      const back = arrive + 1200 + rnd(0, 300);
       return {
         ...agent,
         name: NAMES[i % NAMES.length],
         bow: (i % 2 ? 1 : -1) * Math.min(230, agent.away * far * rnd(0.2, 0.42)),
-        leave: 30 + (i / length) * 330,
+        leave: 30 + (i / length) * 500,
         arrive,
         back,
-        home: Math.min(ALL_HOME, back + 430 + agent.away * 500),
+        home: Math.min(ALL_HOME, back + 600 + agent.away * 1000),
         checked: false,
         crew: Array.from({ length: small ? 7 : 11 }, () => ({ late: rnd(20, 200), off: rnd(-55, 55), phase: rnd(0, 7), r: rnd(2, 4.5) })),
       };
@@ -131,7 +131,7 @@ export function sendAgents(home: Element, cards: Element[], texts: Element[], on
 
   // The badge is still flying its last pixels when they leave: it is measured again before the first is back, and once it hangs still.
   let back: P = [x, y];
-  const again = [1000, ALL_HOME - 40];
+  const again = [1700, ALL_HOME - 40];
 
   const draw = (ms: number) => {
     if (ms > again[0]) {
@@ -154,7 +154,7 @@ export function sendAgents(home: Element, cards: Element[], texts: Element[], on
       g.strokeStyle = signal;
       for (let k = 0; k < 9; k++) {
         g.globalAlpha = out * 0.6 * (1 - k / 9);
-        line([at(ms - k * 20), at(ms - (k + 1) * 20)]);
+        line([at(ms - k * 30), at(ms - (k + 1) * 30)]);
       }
       if (ms > a.arrive) corners(a.box, smooth(a.arrive, a.arrive + 160, ms), 1 - smooth(a.home - 100, a.home + 120, ms), a.badge < 0 ? 11 : 20);
       a.crew.forEach((c, k) => {
@@ -165,7 +165,7 @@ export function sendAgents(home: Element, cards: Element[], texts: Element[], on
         g.globalAlpha = between(a.leave, a.leave + 90, a.home - 60, a.home, now);
         g.fillStyle = k % 3 ? ink : signal;
         g.beginPath();
-        g.arc(px + Math.cos(c.phase + ms / 130) * (a.box.width / 2 + 18) * work, py + Math.sin(c.phase + ms / 130) * (a.box.height / 2 + 18) * work, c.r, 0, 7);
+        g.arc(px + Math.cos(c.phase + ms / 190) * (a.box.width / 2 + 18) * work, py + Math.sin(c.phase + ms / 190) * (a.box.height / 2 + 18) * work, c.r, 0, 7);
         g.fill();
       });
     }
@@ -194,9 +194,9 @@ export function sendAgents(home: Element, cards: Element[], texts: Element[], on
     g.clearRect(0, 0, W, H);
     draw(ms);
     // Out to the first badge with the agents, and back, softer, as they come home.
-    const homeward = ms > 1900;
-    const front = homeward ? x - far + (ms - 1900) * (far / 1100) : x - ms * 1.1;
-    const push = homeward ? 22 * between(1900, 2100, 2800, ALL_HOME, ms) : 64 * between(0, 160, 1200, 1750, ms);
+    const homeward = ms > 3300;
+    const front = homeward ? x - far + (ms - 3300) * (far / 1600) : x - ms * 0.85;
+    const push = homeward ? 22 * between(3300, 3600, 4700, ALL_HOME, ms) : 64 * between(0, 160, 1600, 2300, ms);
     bendTo("agent-bend", { x: front - 800, y: drift, width: 1600, height: H }, push);
     lens.style.backdropFilter = push > 0.3 && document.getElementById("agent-bend") ? "url(#agent-bend)" : "";
     requestAnimationFrame(frame);
