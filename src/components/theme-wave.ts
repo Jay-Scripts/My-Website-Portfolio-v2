@@ -114,8 +114,8 @@ function glow(ms: number, x: number, y: number) {
 let turn = 0;
 let switching = false;
 
-/** The same squeeze and wave out of the middle of `el`, with a tenth of the bend, over the live page: it still scrolls and clicks. */
-export function playShockwave(el: HTMLElement) {
+/** The same squeeze and wave out of the middle of `el`, over the live page: it still scrolls and clicks. `strength` 1 bends as hard as the switch. */
+export function playShockwave(el: HTMLElement, strength = 0.1) {
   if (switching) return;
   prepareThemeWave();
   const mine = ++turn;
@@ -136,7 +136,7 @@ export function playShockwave(el: HTMLElement) {
     const [x, y] = [b.left + b.width / 2, b.top + b.height / 2];
     Object.entries(glow(ms, x, y)).forEach(([name, value]) => light.style.setProperty(name, value));
     light.style.opacity = `${1 - smooth(1100, END, ms)}`;
-    bend(ms, x, y, 0.1);
+    bend(ms, x, y, strength);
     if (document.getElementById("theme-bend"))
       lens.style.backdropFilter = `${ms < 390 ? "url(#theme-squeeze)" : ""} ${ms > RELEASE ? "url(#theme-bend)" : ""}`;
     requestAnimationFrame(frame);

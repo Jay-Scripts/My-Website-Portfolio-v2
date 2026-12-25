@@ -40,7 +40,7 @@ export function sendAgents(home: HTMLElement, cards: Element[], texts: Element[]
   const seen = ([px, py]: P) => px > 0 && px < W && py > 0 && py < H;
   // The reader has scrolled on.
   if (!card.width || !seen([x, y])) return;
-  playShockwave(home);
+  playShockwave(home, 1);
 
   const canvas = document.createElement("canvas");
   canvas.ariaHidden = "true";
