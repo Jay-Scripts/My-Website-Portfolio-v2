@@ -141,6 +141,11 @@
 .link-draw:focus-visible {
   background-size: 100% 1px;
 }
+/* The section on screen (site-header.tsx) keeps its line, thicker and orange. */
+.link-draw[aria-current] {
+  background-image: linear-gradient(var(--signal), var(--signal));
+  background-size: 100% 2px;
+}
 
 /* A click sends one ring out from the arrow's tip (cursor.tsx). */
 .click-ring {

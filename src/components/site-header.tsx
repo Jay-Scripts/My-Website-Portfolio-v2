@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type MouseEvent } from "react";
+import { useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
 import { useLenis } from "lenis/react";
@@ -19,6 +19,20 @@ export const nav = [
   { label: "Certificates", id: "certificates" },
   { label: "Contact", id: "contact" },
 ];
+
+const onMove = (changed: () => void) => {
+  addEventListener("scroll", changed, { passive: true });
+  addEventListener("resize", changed);
+  return () => {
+    removeEventListener("scroll", changed);
+    removeEventListener("resize", changed);
+  };
+};
+/** The section across the middle of the screen, none in the hero. The page's end is Contact, even if it is too short to get there. */
+const sectionInView = () => {
+  const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+  return nav.findLast(({ id }) => atEnd || document.getElementById(id)!.getBoundingClientRect().top <= innerHeight / 2);
+};
 
 function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -71,6 +85,8 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const target = useRef<string | null>(null);
   const lenis = useLenis();
+  const current = useSyncExternalStore(onMove, sectionInView, () => undefined);
+  const here = (id: string) => (current?.id === id ? "location" : undefined);
 
   // Scroll after the sheet has closed, so its scroll lock can't undo the jump.
   const afterClose = (isOpen: boolean) => {
@@ -89,13 +105,30 @@ export function SiteHeader() {
         Skip to content
       </a>
       <div className="wrap flex h-16 items-center justify-between font-mono text-xs tracking-[0.15em] uppercase">
-        <a href="#top" className="link-draw py-3">
-          {site.name}
-        </a>
+        <div className="relative">
+          <a href="#top" className="link-draw block py-3">
+            {site.name}
+          </a>
+          {/* Where the links are behind the menu, the section's name stands under the owner's. */}
+          {current && (
+            <span
+              key={current.id}
+              aria-hidden
+              className="pointer-events-none absolute top-8 left-0 text-signal motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 lg:hidden"
+            >
+              {current.label}
+            </span>
+          )}
+        </div>
 
         <nav aria-label="Primary" className="hidden gap-6 lg:flex">
           {nav.map((n) => (
-            <a key={n.id} href={`#${n.id}`} className="link-draw py-3 text-muted-foreground hover:text-foreground">
+            <a
+              key={n.id}
+              href={`#${n.id}`}
+              aria-current={here(n.id)}
+              className="link-draw py-3 text-muted-foreground hover:text-foreground aria-[current]:text-foreground"
+            >
               {n.label}
             </a>
           ))}
@@ -118,12 +151,13 @@ export function SiteHeader() {
                     <li key={n.id} className="border-b">
                       <a
                         href={`#${n.id}`}
+                        aria-current={here(n.id)}
                         onClick={(e) => {
                           e.preventDefault();
                           target.current = n.id;
                           setOpen(false);
                         }}
-                        className="block py-4 text-3xl font-semibold tracking-[-0.03em]"
+                        className="block py-4 text-3xl font-semibold tracking-[-0.03em] aria-[current]:text-signal"
                       >
                         {n.label}
                       </a>
