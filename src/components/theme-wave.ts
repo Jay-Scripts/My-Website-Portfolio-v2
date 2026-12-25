@@ -114,8 +114,8 @@ function glow(ms: number, x: number, y: number) {
 let turn = 0;
 let switching = false;
 
-/** The same squeeze and wave out of the middle of `el`, over the live page: it still scrolls and clicks. `strength` 1 bends as hard as the switch. */
-export function playShockwave(el: HTMLElement, strength = 0.1) {
+/** The same squeeze and wave out of the middle of `el`, over the live page: it still scrolls and clicks. `strength` 1 bends as hard as the switch; without `ring` the page only warps, no glow. */
+export function playShockwave(el: HTMLElement, strength = 0.1, ring = true) {
   if (switching) return;
   prepareThemeWave();
   const mine = ++turn;
@@ -126,7 +126,7 @@ export function playShockwave(el: HTMLElement, strength = 0.1) {
     return layer;
   });
   const [light, lens] = layers;
-  document.body.append(...layers);
+  document.body.append(...(ring ? layers : [lens]));
   const start = performance.now();
   const frame = () => {
     const ms = performance.now() - start;

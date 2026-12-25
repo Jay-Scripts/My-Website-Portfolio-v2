@@ -5,12 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLenis } from "lenis/react";
 import { motion, useAnimationFrame } from "motion/react";
+import { playShockwave, RELEASE } from "@/components/theme-wave";
 import type { Module } from "@/content";
 
 // The hero intro in reverse: the hero spirals a wall of screens into each cover; opening a cover
 // spirals its screens back out into a wall, merges them into one stack in the centre, and the stack
 // bursts (shockwave + sparks) as the gallery pops up. Closing plays the hero's own direction: the screens
-// stack where the gallery was and spiral back into the cover, sparking as they land.
+// stack where the gallery was and spiral back into the cover, sparking as they land, and the last one home warps the page.
 
 const io = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 const STAGGER = 0.035;
@@ -72,7 +73,12 @@ export function GalleryLaunch({
 
   useEffect(() => {
     if (closing) {
-      const t = [setTimeout(() => onLanded?.(), homeAt * 1000), setTimeout(onDone, (homeAt + 0.35) * 1000)];
+      const t = [
+        // The page is squeezed in while the last screens arrive, and let go as they land.
+        setTimeout(() => playShockwave(card, 0.4, false), homeAt * 1000 - RELEASE),
+        setTimeout(() => onLanded?.(), homeAt * 1000),
+        setTimeout(onDone, (homeAt + 0.35) * 1000),
+      ];
       return () => t.forEach(clearTimeout);
     }
     const t = [
@@ -81,7 +87,7 @@ export function GalleryLaunch({
       setTimeout(onDone, (mergeAt + MERGE + BOOM) * 1000),
     ];
     return () => t.forEach(clearTimeout);
-  }, [closing, homeAt, mergeAt, onLanded, onDone]);
+  }, [card, closing, homeAt, mergeAt, onLanded, onDone]);
 
   // The wall: centred on screen, 3 columns on phones, 4 on wider screens.
   const W = window.innerWidth;
@@ -138,7 +144,7 @@ export function GalleryLaunch({
         className="absolute inset-0 bg-background/75"
         initial={{ opacity: closing ? 1 : 0 }}
         animate={{ opacity: boom || closing ? 0 : 1 }}
-        transition={closing ? { duration: 0.3, delay: homeAt - 0.1 } : { duration: boom ? 0.3 : 0.4 }}
+        transition={closing ? { duration: 0.3, delay: homeAt - RELEASE / 1000 } : { duration: boom ? 0.3 : 0.4 }}
       />
 
       {/* Sparks where the cover breaks open, or where the screens land back in it. */}
