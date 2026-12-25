@@ -10,13 +10,14 @@ export const site = {
   url: "https://cornelio-portfolio.vercel.app",
   location: "Manila, PH",
   year: "2026",
-  // The *asterisks* become the serif accent.
-  tagline:
-    "I build *responsive, easy-to-use* web and mobile apps end to end, from the database to the last breakpoint.",
+  // The hero's two sentences: the role on its own line, then what it means in practice.
+  pitch: {
+    role: "Full-stack software engineer in Manila.",
+    text: "I build systems end to end, from the database to the phone in your hand. The one I work on now follows a unit of blood from donor to patient.",
+  },
   // ~155 characters, shown under the name in Google results.
   description:
     "Cornelio Gatbonton Jr, full-stack developer in Manila building responsive, user-friendly web and mobile apps with Next.js, React, TypeScript and Supabase.",
-  facts: ["Shipping web & mobile apps since 2024", "95 public repositories", "Next.js · TypeScript · Supabase"],
   email: "corneliogatbontonjr21@gmail.com",
   resume: "/resume.pdf",
   links: [
@@ -55,11 +56,11 @@ export type Cover = {
   label?: string;
   // Indexes into the gallery shown on the Work cover.
   frames?: number[];
-  // The main colour of cover.webp: the back of its card on the hero reel.
-  back: string;
+  // The light cover.webp throws into the room when the hero projects it.
+  glow: string;
 };
 
-/** The cover picture on the hero reel and the climb, drawn from the system's own screens by scripts/covers.mjs. */
+/** The cover picture in the hero's slide show and on the climb, drawn from the system's own screens by scripts/covers.mjs. */
 export const coverSrc = (slug: string) => `/projects/${slug}/cover.webp`;
 
 export type Project = {
@@ -85,6 +86,7 @@ const shots = (slug: string, items: (Omit<Module, "src" | "mobile"> & { phone?: 
     return { ...m, src: `${base}.webp`, ...(phone && { mobile: `${base}-mobile.webp` }) };
   });
 
+// In the order the hero shows them.
 export const projects: Project[] = [
   {
     slug: "bloodnetwork-web",
@@ -97,7 +99,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "Tailwind CSS", "Vitest & Playwright"],
     year: "2026",
     href: "https://www.bloodnetwork.net/",
-    cover: { ground: "#2b0b10", accent: "#ff9b9b", device: "browser", frames: [0, 6, 11], back: "#c4161d" },
+    cover: { ground: "#2b0b10", accent: "#ff9b9b", device: "browser", frames: [0, 6, 11], glow: "#d8232c" },
     // Roles and grants from the app's Settings → Staff sub-roles. Admin and Full access (every module) and Default are left out.
     gallery: shots("bloodnetwork-web", [
       { phone: true, role: "Management", access: ["BloodBank Staff", "MBD Nurse", "Blood Screening Technician"], title: "Dashboard", text: "Donors, available units, expiring stock and pending requests, with donation-versus-request trends and units by blood type." },
@@ -115,6 +117,31 @@ export const projects: Project[] = [
     ]),
   },
   {
+    slug: "laf",
+    title: "LAF Website Modernization",
+    kind: "Little Ark Foundation",
+    problem: "The foundation's WordPress site was slow, hard to maintain and could not take donations online.",
+    built:
+      "A rebuild in Next.js and TypeScript with online giving through PayPal and Xendit (one-time, monthly and annual), payment webhooks stored in Postgres, a contact form sent through Resend, a live Facebook feed and impact numbers read from a Google Sheet. Every page works from a 390 px phone up to a desktop monitor.",
+    result: "WordPress replaced by a Next.js site that takes donations, live at littlearkfoundation.org",
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "PostgreSQL", "PayPal & Xendit"],
+    year: "2026",
+    href: "https://www.littlearkfoundation.org/",
+    cover: { ground: "#0f2a1d", accent: "#9fe8bf", device: "browser", label: "Website", glow: "#1f9be8" },
+    gallery: shots("laf", [
+      { phone: true, role: "Public", title: "Home", text: "A full-bleed hero with the foundation's promise and a Give Hope button in every header." },
+      { phone: true, role: "Donor", title: "Give Hope", text: "The donation start page, with bed nights, rides and meals pulled live from the foundation's Google Sheet." },
+      { phone: true, role: "Donor", title: "Donate from the Philippines", text: "One-time, monthly or annual gifts through Xendit checkout, with bank transfer and GCash QR beside it." },
+      { phone: true, role: "Public", title: "Facebook feed", text: "The foundation's latest Facebook posts, fetched from the Graph API so the page never goes stale." },
+      { phone: true, role: "Public", title: "Video library", text: "News features and stories from YouTube, embedded so they load only when played." },
+      { phone: true, role: "Public", title: "Contact", text: "A validated contact form that emails the team's shared inbox through Resend." },
+      { phone: true, role: "Public", title: "The Ark", text: "The story of how one family's fight with illness became the foundation's mission." },
+      { phone: true, role: "Public", title: "Our Voyage", text: "The foundation's work with children in cancer treatment, told through its own families." },
+      { phone: true, role: "Public", title: "Get on Board", text: "Every way to help in one place: give, volunteer, partner or advocate." },
+      { phone: true, role: "Public", title: "Transparency", text: "Registration details and reports that show donors and partners where support goes." },
+    ]),
+  },
+  {
     slug: "bloodnetwork",
     title: "BloodNetwork.net Donor App",
     kind: "Little Ark Foundation",
@@ -124,7 +151,7 @@ export const projects: Project[] = [
     result: "The donor side of BloodNetwork.net, in production with a real NPO",
     stack: ["Expo React Native", "TypeScript", "Supabase", "PostgreSQL"],
     year: "2026",
-    cover: { ground: "#4a0d12", accent: "#ff8a8a", device: "phone", frames: [2, 1, 4], back: "#0b2f6d" },
+    cover: { ground: "#4a0d12", accent: "#ff8a8a", device: "phone", frames: [2, 1, 4], glow: "#c3283c" },
     video: "/videos/bloodnetwork.mp4",
     gallery: shots("bloodnetwork", [
       { role: "Donor", title: "Sign in", text: "Donors sign in with email and password or with Google." },
@@ -151,7 +178,7 @@ export const projects: Project[] = [
     result: "Five interfaces kept in sync on one live order flow",
     stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS", "Chart.js"],
     year: "2025",
-    cover: { ground: "#2a1b12", accent: "#f3c58f", device: "browser", frames: [18, 34, 0], back: "#187a39" },
+    cover: { ground: "#2a1b12", accent: "#f3c58f", device: "browser", frames: [18, 34, 0], glow: "#27a552" },
     video: "/videos/smart-pos.mp4",
     gallery: shots("smart-pos", [
       { role: "Manager", title: "Overview", text: "Daily sales, transactions and products sold, with the sales trend, payment methods, top sellers and order sources." },
@@ -205,7 +232,7 @@ export const projects: Project[] = [
     result: "Three role-based apps sharing one booking lifecycle",
     stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS", "PHPMailer", "Dompdf"],
     year: "2025",
-    cover: { ground: "#13212b", accent: "#f2996b", device: "browser", frames: [0, 3, 14], back: "#d67766" },
+    cover: { ground: "#13212b", accent: "#f2996b", device: "browser", frames: [0, 3, 14], glow: "#b9604e" },
     video: "/videos/car-rental.mp4",
     gallery: shots("car-rental", [
       { role: "Customer", title: "Landing page", text: "The public site where customers learn about the service and start a booking." },
@@ -243,31 +270,6 @@ export const projects: Project[] = [
     ]),
   },
   {
-    slug: "laf",
-    title: "LAF Website Modernization",
-    kind: "Little Ark Foundation",
-    problem: "The foundation's WordPress site was slow, hard to maintain and could not take donations online.",
-    built:
-      "A rebuild in Next.js and TypeScript with online giving through PayPal and Xendit (one-time, monthly and annual), payment webhooks stored in Postgres, a contact form sent through Resend, a live Facebook feed and impact numbers read from a Google Sheet. Every page works from a 390 px phone up to a desktop monitor.",
-    result: "WordPress replaced by a Next.js site that takes donations, live at littlearkfoundation.org",
-    stack: ["Next.js", "TypeScript", "Tailwind CSS", "PostgreSQL", "PayPal & Xendit"],
-    year: "2026",
-    href: "https://www.littlearkfoundation.org/",
-    cover: { ground: "#0f2a1d", accent: "#9fe8bf", device: "browser", label: "Website", back: "#0a66b5" },
-    gallery: shots("laf", [
-      { phone: true, role: "Public", title: "Home", text: "A full-bleed hero with the foundation's promise and a Give Hope button in every header." },
-      { phone: true, role: "Donor", title: "Give Hope", text: "The donation start page, with bed nights, rides and meals pulled live from the foundation's Google Sheet." },
-      { phone: true, role: "Donor", title: "Donate from the Philippines", text: "One-time, monthly or annual gifts through Xendit checkout, with bank transfer and GCash QR beside it." },
-      { phone: true, role: "Public", title: "Facebook feed", text: "The foundation's latest Facebook posts, fetched from the Graph API so the page never goes stale." },
-      { phone: true, role: "Public", title: "Video library", text: "News features and stories from YouTube, embedded so they load only when played." },
-      { phone: true, role: "Public", title: "Contact", text: "A validated contact form that emails the team's shared inbox through Resend." },
-      { phone: true, role: "Public", title: "The Ark", text: "The story of how one family's fight with illness became the foundation's mission." },
-      { phone: true, role: "Public", title: "Our Voyage", text: "The foundation's work with children in cancer treatment, told through its own families." },
-      { phone: true, role: "Public", title: "Get on Board", text: "Every way to help in one place: give, volunteer, partner or advocate." },
-      { phone: true, role: "Public", title: "Transparency", text: "Registration details and reports that show donors and partners where support goes." },
-    ]),
-  },
-  {
     slug: "portfolio-v1",
     title: "Portfolio v1",
     kind: "Personal project",
@@ -278,7 +280,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui", "Framer Motion"],
     year: "2026",
     href: "https://github.com/Jay-Scripts/My-Website-Portfolio",
-    cover: { ground: "#101a3a", accent: "#a9c1ff", device: "browser", label: "Website", frames: [0, 7, 1], back: "#1b47e0" },
+    cover: { ground: "#101a3a", accent: "#a9c1ff", device: "browser", label: "Website", frames: [0, 7, 1], glow: "#3f66ff" },
     gallery: shots("portfolio-v1", [
       { phone: true, role: "Visitor", title: "Home", text: "On a phone the portrait comes first and the buttons run full width; on desktop the name and portrait sit side by side." },
       { phone: true, role: "Visitor", title: "Dark theme and menu", text: "The second theme is one tap away. The seven links in the desktop bar fold into a menu on a phone." },
@@ -306,7 +308,7 @@ export const projects: Project[] = [
     result: "Three offices on one live queue, from kiosk to display",
     stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS"],
     year: "2025",
-    cover: { ground: "#24261b", accent: "#e9d68c", device: "browser", frames: [4, 3, 8], back: "#ebe7df" },
+    cover: { ground: "#24261b", accent: "#e9d68c", device: "browser", frames: [4, 3, 8], glow: "#7d7462" },
     gallery: shots("grc-queue", [
       { role: "Visitor", title: "Kiosk", text: "The welcome screen students see before they join a queue." },
       { role: "Visitor", title: "Choose department", text: "Registrar, Cashier or Admission, read from the departments the admin set up." },
@@ -329,7 +331,7 @@ export const projects: Project[] = [
     result: "My first freelance build: a whole school year, from application to certificate",
     stack: ["PHP", "MySQL", "JavaScript", "HTML", "CSS"],
     year: "2024",
-    cover: { ground: "#262019", accent: "#9fd99a", device: "browser", frames: [8, 3, 6], back: "#1b6420" },
+    cover: { ground: "#262019", accent: "#9fd99a", device: "browser", frames: [8, 3, 6], glow: "#3d9a42" },
     gallery: shots("tsis-enrollment", [
       { phone: true, role: "Student", title: "Home", text: "The school's landing page and the way in to enrollment." },
       { phone: true, role: "Student", title: "Sign in as", text: "One screen splits students from the registrar." },
@@ -356,7 +358,7 @@ export const projects: Project[] = [
     result: "The first counter, and the start of what became Smart POS",
     stack: ["HTML", "CSS", "JavaScript"],
     year: "2024",
-    cover: { ground: "#331800", accent: "#ffb35c", device: "browser", frames: [0, 1, 6], back: "#7a3b00" },
+    cover: { ground: "#331800", accent: "#ffb35c", device: "browser", frames: [0, 1, 6], glow: "#d97b1e" },
     gallery: shots("big-brew", [
       { phone: true, role: "Cashier", title: "Main menu", text: "Six drink categories as photo buttons, three to a row on desktop and two on a phone." },
       { phone: true, role: "Cashier", title: "Milk tea", text: "Tapping a drink adds it to the order with its size and price. The first button switches between medium and grande." },

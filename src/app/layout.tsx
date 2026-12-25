@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Newsreader } from "next/font/google";
+import { Geist, Geist_Mono, League_Spartan, Newsreader } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Cursor } from "@/components/cursor";
 import { SmoothScroll } from "@/components/smooth-scroll";
@@ -9,6 +9,8 @@ import "./globals.css";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], style: "italic" });
+// Only the name in the hero.
+const spartan = League_Spartan({ variable: "--font-spartan", subsets: ["latin"], weight: "700" });
 
 const title = `${site.name} — ${site.role}`;
 
@@ -58,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} ${spartan.variable} antialiased`}
     >
       {/* Browser extensions add attributes to <body> before React loads. */}
       <body suppressHydrationWarning>

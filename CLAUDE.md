@@ -4,7 +4,7 @@ Goal of this site: land a **full-stack software engineer** role. Every change mu
 easier to find (SEO), faster to judge (a recruiter gives it ~30 s) or nicer to use on a phone.
 
 Stack: Next.js (App Router) + TypeScript, Tailwind v4, shadcn/ui (base-ui), next-themes,
-motion, and one 2D-canvas scene in the hero (`cover-reel.tsx`, the project covers on a 3D ring). All copy lives in `src/content.ts`.
+motion, and one 2D-canvas scene in the hero (`projector.tsx`, the slide projector that shows the project covers). All copy lives in `src/content.ts`.
 
 ## SEO (always)
 
@@ -42,20 +42,21 @@ motion, and one 2D-canvas scene in the hero (`cover-reel.tsx`, the project cover
 
 ## Project covers and galleries
 
-- The hero reel, the climb and the stack's notes show `public/projects/<slug>/cover.webp`, one brochure-style cover per project.
+- The hero's slide show, the climb and the stack's notes show `public/projects/<slug>/cover.webp`, one brochure-style cover per project.
   `scripts/covers.mjs` draws them from the system's real screens (brochure, booklet, devices): run it, never
   edit the WebP. No illustrations, no AI-generated art, no plain screenshot.
 - Work does not use those covers: `src/components/project-cover.tsx` shows a live deck of the real modules
   on a flat ground (`cover` in `content.ts`).
 - New project: add its cover to `scripts/covers.mjs`, put screenshots in `public/projects/<slug>/<slug>-01.webp` (WebP, max 1600 px),
-  add `gallery` entries with role, title and one sentence on what the module does.
+  give its `cover` a `glow` (the light it throws in the hero), add `gallery` entries with role, title and one sentence on what the module does.
 - Videos in `public/videos` stay `preload="none"` and should be under ~15 MB (720p H.264).
 
 ## Theme
 
 - Two themes, one set of tokens in `src/app/globals.css` (`:root` = light, `.dark` = dark).
   Use token classes (`bg-background`, `text-muted-foreground`, `text-signal`), never raw hex in
-  components (the hero reel and OG image are the only exceptions).
+  components (the hero's projector and OG image are the only exceptions).
+  The hero is a dark room in both themes: `.room` holds its colours, and the header wears it while over the hero.
 - Text contrast at least 4.5:1 in both themes. Check new colours before using them.
 - No purple/violet gradients, glassmorphism or emoji bullets.
 

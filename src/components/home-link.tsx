@@ -124,7 +124,7 @@ export function HomeLink({ children }: { children: ReactNode }) {
       href="#top"
       onPointerEnter={play}
       onFocus={play}
-      className="link-draw flex min-h-11 items-center gap-2 max-sm:tracking-[0.08em]"
+      className="link-draw flex min-h-11 items-center gap-2"
     >
       <span ref={mark} className="relative size-6.5 shrink-0 text-signal">
         <Logo className="size-full" />

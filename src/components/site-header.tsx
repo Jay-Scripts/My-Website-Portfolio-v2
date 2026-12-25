@@ -11,6 +11,7 @@ import { HomeLink } from "@/components/home-link";
 import { glide } from "@/components/smooth-scroll";
 import { playThemeWave, prepareThemeWave } from "@/components/theme-wave";
 import { site } from "@/content";
+import { cn } from "@/lib/utils";
 
 export const nav = [
   { label: "Work", id: "work" },
@@ -35,6 +36,10 @@ const sectionInView = () => {
   const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
   return nav.findLast(({ id }) => atEnd || document.getElementById(id)!.getBoundingClientRect().top <= innerHeight / 2);
 };
+
+/** The hero is a dark room in both themes: the header has no ground of its own at the top of it, and the room's colours until it leaves. */
+const surroundings = () =>
+  document.getElementById("top")!.getBoundingClientRect().bottom < 32 ? "page" : scrollY > 8 ? "room" : "top";
 
 function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -88,6 +93,7 @@ export function SiteHeader() {
   const target = useRef<string | null>(null);
   const lenis = useLenis();
   const current = useSyncExternalStore(onMove, sectionInView, () => undefined);
+  const around = useSyncExternalStore(onMove, surroundings, () => "top");
   const here = (id: string) => (current?.id === id ? "location" : undefined);
 
   // Scroll after the sheet has closed, so its scroll lock can't undo the jump.
@@ -99,14 +105,20 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="fixed inset-x-0 top-0 z-20 bg-background/75 backdrop-blur-md">
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-20 text-foreground",
+        around !== "page" && "room",
+        around !== "top" && "bg-background/75 backdrop-blur-md"
+      )}
+    >
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
       >
         Skip to content
       </a>
-      <div className="wrap flex h-16 items-center justify-between font-mono text-xs tracking-[0.15em] uppercase">
+      <div className="wrap flex h-16 items-center justify-between text-[0.9375rem]">
         <div className="relative">
           <HomeLink>{site.name}</HomeLink>
           {/* Where the links are behind the menu, the section's name stands under the owner's. */}

@@ -80,7 +80,7 @@ function PhoneCard({ src }: { src: string }) {
 export const deckFrames = (cover: Cover, gallery: Module[]) =>
   (cover.frames ?? [0, 1, 2]).map((i) => gallery[i]).filter(Boolean);
 
-/** The small label in a cover's top-left corner, type over year (also used by the hero reel). */
+/** The small label in a cover's top-left corner, type over year. */
 export const coverLabel = (p: Project) =>
   `${p.cover.label ?? (p.cover.device === "phone" ? "Mobile app" : "Web app")}\n${p.year}`;
 
