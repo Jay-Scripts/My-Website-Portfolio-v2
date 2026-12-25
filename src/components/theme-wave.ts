@@ -114,28 +114,22 @@ function glow(ms: number, x: number, y: number) {
 let turn = 0;
 let switching = false;
 
-/** The same squeeze and wave out of the middle of `el`, over the live page: it still scrolls and clicks. `strength` 1 bends as hard as the switch; without `ring` the page only warps, no glow. */
-export function playShockwave(el: HTMLElement, strength = 0.1, ring = true) {
+/** The same squeeze and wave out of the middle of `el`, over the live page: it still scrolls and clicks. It only warps the page, without the switch's glow; `strength` 1 bends as hard as the switch. */
+export function playShockwave(el: HTMLElement, strength = 0.1) {
   if (switching) return;
   prepareThemeWave();
   const mine = ++turn;
-  const layers = ["shock-glow", "shock-lens"].map((name) => {
-    const layer = document.createElement("div");
-    layer.ariaHidden = "true";
-    layer.className = `theme-layer z-30 ${name}`;
-    return layer;
-  });
-  const [light, lens] = layers;
-  document.body.append(...(ring ? layers : [lens]));
+  const lens = document.createElement("div");
+  lens.ariaHidden = "true";
+  lens.className = "theme-layer z-30";
+  document.body.append(lens);
   const start = performance.now();
   const frame = () => {
     const ms = performance.now() - start;
-    if (ms >= END || mine !== turn) return layers.forEach((layer) => layer.remove());
+    if (ms >= END || mine !== turn) return lens.remove();
     // Read every frame: the page may be scrolling.
     const b = el.getBoundingClientRect();
     const [x, y] = [b.left + b.width / 2, b.top + b.height / 2];
-    Object.entries(glow(ms, x, y)).forEach(([name, value]) => light.style.setProperty(name, value));
-    light.style.opacity = `${1 - smooth(1100, END, ms)}`;
     bend(ms, x, y, strength);
     if (document.getElementById("theme-bend"))
       lens.style.backdropFilter = `${ms < 390 ? "url(#theme-squeeze)" : ""} ${ms > RELEASE ? "url(#theme-bend)" : ""}`;

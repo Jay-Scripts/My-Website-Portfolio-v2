@@ -10,7 +10,7 @@ import type { Module } from "@/content";
 
 // The hero intro in reverse: the hero spirals a wall of screens into each cover; opening a cover
 // spirals its screens back out into a wall, merges them into one stack in the centre, and the stack
-// bursts (shockwave + sparks) as the gallery pops up. Closing plays the hero's own direction: the screens
+// bursts into sparks as the gallery pops up. Closing plays the hero's own direction: the screens
 // stack where the gallery was and spiral back into the cover, sparking as they land, and the last one home warps the page.
 
 const io = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
@@ -75,7 +75,7 @@ export function GalleryLaunch({
     if (closing) {
       const t = [
         // The page is squeezed in while the last screens arrive, and let go as they land.
-        setTimeout(() => playShockwave(card, 0.4, false), homeAt * 1000 - RELEASE),
+        setTimeout(() => playShockwave(card, 0.4), homeAt * 1000 - RELEASE),
         setTimeout(() => onLanded?.(), homeAt * 1000),
         setTimeout(onDone, (homeAt + 0.35) * 1000),
       ];
@@ -152,19 +152,8 @@ export function GalleryLaunch({
         {closing ? burst(sx, sy, 28, from.width * 0.7, "h", FLY) : burst(sx, sy, 24, from.width * 0.6, "s")}
       </div>
 
-      {/* The boom: a shockwave and a wide ring of sparks where the stack bursts. */}
-      {boom && (
-        <>
-          <motion.span
-            className="absolute rounded-full border-2 border-signal"
-            style={{ left: W / 2 - 150, top: H / 2 - 150, width: 300, height: 300 }}
-            initial={{ scale: 0.3, opacity: 0.9 }}
-            animate={{ scale: Math.max(W, H) / 220, opacity: 0 }}
-            transition={{ duration: BOOM, ease: "easeOut" }}
-          />
-          {burst(W / 2, H / 2, 40, Math.min(W, H) * 0.55, "b")}
-        </>
-      )}
+      {/* The boom: sparks where the stack bursts. */}
+      {boom && burst(W / 2, H / 2, 40, Math.min(W, H) * 0.55, "b")}
 
       {shots.map((m, i) => {
         const tx = ox + (i % cols) * (tw + gap) + tw / 2;
