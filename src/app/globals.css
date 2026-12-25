@@ -276,17 +276,19 @@
 /* The stack as piles of books (stack-pile.tsx). A book is a real box: a spine, a cover on top and pages at both ends. */
 .pile {
   --thin: 44px;
+  --step: 7px;
+  --deep: 190px;
+  --letter: 17px;
   width: min(78%, 300px);
   margin-inline: auto;
   transform-style: preserve-3d;
   transform: rotateX(-13deg) rotateY(var(--turn));
 }
 .book {
-  --deep: 190px;
   --half: calc(var(--deep) / 2);
   position: relative;
   width: var(--w);
-  height: calc(var(--thin) + var(--used) * 7px);
+  height: calc(var(--thin) + var(--used) * var(--step));
   margin-left: var(--x);
   transform-style: preserve-3d;
   transform: rotateY(var(--r));
@@ -302,15 +304,19 @@
   inset: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding-inline: 24px;
+  gap: 6px;
+  padding-inline: 21px;
   border-radius: 2px;
   background:
     linear-gradient(rgb(255 255 255 / 20%), transparent 22%, transparent 64%, rgb(0 0 0 / 30%)), var(--cloth);
   color: var(--foil);
+  font-size: var(--letter);
   line-height: 1;
   white-space: nowrap;
   transform: translateZ(var(--half));
+}
+.book-spine.font-serif {
+  font-size: calc(var(--letter) * 1.13);
 }
 .book-spine::before,
 .book-spine::after {
@@ -361,9 +367,14 @@
   border-image: conic-gradient(var(--primary) 0 0) fill 0 / 0 / 0 100vw;
 }
 @media (min-width: 64rem) {
+  /* The whole section is one screen: --room is what the heading and the table leave, and the tallest pile fills it. */
   .pile {
-    --thin: 36px;
-    width: 88%;
+    --room: calc(100svh - 360px);
+    --thin: clamp(20px, var(--room) * 0.0687, 44px);
+    --step: clamp(3px, var(--room) * 0.0134, 8.5px);
+    --deep: clamp(110px, var(--room) * 0.36, 220px);
+    --letter: clamp(14px, var(--thin) * 0.5, 19px);
+    width: 93%;
   }
   .book {
     --wait: calc(var(--pile) * 105ms);

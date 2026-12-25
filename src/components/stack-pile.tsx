@@ -56,10 +56,10 @@ const marks: Record<string, SimpleIcon> = {
 };
 
 const lettering = [
-  "font-serif text-xl italic",
-  "text-[1.0625rem] font-bold",
-  "font-serif text-[1.1875rem] font-semibold",
-  "text-[1.0625rem] font-medium",
+  "font-serif italic",
+  "font-bold",
+  "font-serif font-semibold",
+  "font-medium",
 ];
 
 const turns = [17, 7, -7, -17]; // each pile faces the middle of the table
@@ -82,7 +82,7 @@ function Note({ tool: { name, used } }: { tool: Tool }) {
   return (
     <div className="flex items-center gap-5">
       {used[0] && (
-        <Image src={coverSrc(used[0].slug)} alt="" width={128} height={88} className="w-28 shrink-0 rounded-sm sm:w-32" />
+        <Image src={coverSrc(used[0].slug)} alt="" width={128} height={88} className="w-28 shrink-0 rounded-sm sm:w-32 lg:w-24" />
       )}
       <p className="max-w-[60ch] lg:text-lg">
         <strong>{name}</strong>{" "}
@@ -126,7 +126,7 @@ export function StackPile({ groups }: { groups: { group: string; tools: Tool[] }
   }, [still]);
 
   return (
-    <div ref={ref}>
+    <div ref={ref} className="lg:mt-auto">
       <div className="wrap grid gap-y-16 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-5">
         {piles.map(({ group, tools }, p) => {
           const pick = (tool: Tool) => {
@@ -141,12 +141,12 @@ export function StackPile({ groups }: { groups: { group: string; tools: Tool[] }
               aria-labelledby={`stack-${group}`}
               className="relative flex flex-col justify-end max-lg:overflow-y-clip"
             >
-              <h4
+              <h3
                 id={`stack-${group}`}
-                className="mb-9 font-serif text-3xl leading-none italic lg:absolute lg:inset-x-0 lg:bottom-6 lg:z-1 lg:mb-0 lg:text-center lg:text-4xl lg:text-primary-foreground"
+                className="mb-9 font-serif text-3xl leading-none italic lg:absolute lg:inset-x-0 lg:bottom-[1svh] lg:z-1 lg:mb-0 lg:text-center lg:text-[clamp(1.75rem,4.2svh,2.25rem)] lg:text-primary-foreground"
               >
                 {group}
-              </h4>
+              </h3>
               <div className="relative z-1 perspective-[1500px] perspective-origin-top">
                 <ul className="pile" style={{ "--turn": `${turns[p]}deg` } as CSSProperties}>
                   {tools.map((tool, i) => {
@@ -173,7 +173,7 @@ export function StackPile({ groups }: { groups: { group: string; tools: Tool[] }
                         >
                           {tool.name}
                           {mark && (
-                            <svg viewBox="0 0 24 24" aria-hidden className="ml-auto size-4.5 shrink-0 fill-current">
+                            <svg viewBox="0 0 24 24" aria-hidden className="ml-auto size-[1.05em] shrink-0 fill-current">
                               <path d={mark.path} />
                             </svg>
                           )}
@@ -184,7 +184,7 @@ export function StackPile({ groups }: { groups: { group: string; tools: Tool[] }
                 </ul>
               </div>
               {/* The table. Below lg every pile has its own, with its own note. */}
-              <div aria-live="polite" className="table-top -mt-14 flex min-h-64 items-center pt-28 pb-6 sm:max-lg:pr-6 lg:min-h-46 lg:py-0">
+              <div aria-live="polite" className="table-top -mt-14 flex min-h-64 items-center pt-28 pb-6 sm:max-lg:pr-6 lg:min-h-[max(9rem,19svh)] lg:py-0">
                 <div className="relative z-1 lg:hidden">
                   <Note tool={picked[p]} />
                 </div>
@@ -193,8 +193,8 @@ export function StackPile({ groups }: { groups: { group: string; tools: Tool[] }
           );
         })}
       </div>
-      <div aria-live="polite" className="hidden bg-primary pt-5 pb-10 text-primary-foreground lg:block">
-        <div className="wrap flex min-h-22 items-center">
+      <div aria-live="polite" className="hidden bg-primary py-[1.6svh] text-primary-foreground lg:block">
+        <div className="wrap flex min-h-17 items-center">
           <Note tool={picked[last]} />
         </div>
       </div>

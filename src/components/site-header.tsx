@@ -15,6 +15,7 @@ export const nav = [
   { label: "Work", id: "work" },
   { label: "Journey", id: "journey" },
   { label: "About", id: "about" },
+  { label: "Stack", id: "stack" },
   { label: "Experience", id: "experience" },
   { label: "Certificates", id: "certificates" },
   { label: "Contact", id: "contact" },

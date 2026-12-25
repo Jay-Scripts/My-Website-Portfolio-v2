@@ -197,8 +197,8 @@ export default function Home() {
         </section>
 
         <section id="about" aria-labelledby="about-title" className="scroll-mt-0">
-          {/* One whole screen, header included; svh so a phone's address bar can't make it jump. */}
-          <div className="wrap flex min-h-svh flex-col pt-28 md:pb-14">
+          {/* One whole screen, header included; on desktop its spacing and text follow the window's height so it always fits. */}
+          <div className="wrap flex min-h-svh flex-col pt-28 md:pb-14 lg:pt-[clamp(5rem,12svh,7rem)] lg:pb-[clamp(1.5rem,6svh,3.5rem)] lg:[&>header]:mb-[clamp(1.25rem,5svh,3.5rem)]">
             <SectionHead id="about-title" title="About" />
             <div className="grid gap-10 md:my-auto md:grid-cols-12 md:gap-16 lg:max-h-160 lg:flex-1">
               <figure className="relative mx-auto aspect-[4/5] w-full max-w-xs overflow-hidden rounded-md bg-card md:col-span-4 md:max-w-none lg:aspect-auto">
@@ -211,8 +211,8 @@ export default function Home() {
                 />
               </figure>
               <div className="flex flex-col justify-between md:col-span-8">
-                <p className="font-serif text-2xl leading-snug italic md:text-3xl xl:text-4xl xl:leading-snug">{about.text}</p>
-                <div className="mt-12 border-t pt-6">
+                <p className="font-serif text-2xl leading-snug italic md:text-3xl lg:text-[clamp(1.5rem,min(4.6svh,2.6vw),2.25rem)] lg:leading-snug">{about.text}</p>
+                <div className="mt-12 border-t pt-6 lg:mt-6">
                   <h3 className="font-mono text-xs tracking-[0.15em] text-signal uppercase">Education</h3>
                   <p className="mt-3 text-xl font-semibold">{about.education.degree}</p>
                   <p className="text-muted-foreground">
@@ -223,12 +223,20 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="mt-20 overflow-clip pt-6 md:mt-10">
-            <h3 className="wrap mb-14 font-serif text-[clamp(2rem,4.4vw,3.75rem)] leading-[1.06] tracking-[-0.015em] text-balance italic lg:mb-18">
-              {about.stackTitle}
-            </h3>
-            <StackPile groups={stack} />
-          </div>
+        </section>
+
+        <section
+          id="stack"
+          aria-labelledby="stack-title"
+          className="flex min-h-svh scroll-mt-0 flex-col overflow-clip pt-28 lg:pt-[clamp(4.5rem,10svh,7rem)]"
+        >
+          <h2
+            id="stack-title"
+            className="wrap mb-14 font-serif text-[clamp(2rem,4.4vw,3.75rem)] leading-[1.06] tracking-[-0.015em] text-balance italic lg:mb-0 lg:text-[clamp(2rem,min(4.4vw,7svh),3.75rem)]"
+          >
+            {about.stackTitle}
+          </h2>
+          <StackPile groups={stack} />
         </section>
 
         <section id="experience" aria-labelledby="experience-title" className="wrap py-20 sm:py-32">
