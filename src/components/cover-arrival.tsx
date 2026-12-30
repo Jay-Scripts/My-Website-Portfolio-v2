@@ -3,8 +3,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import type { Module } from "@/content";
 
 // One beat of the hero's intro, played on a project's own cover as it appears: its screens spiral in one by one, sparking
-// as they land; then it pops with a glow, a ring of sparks and the theme switch's shockwave, which opens the cover's
-// ground behind it (theme-wave.ts).
+// as they land; then it pops with a glow and a ring of sparks, and the cover's ground opens behind it (theme-wave.ts).
 // Distances are in cqw: shares of the cover's width.
 
 /** Seconds from the first screen to the pop. */

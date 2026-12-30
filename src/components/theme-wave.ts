@@ -138,13 +138,13 @@ export function playShockwave(el: HTMLElement, strength = 0.1) {
   frame();
 }
 
-/** Opens `el` as a circle from its middle, its edge on the shockwave's. Call together with playShockwave; unseen until the wave leaves. */
+/** Opens `el` as a circle from its middle, at the shockwave's pace; unseen for the first RELEASE ms. */
 export function openWithWave(el: HTMLElement) {
   const b = el.getBoundingClientRect();
   const [x, y] = [b.left + b.width / 2, b.top + b.height / 2];
   const radii = Array.from({ length: 21 }, (_, i) => at(RELEASE + i * 40, x, y).front);
   const opening = el.animate({ clipPath: radii.map((r) => `circle(${r}px)`) }, { duration: 800, delay: RELEASE, fill: "backwards" });
-  // The wave's own clock: left alone, the browser starts it a few frames late.
+  // On the clock from this call: left alone, the browser starts it a few frames late.
   opening.startTime = performance.now();
 }
 
