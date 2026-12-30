@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent } from "react";
+import { ArrowRight } from "lucide-react";
 import { coverSrc, projects, site } from "@/content";
 import { useStill } from "@/lib/use-still";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,14 @@ export function Hero() {
   const advance = (by: number) =>
     setTray((t) => (t.turn !== t.landed ? t : { turn: t.turn + by, landed: still ? t.turn + by : t.landed }));
 
+  // Pointing at the picture or the project's link, or tabbing to it, holds the slide.
+  const hold = {
+    onPointerEnter: (e: PointerEvent) => e.pointerType === "mouse" && setHeld(true),
+    onPointerLeave: () => setHeld(false),
+    onFocus: (e: FocusEvent) => e.currentTarget.matches(":focus-visible") && setHeld(true),
+    onBlur: () => setHeld(false),
+  };
+
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting));
     io.observe(section.current!);
@@ -65,16 +74,12 @@ export function Hero() {
         <div className="show" style={{ "--cast": project.cover.glow } as CSSProperties}>
           <div aria-hidden className={cn("show-glow transition-opacity duration-250", !lit && "opacity-10")} />
 
-          {/* Pointing at the picture or tabbing to it holds the slide. */}
           <button
             ref={picture}
             type="button"
             aria-label={`${project.title}. Show the next project`}
             className="show-picture"
-            onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
-            onPointerLeave={() => setHeld(false)}
-            onFocus={(e) => e.currentTarget.matches(":focus-visible") && setHeld(true)}
-            onBlur={() => setHeld(false)}
+            {...hold}
             onPointerDown={(e) => (press.current = { x: e.clientX, swiped: false })}
             onPointerUp={(e) => {
               const dx = e.clientX - press.current.x;
@@ -120,20 +125,21 @@ export function Hero() {
           </h1>
 
           <div className="show-copy">
-            <p className="min-h-[5.7em] text-muted-foreground md:min-h-0">
-              <strong className="font-semibold text-foreground">{project.title}</strong>, <time>{project.year}</time>
-              <br />
-              {project.result}
-            </p>
-            <p className="text-balance">
-              <strong className="block font-semibold">{site.pitch.role}</strong>
-              {site.pitch.text}
-            </p>
-            <p className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <a href="#work" className="flex min-h-12 items-center bg-foreground px-5.5 font-semibold text-background">
-                See all {projects.length} projects
+            <p>{site.pitch}</p>
+            {/* Names the slide on the wall and leads to it in Work. */}
+            <a
+              href={`#${project.slug}`}
+              className="group flex min-h-16 items-center justify-between gap-4 border-y text-xl leading-tight font-semibold tracking-tight md:min-h-20 md:text-2xl xl:text-3xl"
+              {...hold}
+            >
+              <span className={cn("text-balance transition-opacity duration-150", turning && "opacity-0")}>{project.title}</span>
+              <ArrowRight aria-hidden className="size-[1em] shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1.5" />
+            </a>
+            <p className="flex flex-wrap items-center gap-x-6 font-semibold underline underline-offset-4">
+              <a href="#work" className="flex min-h-12 items-center">
+                All projects
               </a>
-              <a href={site.resume} className="flex min-h-12 items-center font-semibold underline underline-offset-4">
+              <a href={site.resume} className="flex min-h-12 items-center">
                 Résumé
               </a>
             </p>

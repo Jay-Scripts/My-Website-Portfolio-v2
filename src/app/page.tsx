@@ -49,7 +49,7 @@ export default function Home() {
           <WorkReveal />
           <ol>
             {work.map((p) => (
-              <li key={p.title} className="border-b">
+              <li key={p.title} id={p.slug} className="scroll-mt-16 border-b">
                 <article data-reveal className="group relative grid gap-6 py-8 transition-colors sm:py-10 md:grid-cols-12 md:px-4 md:hover:bg-card">
                   <p aria-hidden className="font-mono text-xs text-muted-foreground md:col-span-1">
                     <Words text={p.year} />

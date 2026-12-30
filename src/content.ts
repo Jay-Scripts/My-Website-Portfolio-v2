@@ -13,11 +13,8 @@ export const site = {
   url: "https://jay-scripts.github.io/My-Website-Portfolio-v2",
   location: "Manila, PH",
   year: "2026",
-  // The hero's two sentences: the role on its own line, then what it means in practice.
-  pitch: {
-    role: "Full-stack software engineer in Manila.",
-    text: "I design and build responsive web and mobile apps, from the UI/UX to the database.",
-  },
+  // The hero's one line, above the project on the wall.
+  pitch: "Full-stack software engineer in Manila.",
   // ~155 characters, shown under the name in Google results.
   description:
     "Cornelio Gatbonton Jr, full-stack software engineer in Manila building responsive web and mobile apps with Next.js, React, TypeScript and Supabase.",
