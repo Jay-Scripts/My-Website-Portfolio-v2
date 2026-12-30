@@ -125,11 +125,14 @@ export function Hero() {
           </h1>
 
           <div className="show-copy">
-            <p>{site.pitch}</p>
+            <p className="text-balance">
+              <strong className="block font-semibold">{site.pitch.role}</strong>
+              {site.pitch.text}
+            </p>
             {/* Names the slide on the wall and leads to it in Work. */}
             <a
               href={`#${project.slug}`}
-              className="group flex min-h-16 items-center justify-between gap-4 border-y text-xl leading-tight font-semibold tracking-tight md:min-h-20 md:text-2xl xl:text-3xl"
+              className="group flex min-h-16 items-center justify-between gap-4 border-y text-xl leading-tight font-semibold tracking-tight md:min-h-14 md:text-2xl md:tall:min-h-20 xl:text-3xl"
               {...hold}
             >
               <span className={cn("text-balance transition-opacity duration-150", turning && "opacity-0")}>{project.title}</span>
