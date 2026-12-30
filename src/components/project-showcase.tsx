@@ -2,15 +2,18 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useState } from "react";
+import { Play } from "lucide-react";
 import { useStill } from "@/lib/use-still";
 import { GalleryLaunch } from "@/components/gallery-launch";
 import { coverLabel, ProjectCover } from "@/components/project-cover";
+import { Button } from "@/components/ui/button";
 import type { Project } from "@/content";
 
-// The pop-up (and its dialog library) loads on first open, so the page hydrates without it.
+// The pop-ups (and their dialog library) load on first open, so the page hydrates without it.
 const ProjectGallery = dynamic(() => import("@/components/project-gallery").then((m) => m.ProjectGallery));
+const Walkthrough = dynamic(() => import("@/components/walkthrough").then((m) => m.Walkthrough));
 
-// Cover + its gallery pop-up. Sits above the row's stretched GitHub link (z-10).
+// Cover + its gallery pop-up, and the walkthrough video in one of its own. Sits above the row's stretched GitHub link (z-10).
 export function ProjectShowcase({ project }: { project: Project }) {
   const [open, setOpen] = useState(false);
   // The clicked cover (the screens leave from it and come home to it); each open remounts the gallery so its intro replays.
@@ -19,6 +22,8 @@ export function ProjectShowcase({ project }: { project: Project }) {
   const [launching, setLaunching] = useState<false | "open" | "close">(false);
   // The cover is empty while its screens are out: from the click until the last one has flown home.
   const [away, setAway] = useState(false);
+  // null until the first click, so the pop-up's code waits for it.
+  const [watching, setWatching] = useState<boolean | null>(null);
   const still = useStill();
   const landed = useCallback(() => setOpen(true), []);
   const home = useCallback(() => setAway(false), []);
@@ -35,6 +40,16 @@ export function ProjectShowcase({ project }: { project: Project }) {
         away={away}
         onOpen={project.gallery ? (el) => (setCard([el, opens + 1]), still ? setOpen(true) : (setAway(true), setLaunching("open"))) : undefined}
       />
+      {project.video && (
+        <div data-tag className="mt-3">
+          <Button variant="outline" aria-haspopup="dialog" onClick={() => setWatching(true)} className="h-11 w-full gap-2 text-base">
+            <Play aria-hidden className="fill-current text-signal" />
+            Watch walkthrough{" "}
+            <span className="sr-only">of {project.title}</span>
+          </Button>
+        </div>
+      )}
+      {watching !== null && <Walkthrough project={project} open={watching} onOpenChange={setWatching} />}
       {project.gallery && card && (
         // Mounted (closed) at the click, so its code loads while the screens are in flight.
         <ProjectGallery key={opens} project={project} pop={!still} open={open} onOpenChange={change} />

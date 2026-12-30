@@ -284,7 +284,7 @@ export function ProjectCover({
           onBlur={() => setHover(false)}
           {...shared}
         >
-          <span className="sr-only">{`Open ${title}: ${gallery?.length ?? 0} modules and walkthrough`}</span>
+          <span className="sr-only">{`Open ${title}: ${gallery?.length ?? 0} modules`}</span>
           {body}
         </button>
       ) : (

@@ -101,7 +101,7 @@ export type Project = {
   href?: string;
   cover: Cover;
   gallery?: Module[];
-  // Walkthrough: a file in /public/videos (loads only when played) or a YouTube embed address (loads when its tab opens).
+  // Walkthrough: a file in /public/videos or a YouTube embed address ending in ?rel=0. Loads when its pop-up opens.
   video?: string;
 };
 
