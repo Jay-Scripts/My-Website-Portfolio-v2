@@ -101,7 +101,7 @@ export type Project = {
   href?: string;
   cover: Cover;
   gallery?: Module[];
-  // Walkthrough video in /public/videos. Loads only when played.
+  // Walkthrough: a file in /public/videos (loads only when played) or a YouTube embed address (loads when its tab opens).
   video?: string;
 };
 
@@ -358,6 +358,7 @@ export const projects: Project[] = [
     stack: ["PHP", "MySQL", "JavaScript", "HTML", "CSS"],
     year: "2024",
     cover: { ground: "#262019", accent: "#9fd99a", device: "browser", frames: [8, 3, 6], glow: "#3d9a42" },
+    video: "https://www.youtube-nocookie.com/embed/sjbkBwjbNRQ?rel=0",
     gallery: shots("tsis-enrollment", [
       { phone: true, role: "Student", title: "Home", text: "The school's landing page and the way in to enrollment." },
       { phone: true, role: "Student", title: "Sign in as", text: "One screen splits students from the registrar." },

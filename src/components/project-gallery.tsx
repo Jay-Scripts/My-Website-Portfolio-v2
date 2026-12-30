@@ -107,17 +107,26 @@ export function ProjectGallery({
         </header>
 
         {tab === "video" && project.video ? (
-          <div className="min-h-0 flex-1 bg-black">
-            <video
-              src={project.video}
-              poster={modules[0].src}
-              controls
-              playsInline
-              preload="none"
-              className="h-full w-full object-contain"
-            >
-              Your browser cannot play this video.
-            </video>
+          <div className="flex min-h-0 flex-1 items-center bg-black">
+            {project.video.startsWith("https://") ? (
+              <iframe
+                src={project.video}
+                title={`${project.title} walkthrough`}
+                allow="encrypted-media; fullscreen; picture-in-picture"
+                className="aspect-video max-h-full w-full"
+              />
+            ) : (
+              <video
+                src={project.video}
+                poster={modules[0].src}
+                controls
+                playsInline
+                preload="none"
+                className="h-full w-full object-contain"
+              >
+                Your browser cannot play this video.
+              </video>
+            )}
           </div>
         ) : (
           <>
