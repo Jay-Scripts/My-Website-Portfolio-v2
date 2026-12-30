@@ -259,7 +259,7 @@ export const projects: Project[] = [
     stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS", "PHPMailer", "Dompdf"],
     year: "2025",
     cover: { ground: "#13212b", accent: "#f2996b", device: "browser", frames: [0, 3, 14], glow: "#b9604e" },
-    video: asset("/videos/car-rental.mp4"),
+    video: "https://www.youtube-nocookie.com/embed/grvAROVZjJE?rel=0",
     gallery: shots("car-rental", [
       { role: "Customer", title: "Landing page", text: "The public site where customers learn about the service and start a booking." },
       { role: "Customer", title: "Create account", text: "Sign-up takes contact details, a birthdate and an uploaded ID, and the account waits for an admin to approve it." },
