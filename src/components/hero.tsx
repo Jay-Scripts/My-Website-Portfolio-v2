@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { coverSrc, projects, site } from "@/content";
 import { useStill } from "@/lib/use-still";
 import { cn } from "@/lib/utils";
+import type { Stage } from "./crew";
 
 // The projector only loads in the browser, after the text is on screen.
 const Projector = dynamic(() => import("./projector"), { ssr: false });
@@ -16,21 +17,22 @@ const slideAt = (turn: number) => ((turn % projects.length) + projects.length) %
 
 /**
  * A slide projector in a room: a white wall by day, dark at night. The tray turns one slot, the shutter blinks, the next project
- * lands out of focus and sharpens, and the room takes its colour. On load the covers fly into the tray (load-tray.ts).
+ * lands out of focus and sharpens, and the room takes its colour. On load a crew of agents builds it (crew.ts).
  */
 export function Hero() {
   const still = useStill();
   const section = useRef<HTMLElement>(null);
   const picture = useRef<HTMLButtonElement>(null);
   const opening = useRef<HTMLCanvasElement>(null);
-  const [lamp, setLamp] = useState(true); // off while the opening loads the tray
+  // The crew builds the hero in the dark, the lamp comes on, and once they are gone the show starts.
+  const [stage, setStage] = useState<Stage>("show");
   // `turn` is where the tray is heading, `landed` the slide on the wall. The shutter is closed while they differ.
   const [{ turn, landed }, setTray] = useState({ turn: 0, landed: 0 });
   const [held, setHeld] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
   const press = useRef({ x: 0, swiped: false });
   const turning = turn !== landed;
-  const lit = lamp && !turning;
+  const lit = stage !== "dark" && !turning;
   const project = projects[slideAt(landed)];
 
   const advance = (by: number) =>
@@ -47,10 +49,10 @@ export function Hero() {
       const land = setTimeout(() => setTray((t) => ({ ...t, landed: t.turn })), TURN);
       return () => clearTimeout(land);
     }
-    if (!lamp || still || held || !onScreen) return;
+    if (stage !== "show" || still || held || !onScreen) return;
     const next = setTimeout(() => setTray((t) => ({ ...t, turn: t.turn + 1 })), EVERY - TURN);
     return () => clearTimeout(next);
-  }, [turning, lamp, landed, still, held, onScreen]);
+  }, [turning, stage, landed, still, held, onScreen]);
 
   return (
     <>
@@ -92,8 +94,8 @@ export function Hero() {
                   className={cn("show-slide", !(lit && n === landed) && "invisible")}
                 >
                   <Image {...image} alt={`${title} cover`} preload={n === 0} loading={n === 0 ? undefined : "eager"} />
-                  {/* The same picture out of focus, fading away as the lens finds it. */}
-                  {lit && n === landed && <Image {...image} alt="" loading="eager" className="show-blur" />}
+                  {/* The same picture out of focus, fading away as the lens finds it. The first one the crew brings in, sharp. */}
+                  {lit && n === landed && n !== 0 && <Image {...image} alt="" loading="eager" className="show-blur" />}
                 </span>
               );
             })}
@@ -106,7 +108,7 @@ export function Hero() {
             still={still}
             picture={picture}
             opening={opening}
-            onLamp={setLamp}
+            onStage={setStage}
           />
 
           <h1 id="hero-title" className="show-name">

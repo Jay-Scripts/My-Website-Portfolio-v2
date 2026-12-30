@@ -3,7 +3,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { useTheme } from "next-themes";
 import { projects } from "@/content";
-import { loadCover, loadTray } from "./load-tray";
+import { loadCover, sendCrew, type Stage } from "./crew";
 
 // The projector in the hero, drawn on a 2D canvas: a round slide tray at the bottom of the room, its lamp, and the beam
 // with dust in it. Raw colours are allowed here (scene exception).
@@ -28,7 +28,7 @@ export default function Projector({
   still,
   picture,
   opening: cover,
-  onLamp,
+  onStage,
 }: {
   /** How many slots the tray has turned since the page loaded. */
   turn: number;
@@ -39,10 +39,10 @@ export default function Projector({
   still: boolean;
   /** The picture on the wall, which the beam reaches for. */
   picture: RefObject<HTMLElement | null>;
-  /** The dark cover over the whole screen, which the opening plays on. */
+  /** The cover over the whole screen, which the opening plays on. */
   opening: RefObject<HTMLCanvasElement | null>;
-  /** The opening switches the lamp off while it loads the tray, and on when it is done. Must be stable. */
-  onLamp: (on: boolean) => void;
+  /** Hears how far the opening is. Must be stable. */
+  onStage: (stage: Stage) => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const day = useTheme().resolvedTheme === "light";
@@ -71,16 +71,15 @@ export default function Projector({
     let time = 0;
     let last = 0;
     let raf = 0;
-    const opening = loadTray(cover.current!, canvas, onLamp);
-
     const slides = projects.map(({ slug }) => {
-      const img = loadCover(slug);
+      const img = loadCover(slug, true);
       img.onload = () => !raf && draw(0);
       return img;
     });
+    const opening = sendCrew(cover.current!, canvas, wall, slides, onStage);
 
     const draw = (dt: number) => {
-      if (!W) return;
+      if (!W || (dt && opening && !opening.done && opening.frame(dt))) return;
       time += dt;
       since += dt;
       // One slot, with the click of a mechanism that overshoots and drops back.
@@ -213,8 +212,6 @@ export default function Projector({
       g.strokeStyle = "rgba(255,255,255,.26)";
       g.lineWidth = 1.3;
       g.stroke();
-
-      if (dt && opening && !opening.done) opening.frame(dt, at(R - M / 2, 1.37, M / 2), M);
     };
 
     const loop = (t: number) => {
@@ -265,7 +262,7 @@ export default function Projector({
       resize.disconnect();
       scene.current = null;
     };
-  }, [picture, cover, onLamp]);
+  }, [picture, cover, onStage]);
 
   useEffect(() => scene.current?.set({ turn, lit, animate, still, day }), [turn, lit, animate, still, day]);
 

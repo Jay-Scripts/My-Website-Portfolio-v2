@@ -72,8 +72,8 @@ export type Cover = {
   glow: string;
 };
 
-/** The cover picture in the hero's slide show and on the climb, drawn from the system's own screens by scripts/covers.mjs. */
-export const coverSrc = (slug: string) => asset(`/projects/${slug}/cover.webp`);
+/** The cover picture in the hero's slide show and on the climb, drawn from the system's own screens by scripts/covers.mjs. `small` is 240 px wide, for the projector's tray. */
+export const coverSrc = (slug: string, small = false) => asset(`/projects/${slug}/cover${small ? "-small" : ""}.webp`);
 
 export type Project = {
   slug: string;

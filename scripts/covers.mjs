@@ -73,5 +73,7 @@ writeFileSync(
 );
 execFileSync(chrome, ["--headless=new", "--hide-scrollbars", "--allow-file-access-from-files", "--force-device-scale-factor=2", `--window-size=880,${605 * slugs.length}`, "--virtual-time-budget=8000", `--user-data-dir=${join(tmp, "profile")}`, `--screenshot=${join(tmp, "page.png")}`, pathToFileURL(join(tmp, "page.html")).href], { stdio: "ignore", timeout: 50000 });
 await Promise.all(slugs.map((s, i) => sharp(join(tmp, "page.png")).extract({ left: 0, top: i * 1210, width: 1760, height: 1210 }).resize(1600, 1100).webp({ quality: 84 }).toFile(join(projects, s, "cover.webp"))));
+// The projector's tray shows them the size of a stamp (projector.tsx).
+await Promise.all(slugs.map((s) => sharp(join(projects, s, "cover.webp")).resize(240).webp({ quality: 80 }).toFile(join(projects, s, "cover-small.webp"))));
 rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 console.log(slugs.map((s) => `${s}/cover.webp`).join("\n"));

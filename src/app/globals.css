@@ -391,7 +391,7 @@
     font-size: clamp(1rem, 1.25cqw, 1.125rem);
   }
 }
-/* The page's opening (load-tray.ts). The screen is dark from the first paint, so the hero never flashes before it. Without
+/* The page's opening (crew.ts). The screen is the empty room from the first paint, so the hero never flashes before it. Without
    the script, or if it is late, the cover leaves by itself. A link to a section and reduced motion never see it. */
 .opening {
   position: absolute;
@@ -404,7 +404,7 @@
   animation: opening-late 0.4s 3s forwards;
 }
 .dark .opening {
-  background: #0b0b0d;
+  background: #15161a;
 }
 html:has(:target:not(#top)) .opening {
   display: none;
