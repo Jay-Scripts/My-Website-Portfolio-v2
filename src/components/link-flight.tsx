@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { flyThrough, type Stop } from "@/components/tunnel";
+import { flyThrough, INK, PAPER, type Stop } from "@/components/tunnel";
 import { flight, site } from "@/content";
 import { useStill } from "@/lib/use-still";
 
@@ -25,9 +25,15 @@ export function LinkFlight() {
   const still = useStill();
   const dialog = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const land = useRef<() => void>(undefined);
+  const trip = useRef<ReturnType<typeof flyThrough>>(undefined);
   const [stop, setStop] = useState<Stop>("email");
   const [stuck, setStuck] = useState(false); // no email app came up
+
+  /** The cover shrinks back into the link it came from. */
+  const leave = () => {
+    setStuck(false);
+    trip.current?.leave(() => dialog.current?.close());
+  };
 
   useEffect(() => {
     if (still) return;
@@ -45,19 +51,19 @@ export function LinkFlight() {
     const arrive = (link: HTMLAnchorElement, to: Stop) => {
       if (to === "download") {
         link.click(); // the cover is open, so this one goes straight through
-        return close();
+        return leave();
       }
       if (link.target === "_blank") {
         const tab = window.open(link.href);
         if (tab) {
           tab.opener = null;
-          return close();
+          return leave(); // seen on the way back, if the new tab hides this one
         }
       }
       // Here for the email app and the résumé, and where a new tab this long after the tap is blocked (Safari).
       away = false;
       location.href = link.href;
-      timer = window.setTimeout(() => (to === "email" && !away ? setStuck(true) : close()), PATIENCE);
+      timer = window.setTimeout(() => (to === "email" && !away ? setStuck(true) : leave()), PATIENCE);
     };
 
     const onClick = (e: MouseEvent) => {
@@ -72,13 +78,22 @@ export function LinkFlight() {
       const box = link.getBoundingClientRect();
       // The keyboard's click has no place of its own.
       const [x, y] = e.detail ? [e.clientX, e.clientY] : [box.x + box.width / 2, box.y + box.height / 2];
-      const end = flyThrough(canvas.current!, to, x, y, () => arrive(link, to));
-      land.current = () => {
-        clearTimeout(timer);
-        end();
-      };
+      trip.current = flyThrough(canvas.current!, to, x, y, () => arrive(link, to));
     };
 
+    const onClose = () => {
+      clearTimeout(timer);
+      trip.current?.stop();
+    };
+    // Escape, or the phone's back gesture.
+    const cancel = (e: Event) => {
+      e.preventDefault();
+      clearTimeout(timer);
+      leave();
+    };
+
+    cover.addEventListener("close", onClose);
+    cover.addEventListener("cancel", cancel);
     document.addEventListener("click", onClick);
     document.addEventListener("visibilitychange", left);
     addEventListener("blur", left);
@@ -90,7 +105,9 @@ export function LinkFlight() {
       removeEventListener("blur", left);
       removeEventListener("pagehide", close);
       cover.removeEventListener("wheel", wheel);
-      land.current?.();
+      cover.removeEventListener("close", onClose);
+      cover.removeEventListener("cancel", cancel);
+      onClose();
       close();
     };
   }, [still]);
@@ -99,24 +116,28 @@ export function LinkFlight() {
     <dialog
       ref={dialog}
       aria-label={flight.opening[stop]}
-      onClose={() => land.current?.()}
       className="fixed inset-0 m-0 size-full max-h-none max-w-none touch-none overflow-hidden bg-transparent p-0 backdrop:bg-transparent"
     >
       <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
       {stuck && (
-        <div className="absolute inset-0 grid content-center justify-items-center gap-6 bg-background p-6 text-center text-foreground">
+        // On the paper the flight ended in.
+        <div
+          className="absolute inset-0 grid content-center justify-items-center gap-6 p-6 text-center animate-in duration-300 fade-in"
+          style={{ color: INK }}
+        >
           <p className="font-name text-4xl leading-none font-bold tracking-[-0.045em] text-balance">{flight.stuck}</p>
           <p className="text-lg break-all select-text">{site.email}</p>
           <div className="flex w-full max-w-sm flex-col gap-3">
             <a
               href={mailto}
               ref={(link) => link?.focus()}
-              onClick={() => setTimeout(() => dialog.current?.close(), PATIENCE)}
-              className="flex min-h-12 items-center justify-center bg-foreground px-6 font-semibold text-background"
+              onClick={() => setTimeout(leave, PATIENCE)}
+              className="flex min-h-12 items-center justify-center px-6 font-semibold"
+              style={{ background: INK, color: PAPER }}
             >
               {flight.open}
             </a>
-            <button type="button" onClick={() => dialog.current?.close()} className="min-h-12 font-semibold underline underline-offset-4">
+            <button type="button" onClick={leave} className="min-h-12 font-semibold underline underline-offset-4">
               {flight.back}
             </button>
           </div>
