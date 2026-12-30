@@ -20,8 +20,7 @@ function InPageLinks() {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]');
       const hash = a?.getAttribute("href");
-      // The skip link keeps the native jump, which also moves keyboard focus to main.
-      if (!hash || hash === "#main" || !(hash === "#top" || document.getElementById(hash.slice(1)))) return;
+      if (!hash || !(hash === "#top" || document.getElementById(hash.slice(1)))) return;
       e.preventDefault();
       lenis.scrollTo(hash, glide);
       history.pushState(null, "", hash);

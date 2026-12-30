@@ -112,12 +112,6 @@ export function SiteHeader() {
         around !== "top" && "bg-background/75 backdrop-blur-md"
       )}
     >
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
-      >
-        Skip to content
-      </a>
       <div className="wrap flex h-16 items-center justify-between text-[0.9375rem]">
         <div className="relative">
           <HomeLink>{site.name}</HomeLink>
