@@ -4,10 +4,10 @@ import { useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
 import { useLenis } from "lenis/react";
-import { Menu, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { HomeLink } from "@/components/home-link";
+import { PhoneMenu } from "@/components/phone-menu";
 import { glide } from "@/components/smooth-scroll";
 import { playThemeWave, prepareThemeWave } from "@/components/theme-wave";
 import { site } from "@/content";
@@ -22,6 +22,8 @@ export const nav = [
   { label: "Certificates", id: "certificates" },
   { label: "Contact", id: "contact" },
 ];
+/** One group per bar of the phone's burger. */
+const groups = [nav.slice(0, 2), nav.slice(2, 5), nav.slice(5)];
 
 const onMove = (changed: () => void) => {
   addEventListener("scroll", changed, { passive: true });
@@ -96,9 +98,9 @@ export function SiteHeader() {
   const around = useSyncExternalStore(onMove, surroundings, () => "top");
   const here = (id: string) => (current?.id === id ? "location" : undefined);
 
-  // Scroll after the sheet has closed, so its scroll lock can't undo the jump.
-  const afterClose = (isOpen: boolean) => {
-    if (isOpen || !target.current) return;
+  // Scroll after the menu has closed, so its scroll lock can't undo the jump.
+  const afterClose = () => {
+    if (!target.current) return;
     lenis?.scrollTo(`#${target.current}`, glide);
     history.replaceState(null, "", `#${target.current}`);
     target.current = null;
@@ -142,37 +144,17 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-1">
           <ThemeToggle />
-          <Sheet open={open} onOpenChange={setOpen} onOpenChangeComplete={afterClose}>
-            <SheetTrigger render={<Button variant="ghost" size="icon" className="size-11 lg:hidden" />}>
-              <Menu aria-hidden />
-              <span className="sr-only">Open menu</span>
-            </SheetTrigger>
-            <SheetContent side="right" className="p-6 pt-16 data-[side=right]:w-full data-[side=right]:sm:max-w-sm">
-              <SheetTitle className="font-mono text-xs tracking-[0.15em] text-muted-foreground uppercase">
-                Menu
-              </SheetTitle>
-              <nav aria-label="Mobile">
-                <ul>
-                  {nav.map((n) => (
-                    <li key={n.id} className="border-b">
-                      <a
-                        href={`#${n.id}`}
-                        aria-current={here(n.id)}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          target.current = n.id;
-                          setOpen(false);
-                        }}
-                        className="block py-4 text-3xl font-semibold tracking-[-0.03em] aria-[current]:text-signal"
-                      >
-                        {n.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </SheetContent>
-          </Sheet>
+          <PhoneMenu
+            groups={groups}
+            current={current?.id}
+            open={open}
+            onOpenChange={setOpen}
+            onPick={(id) => {
+              target.current = id;
+              setOpen(false);
+            }}
+            onClosed={afterClose}
+          />
         </div>
       </div>
     </header>
