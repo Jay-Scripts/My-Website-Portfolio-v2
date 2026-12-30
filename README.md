@@ -49,7 +49,6 @@ src/
   components/         hero, 3D graph, covers, gallery, header
 public/
   projects/<slug>/    module screenshots (WebP)
-  videos/             walkthroughs
   certificates/       certificate scans
 ```
 

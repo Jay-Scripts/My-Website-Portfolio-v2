@@ -178,7 +178,6 @@ export const projects: Project[] = [
     stack: ["Expo React Native", "TypeScript", "Supabase", "PostgreSQL"],
     year: "2026",
     cover: { ground: "#4a0d12", accent: "#ff8a8a", device: "phone", frames: [2, 1, 4], glow: "#c3283c" },
-    video: asset("/videos/bloodnetwork.mp4"),
     gallery: shots("bloodnetwork", [
       { role: "Donor", title: "Sign in", text: "Donors sign in with email and password or with Google." },
       { role: "Donor", title: "Home", text: "Blood type, units donated and the next booked drive, with the one step to do before it." },
