@@ -199,6 +199,11 @@ export function ProjectCover({
         {label}
       </span>
 
+      {!frames.length && (
+        <span className="absolute inset-0 grid place-items-center px-6 text-center text-2xl font-semibold tracking-[-0.02em] transition-opacity duration-500 group-data-wait/cover:opacity-0">
+          Preview coming soon
+        </span>
+      )}
       {frames.length > 0 && (
         <>
           <Deck frames={frames} phone={cover.device === "phone"} front={front} still={still} hover={hover} entered={entered} away={away} settled={settled} />

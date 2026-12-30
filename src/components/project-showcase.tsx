@@ -25,6 +25,7 @@ export function ProjectShowcase({ project }: { project: Project }) {
   // null until the first click, so the pop-up's code waits for it.
   const [watching, setWatching] = useState<boolean | null>(null);
   const still = useStill();
+  const gallery = project.soon ? undefined : project.gallery;
   const landed = useCallback(() => setOpen(true), []);
   const home = useCallback(() => setAway(false), []);
   const done = useCallback(() => setLaunching(false), []);
@@ -34,18 +35,13 @@ export function ProjectShowcase({ project }: { project: Project }) {
     <div className="relative z-10">
       <ProjectCover
         cover={project.cover}
-        gallery={project.gallery}
+        gallery={gallery}
         label={coverLabel(project)}
         title={project.title}
         away={away}
-        onOpen={project.gallery ? (el) => (setCard([el, opens + 1]), still ? setOpen(true) : (setAway(true), setLaunching("open"))) : undefined}
+        onOpen={gallery ? (el) => (setCard([el, opens + 1]), still ? setOpen(true) : (setAway(true), setLaunching("open"))) : undefined}
       />
-      {project.video === "soon" && (
-        <p data-tag className="mt-3 flex h-11 items-center justify-center rounded-lg border border-dashed text-base text-muted-foreground">
-          Walkthrough coming soon
-        </p>
-      )}
-      {project.video && project.video !== "soon" && (
+      {project.video && (
         <div data-tag className="mt-3">
           <Button variant="outline" aria-haspopup="dialog" onClick={() => setWatching(true)} className="h-11 w-full gap-2 text-base">
             <Play aria-hidden className="fill-current text-signal" />
@@ -55,16 +51,16 @@ export function ProjectShowcase({ project }: { project: Project }) {
         </div>
       )}
       {watching !== null && <Walkthrough project={project} open={watching} onOpenChange={setWatching} />}
-      {project.gallery && card && (
+      {gallery && card && (
         // Mounted (closed) at the click, so its code loads while the screens are in flight.
         <ProjectGallery key={opens} project={project} pop={!still} open={open} onOpenChange={change} />
       )}
-      {project.gallery && card && launching && (
+      {gallery && card && launching && (
         <GalleryLaunch
           key={launching}
           closing={launching === "close"}
           card={card}
-          modules={project.gallery}
+          modules={gallery}
           phone={project.cover.device === "phone"}
           onLanded={launching === "close" ? home : landed}
           onDone={done}
