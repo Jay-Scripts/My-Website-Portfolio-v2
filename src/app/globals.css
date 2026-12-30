@@ -896,3 +896,176 @@ html:has(:target:not(#top)) .opening {
     opacity: 0;
   }
 }
+
+/* Contact (contact-letter.tsx): a letter standing in a manila envelope. Paper stays paper in both themes. The stage cuts
+   off whatever is below the envelope, so the letter can slide in behind its front. */
+.letter-links :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 500;
+  text-decoration: underline 1px;
+  text-underline-offset: 5px;
+}
+.letter-links :is(a, button):hover {
+  color: var(--signal);
+}
+.letter-stage {
+  --front: 158px;
+  position: relative;
+  width: 100%;
+  max-width: 45rem;
+  margin-inline: auto;
+  color: #141412;
+  clip-path: inset(-100vh -100vw 0);
+}
+.letter-stage :focus-visible {
+  outline: 3px solid #ad3a0a;
+  outline-offset: 3px;
+}
+.letter-flap {
+  position: absolute;
+  inset: auto 0 var(--front);
+  height: 110px;
+  background: #c99f58;
+  clip-path: polygon(0 100%, 8% 0, 92% 0, 100% 100%);
+  transform-origin: 50% 100%;
+}
+.letter-sheet {
+  position: relative;
+  z-index: 1;
+  width: 92%;
+  margin: 0 auto;
+  padding: 0.75rem 1.125rem 2.25rem;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 20%),
+    0 14px 30px -12px rgb(0 0 0 / 35%);
+}
+.letter-sheet p {
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 2.75rem; /* every blank is a full tap target */
+  letter-spacing: -0.01em;
+}
+.letter-sheet :is(input, select) {
+  appearance: none;
+  field-sizing: content;
+  min-width: 6.5em;
+  max-width: 100%;
+  height: 2.75rem;
+  padding: 0 2px;
+  /* The tint and the line hug the words; the field itself is as tall as a thumb. */
+  background: linear-gradient(#ad3a0a 0 0) 0 calc(50% + 0.85em) / 100% 2px no-repeat, linear-gradient(#fdf3d6 0 0) 0 50% / 100% 1.6em no-repeat;
+}
+.letter-sheet select {
+  min-width: 0;
+}
+.letter-sheet ::placeholder {
+  color: #6d675c;
+  opacity: 1;
+}
+.letter-send {
+  min-height: 3rem;
+  padding: 0 1.375rem;
+  border-radius: var(--radius);
+  background: #ad3a0a;
+  color: #fff;
+  font-weight: 600;
+}
+.letter-send:hover {
+  background: #8f2f07;
+}
+.letter-front {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  height: var(--front);
+  margin-top: -1.5rem;
+  padding: 0 1.125rem 0.375rem;
+  border-radius: 0 0 5px 5px;
+  background: #dfb974;
+  box-shadow: 0 -3px 8px -2px rgb(60 35 0 / 35%);
+}
+.letter-front a {
+  display: inline-block;
+  padding: 0.875rem 0 0.75rem;
+  font: 700 clamp(1.08rem, 5.1vw, 2.05rem) / 1.1 var(--font-name), sans-serif;
+  letter-spacing: -0.035em;
+  text-decoration: underline 2px;
+  text-underline-offset: 5px;
+}
+.letter-stamp {
+  --size: 50px;
+  --holes: radial-gradient(circle, transparent 2.4px, #000 2.6px) -4px -4px / 8px 8px;
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: calc(var(--size) * 1.21);
+  border: 5px solid #fff;
+  background: #ff5b1f;
+  color: #fff;
+  mask:
+    var(--holes),
+    linear-gradient(#000 0 0) center / calc(100% - 7px) calc(100% - 7px) no-repeat;
+  transform: rotate(3deg);
+}
+.letter-stamp svg {
+  width: calc(var(--size) * 0.6);
+}
+.letter-mark {
+  position: absolute;
+  top: 12px;
+  right: 46px;
+  width: 130px;
+  color: #3a2a10;
+  opacity: 0.75;
+}
+@media (min-width: 64rem) {
+  .letter-stage {
+    --front: clamp(150px, 27svh, 250px);
+    max-width: min(47.5rem, calc((100svh - 190px) * 1.32));
+  }
+  .letter-sheet {
+    padding: clamp(20px, 3.4svh, 40px) 2.5rem clamp(36px, 5svh, 56px);
+  }
+  .letter-sheet p {
+    font-size: clamp(1.125rem, 3.1svh, 1.6875rem);
+    line-height: 1.75;
+  }
+  /* Lines closer together than a tap target: the fields keep their height without pushing them apart. */
+  .letter-sheet :is(input, select) {
+    margin-block: calc((1.75em - 2.75rem) / 2);
+  }
+  .letter-front {
+    padding: 0 2rem clamp(8px, 2svh, 22px);
+  }
+  .letter-stamp {
+    --size: 76px;
+    top: 20px;
+    right: 26px;
+  }
+  .letter-mark {
+    top: 24px;
+    right: 78px;
+    width: 190px;
+  }
+}
+@media (min-width: 64rem) and (max-height: 43.75rem) {
+  .letter-stage {
+    --front: 164px;
+  }
+  .letter-stamp {
+    --size: 52px;
+    top: 10px;
+  }
+  .letter-mark {
+    top: 12px;
+    right: 62px;
+    width: 130px;
+  }
+}

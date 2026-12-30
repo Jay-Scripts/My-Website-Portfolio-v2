@@ -2,9 +2,9 @@ import { Fragment, type ReactNode } from "react";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
 import { BadgeRail } from "@/components/badge-rail";
 import { CertificateWall } from "@/components/certificate-wall";
+import { ContactLetter } from "@/components/contact-letter";
 import { Hero } from "@/components/hero";
 import { ProjectShowcase } from "@/components/project-showcase";
 import { SiteHeader } from "@/components/site-header";
@@ -274,37 +274,9 @@ export default function Home() {
         <section
           id="contact"
           aria-labelledby="contact-title"
-          className="wrap py-20 sm:py-32 lg:flex lg:min-h-[calc(100svh-6rem)] lg:scroll-mt-0 lg:flex-col lg:justify-center lg:pt-20 lg:pb-4"
+          className="wrap pt-16 pb-10 sm:py-24 lg:flex lg:min-h-[calc(100svh-6rem)] lg:scroll-mt-0 lg:flex-col lg:justify-center lg:pt-20 lg:pb-4"
         >
-          <SectionHead id="contact-title" title="Contact" />
-          <p className="max-w-xl text-lg text-muted-foreground sm:text-xl">
-            Hiring a full-stack engineer? Email me or grab my résumé.
-          </p>
-          <address className="not-italic">
-            <a
-              href={`mailto:${site.email}`}
-              className="link-draw mt-8 inline-block text-[clamp(1.25rem,5.2vw,4.5rem)] leading-tight font-semibold tracking-[-0.04em] break-all hover:text-signal sm:mt-10"
-            >
-              {site.email}
-            </a>
-          </address>
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <a href={site.resume} className={cn(buttonVariants({ size: "lg" }), "h-12 px-6 text-sm")}>
-              Download résumé
-            </a>
-            {site.links.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                target="_blank"
-                rel="me noreferrer"
-                className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 px-6 text-sm")}
-              >
-                {l.label}
-                <ArrowUpRight aria-hidden />
-              </a>
-            ))}
-          </div>
+          <ContactLetter />
         </section>
       </main>
 

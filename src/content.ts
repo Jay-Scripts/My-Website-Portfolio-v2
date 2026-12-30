@@ -45,6 +45,15 @@ export const site = {
   ],
 };
 
+// The letter in Contact (contact-letter.tsx): what the visitor may want, and what it says once their email app has it.
+export const contact = {
+  title: "Hiring? The letter is half written.",
+  text: "Fill in the blanks and it opens in your email, ready to send.",
+  role: "full-stack engineer",
+  asks: ["set up a call", "send you the details", "ask about your work"],
+  sent: "Your email app should be open. If it is not, copy the letter instead.",
+};
+
 // `mobile`: the same screen captured on a 390 px phone, shown beside the desktop one.
 // `access`: every role that can open the module (role-based apps); the gallery filters by it. Defaults to `role`.
 export type Module = { src: string; mobile?: string; role: string; access?: string[]; title: string; text: string };

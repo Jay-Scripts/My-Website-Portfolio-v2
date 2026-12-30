@@ -9,7 +9,7 @@ import "./globals.css";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], style: "italic" });
-// Only the name in the hero.
+// Only the name in the hero and the letter in Contact.
 const spartan = League_Spartan({ variable: "--font-spartan", subsets: ["latin"], weight: "700" });
 
 const title = `${site.name} — ${site.role}`;
