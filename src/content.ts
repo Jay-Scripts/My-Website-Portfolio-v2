@@ -16,7 +16,7 @@ export const site = {
   // The hero's two sentences: the role on its own line, then what it means in practice.
   pitch: {
     role: "Full-stack software engineer in Manila.",
-    text: "I build systems end to end, from the database to the phone in your hand. The one I work on now follows a unit of blood from donor to patient.",
+    text: "I design and build responsive web and mobile apps, from the UI/UX to the database.",
   },
   // ~155 characters, shown under the name in Google results.
   description:
