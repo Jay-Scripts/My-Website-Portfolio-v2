@@ -120,61 +120,64 @@ export function ProjectGallery({
         ) : (
           <>
             <div className="relative min-h-0 flex-1 overflow-hidden bg-muted">
-              <AnimatePresence custom={dir} mode="popLayout">
-                <motion.div
-                  key={current.src}
-                  custom={dir}
-                  variants={{
-                    enter: (d: number) =>
-                      d ? { x: `${d * 18}%`, opacity: 0, scale: 0.97 } : { y: "12%", opacity: 0, scale: 0.6, rotate: -3 },
-                    center: { x: 0, y: 0, rotate: 0, opacity: 1, scale: 1 },
-                    exit: (d: number) => ({ x: `${d * -18}%`, opacity: 0, scale: 0.97 }),
-                  }}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={still ? { duration: 0 } : dir ? { duration: 0.45, ease } : { type: "spring", bounce: 0.35, duration: 0.7, delay: 0.25 }}
-                  drag="x"
-                  dragConstraints={{ left: 0, right: 0 }}
-                  dragElastic={0.2}
-                  onDragEnd={(_, info) => {
-                    if (info.offset.x < -80) go(index + 1);
-                    if (info.offset.x > 80) go(index - 1);
-                  }}
-                  className="absolute inset-0 flex cursor-(--cursor-drag) items-center justify-center gap-6 p-3 sm:p-6"
-                >
-                  {/* With a phone capture: both side by side; on a phone screen only the phone one. */}
-                  <div className={cn("relative h-full min-w-0 flex-1", current.mobile && "hidden sm:block")}>
-                    <Image
-                      src={current.src}
-                      alt={`${project.title}: ${current.role}, ${current.title}${current.mobile ? " on desktop" : ""}`}
-                      fill
-                      sizes="(min-width: 1152px) 1100px, 100vw"
-                      className="pointer-events-none object-contain"
-                      priority
-                    />
-                  </div>
-                  {current.mobile && (
-                    <div className="relative aspect-[390/844] h-full shrink-0">
+              {/* The arrows stand in the strips beside it; clipped, so a sliding picture never passes under them. */}
+              <div className="absolute inset-0 overflow-hidden sm:inset-x-16">
+                <AnimatePresence custom={dir} mode="popLayout">
+                  <motion.div
+                    key={current.src}
+                    custom={dir}
+                    variants={{
+                      enter: (d: number) =>
+                        d ? { x: `${d * 18}%`, opacity: 0, scale: 0.97 } : { y: "12%", opacity: 0, scale: 0.6, rotate: -3 },
+                      center: { x: 0, y: 0, rotate: 0, opacity: 1, scale: 1 },
+                      exit: (d: number) => ({ x: `${d * -18}%`, opacity: 0, scale: 0.97 }),
+                    }}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={still ? { duration: 0 } : dir ? { duration: 0.45, ease } : { type: "spring", bounce: 0.35, duration: 0.7, delay: 0.25 }}
+                    drag="x"
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.2}
+                    onDragEnd={(_, info) => {
+                      if (info.offset.x < -80) go(index + 1);
+                      if (info.offset.x > 80) go(index - 1);
+                    }}
+                    className="absolute inset-0 flex cursor-(--cursor-drag) items-center justify-center gap-6 p-3 sm:px-0 sm:py-6"
+                  >
+                    {/* With a phone capture: both side by side; on a phone screen only the phone one. */}
+                    <div className={cn("relative h-full min-w-0 flex-1", current.mobile && "hidden sm:block")}>
                       <Image
-                        src={current.mobile}
-                        alt={`${project.title}: ${current.role}, ${current.title} on a phone`}
+                        src={current.src}
+                        alt={`${project.title}: ${current.role}, ${current.title}${current.mobile ? " on desktop" : ""}`}
                         fill
-                        sizes="(min-width: 640px) 260px, 60vw"
-                        className="pointer-events-none rounded-[10px] object-contain"
+                        sizes="(min-width: 1152px) 1100px, 100vw"
+                        className="pointer-events-none object-contain"
                         priority
                       />
                     </div>
-                  )}
-                </motion.div>
-              </AnimatePresence>
+                    {current.mobile && (
+                      <div className="relative aspect-[390/844] h-full shrink-0">
+                        <Image
+                          src={current.mobile}
+                          alt={`${project.title}: ${current.role}, ${current.title} on a phone`}
+                          fill
+                          sizes="(min-width: 640px) 260px, 60vw"
+                          className="pointer-events-none rounded-[10px] object-contain"
+                          priority
+                        />
+                      </div>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
 
               <Button
                 variant="outline"
                 size="icon"
                 aria-label="Previous module"
                 onClick={() => go(index - 1)}
-                className="absolute top-1/2 left-2 hidden size-11 -translate-y-1/2 bg-background sm:left-4 sm:inline-flex"
+                className="absolute top-1/2 left-2.5 hidden size-11 -translate-y-1/2 sm:inline-flex"
               >
                 <ChevronLeft aria-hidden />
               </Button>
@@ -183,7 +186,7 @@ export function ProjectGallery({
                 size="icon"
                 aria-label="Next module"
                 onClick={() => go(index + 1)}
-                className="absolute top-1/2 right-2 hidden size-11 -translate-y-1/2 bg-background sm:right-4 sm:inline-flex"
+                className="absolute top-1/2 right-2.5 hidden size-11 -translate-y-1/2 sm:inline-flex"
               >
                 <ChevronRight aria-hidden />
               </Button>
