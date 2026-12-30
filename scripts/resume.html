@@ -1,49 +1,34 @@
 <!doctype html>
-<!-- The source of public/resume.pdf. Facts and dates must agree with src/content.ts. After an edit, print it from the project root (PowerShell; needs internet for the fonts):
-& "C:/Program Files/Google/Chrome/Application/chrome.exe" --headless --no-pdf-header-footer --virtual-time-budget=10000 --print-to-pdf="$PWD/public/resume.pdf" "$PWD/scripts/resume.html" -->
+<!-- The source of public/resume.pdf: Harvard format, plain words for HR, one column of real text for résumé scanners (ATS). Facts and dates must agree with src/content.ts. After an edit, print it from the project root (PowerShell):
+& "C:/Program Files/Google/Chrome/Application/chrome.exe" --headless --no-pdf-header-footer --print-to-pdf="$PWD/public/resume.pdf" "$PWD/scripts/resume.html" -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Cornelio A. Gatbonton Jr, Full-Stack Software Engineer: Résumé</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&family=League+Spartan:wght@700&display=block">
 <style>
-@page { size: A4; margin: 13mm 15mm; }
+@page { size: A4; margin: 15mm 18mm; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { font: 10pt/1.46 Geist, Arial, sans-serif; color: #000; }
-a { color: inherit; text-decoration: underline; text-decoration-color: #000; text-underline-offset: 2px; }
-header { display: flex; justify-content: space-between; align-items: center; }
-header img { width: 25mm; height: 29mm; object-fit: cover; border-radius: 2mm; }
-h1 { font: 700 25pt/1 "League Spartan", Arial, sans-serif; letter-spacing: -.02em; }
-.role { font-size: 12pt; font-weight: 600; color: #000; margin-bottom: 2mm; }
-address { font-style: normal; display: grid; grid-template-columns: auto auto; justify-content: start; gap: .5mm 9mm; }
-h2 { font-size: 11.5pt; font-weight: 600; color: #000; border-bottom: .2mm solid #000; padding-bottom: .8mm; margin: 5.4mm 0 2.4mm; break-after: avoid; }
-article { margin-bottom: 3.6mm; break-inside: avoid; }
+body { font: 11pt/1.32 "Times New Roman", Times, serif; font-variant-ligatures: none; color: #000; }
+a { color: inherit; text-underline-offset: 2px; text-decoration-thickness: .5pt; }
+header { text-align: center; }
+h1 { font-size: 20pt; line-height: 1.2; }
+address { font-style: normal; }
+h2 { font-size: 12pt; text-align: center; border-bottom: .75pt solid #000; padding-bottom: .6mm; margin: 3.6mm 0 1.8mm; break-after: avoid; }
+article { margin-bottom: 2.4mm; break-inside: avoid; }
 .row { display: flex; justify-content: space-between; gap: 6mm; }
-h3 { font-size: 10.6pt; font-weight: 600; }
-h3 span, .stack { font-weight: 400; color: #000; }
-.when { white-space: nowrap; color: #000; }
-ul { padding-left: 4.5mm; }
-li::marker { color: #000; }
-dl { display: grid; grid-template-columns: 24mm 1fr; gap: .7mm 0; }
-dt { font-weight: 600; }
-.page { break-before: page; margin-top: 0; }
+.row span { white-space: nowrap; }
+h3 { font-size: 11pt; }
+ul { padding-left: 5mm; }
 </style>
 </head>
 <body>
 <header>
-  <div>
-    <h1>Cornelio A. Gatbonton Jr</h1>
-    <p class="role">Full-Stack Software Engineer</p>
-    <address>
-      <a href="https://jay-scripts.github.io/My-Website-Portfolio-v2/">jay-scripts.github.io/My-Website-Portfolio-v2</a>
-      <a href="mailto:corneliogatbontonjr21@gmail.com">corneliogatbontonjr21@gmail.com</a>
-      <a href="https://www.linkedin.com/in/corneliogatbonton">linkedin.com/in/corneliogatbonton</a>
-      <span>0951 672 4009 or 0995 781 2903</span>
-      <a href="https://github.com/Jay-Scripts">github.com/Jay-Scripts</a>
-      <span>Manila, Philippines</span>
-    </address>
-  </div>
-  <img src="resume-photo.jpg" alt="Portrait of Cornelio A. Gatbonton Jr">
+  <h1>Cornelio A. Gatbonton Jr</h1>
+  <p>Full-Stack Software Engineer</p>
+  <address>
+    Manila, Philippines | 0951 672 4009 | 0995 781 2903 | <a href="mailto:corneliogatbontonjr21@gmail.com">corneliogatbontonjr21@gmail.com</a><br>
+    <a href="https://www.linkedin.com/in/corneliogatbonton">linkedin.com/in/corneliogatbonton</a> | <a href="https://github.com/Jay-Scripts">github.com/Jay-Scripts</a> | <a href="https://jay-scripts.github.io/My-Website-Portfolio-v2/">jay-scripts.github.io/My-Website-Portfolio-v2</a>
+  </address>
 </header>
 
 <section>
@@ -52,128 +37,139 @@ dt { font-weight: 600; }
 </section>
 
 <section>
-<h2>Skills</h2>
-<dl>
-<dt>Languages</dt><dd>TypeScript, JavaScript, PHP, SQL, HTML, CSS, Python (basic), C# (basic)</dd>
-<dt>Frontend</dt><dd>React, Next.js, Expo React Native, Vue.js, Tailwind CSS, shadcn/ui, Bootstrap, Chart.js, Recharts</dd>
-<dt>Backend</dt><dd>Node.js, REST APIs, Supabase Auth, role-based access, PayPal, Xendit, Resend, PHPMailer</dd>
-<dt>Database</dt><dd>PostgreSQL, Supabase, MySQL, relational database design</dd>
-<dt>Testing</dt><dd>Playwright, Vitest, test case design, functional, regression and user acceptance testing (UAT)</dd>
-<dt>AI tools</dt><dd>Claude Code, OpenAI Codex, Cursor</dd>
-<dt>Practices</dt><dd>AI-assisted development, Agile (Scrum) sprints, responsive design, reusable components</dd>
-<dt>Tools</dt><dd>Git, GitHub, VS Code, Vercel, Android Studio, ESLint, Prettier</dd>
-</dl>
+<h2>Education</h2>
+<article>
+  <div class="row"><h3>Global Reciprocal Colleges, Caloocan City</h3><span>Jul 2022 – Jul 2026</span></div>
+  <p><em>Bachelor of Science in Information Technology</em></p>
+  <ul>
+    <li>Presented my capstone project at the college research colloquium, March 2026.</li>
+    <li>Won 2nd place in the college programming contest, June 2023.</li>
+  </ul>
+</article>
 </section>
 
 <section>
 <h2>Experience</h2>
 <article>
-  <div class="row"><h3>Software Engineer, <span>Little Ark Foundation Inc.</span></h3><span class="when">Apr 2026 to present</span></div>
-  <div class="row"><h3>Software Developer and QA Intern, <span>Little Ark Foundation Inc.</span></h3><span class="when">Nov 2025 to Apr 2026</span></div>
+  <div class="row"><h3>Little Ark Foundation Inc.</h3><span>Apr 2026 – Present</span></div>
+  <p><em>Software Engineer</em></p>
   <ul>
-    <li>Build BloodNetwork.net with a small team: a web system for blood banks and a mobile app for donors.</li>
-    <li>Rebuilt the foundation’s WordPress site in Next.js, with online donations through PayPal and Xendit.</li>
-    <li>Built sign-in, role permissions, form validation and reusable components shared across the screens.</li>
-    <li>Use AI coding tools daily to speed up development, then review and test the result before it ships.</li>
-    <li>Wrote and ran 700+ test cases covering permissions, UI, validation and end-to-end workflows.</li>
-    <li>Built analytics dashboards and turned manual work reports into system-generated ones.</li>
-    <li>Started as an intern, was building features within two months, and moved up to software engineer.</li>
+    <li>Build BloodNetwork.net with a small team: a website for blood banks and a mobile app for blood donors.</li>
+    <li>Rebuilt the foundation’s website so people can now donate online.</li>
+    <li>Set up staff access so each person sees only what their job needs.</li>
+    <li>Use AI tools every day to work faster, then review and test the results before release.</li>
   </ul>
 </article>
 <article>
-  <div class="row"><h3>Software Developer, <span>Freelance</span></h3><span class="when">Jul 2024 to present</span></div>
+  <div class="row"><h3>Little Ark Foundation Inc.</h3><span>Nov 2025 – Apr 2026</span></div>
+  <p><em>Software Developer and QA Intern</em></p>
   <ul>
-    <li>Built a school enrollment system and a car rental system, from database design to the finished screens.</li>
+    <li>Wrote and ran 700+ tests to catch problems before release.</li>
+    <li>Started building new features within two months, then moved up to software engineer.</li>
+    <li>Created charts and reports that replaced reports staff used to prepare by hand.</li>
   </ul>
 </article>
 <article>
-  <div class="row"><h3>Software Developer and IT Support Assistant, <span>Global Reciprocal Colleges</span></h3><span class="when">Jul 2022 to Jul 2026</span></div>
+  <div class="row"><h3>Freelance</h3><span>Jul 2024 – Present</span></div>
+  <p><em>Software Developer</em></p>
   <ul>
-    <li>Built the queuing system for the registrar, cashier and admission offices, with reports and Excel export.</li>
-    <li>Gave technical support to faculty and staff, repaired hardware and helped set up two new computer labs.</li>
+    <li>Built a school enrollment system and a car rental system, from planning to the finished product.</li>
   </ul>
 </article>
 <article>
-  <div class="row"><h3>Service Crew, <span>McDonald’s (Golden Arches Development Corporation)</span></h3><span class="when">Aug 2022 to Oct 2026</span></div>
-  <div class="row"><h3>Stock Clerk, <span>Bench (Be Connected Management Services)</span></h3><span class="when">Jun 2021 to Jul 2022</span></div>
-  <div class="row"><h3>Bagger, <span>Shopwise (Rustan Supercenters, Inc.)</span></h3><span class="when">Jun 2020 to Nov 2020</span></div>
-  <div class="row"><h3>Service Crew, <span>Jollibee (Jollibee Food Corporation)</span></h3><span class="when">Sep 2018 to Sep 2019</span></div>
+  <div class="row"><h3>Global Reciprocal Colleges</h3><span>Jul 2022 – Jul 2026</span></div>
+  <p><em>Software Developer and IT Support Assistant</em></p>
+  <ul>
+    <li>Built the system that manages student lines at the registrar, cashier and admission offices.</li>
+    <li>Fixed computer problems for faculty and staff, repaired equipment and helped set up two new labs.</li>
+  </ul>
 </article>
 </section>
 
 <section>
-<h2 class="page">Projects</h2>
+<h2>Projects</h2>
 <article>
-  <div class="row"><h3><a href="https://www.bloodnetwork.net/">BloodNetwork.net</a>, <span>Little Ark Foundation</span></h3><span class="when">2026</span></div>
-  <p class="stack">Next.js, TypeScript, Supabase, PostgreSQL, Tailwind CSS, Vitest, Playwright</p>
+  <div class="row"><h3><a href="https://www.bloodnetwork.net/">BloodNetwork.net</a>, Little Ark Foundation</h3><span>2026</span></div>
   <ul>
-    <li>Blood-bank system that follows every unit from the donor’s screening to the patient’s transfusion.</li>
-    <li>Covers donor registration, collection, barcoded inventory with expiry alerts, hospital requests and billing.</li>
-    <li>Staff roles are built from permission keys, checked on every route, and every change is logged.</li>
+    <li>Helps blood banks follow every unit of blood, from the donor to the patient.</li>
+    <li>Warns staff before blood expires and keeps a record of every change.</li>
   </ul>
+  <p><em>Tools: Next.js, TypeScript, Supabase, PostgreSQL, Tailwind CSS, Vitest, Playwright</em></p>
 </article>
 <article>
-  <div class="row"><h3><a href="https://jay-scripts.github.io/My-Website-Portfolio-v2/#work">BloodNetwork.net Donor App</a>, <span>Little Ark Foundation</span></h3><span class="when">2026</span></div>
-  <p class="stack">Expo React Native, TypeScript, Supabase, PostgreSQL</p>
+  <div class="row"><h3><a href="https://jay-scripts.github.io/My-Website-Portfolio-v2/#work">BloodNetwork.net Donor App</a>, Little Ark Foundation</h3><span>2026</span></div>
   <ul>
-    <li>Mobile app where donors book blood drives, answer the health questionnaire and follow each donation.</li>
-    <li>Runs on the same backend as the web system, with donation history, badges and light and dark themes.</li>
+    <li>Lets donors book a blood drive, answer the health questions and follow their donations on their phone.</li>
   </ul>
+  <p><em>Tools: Expo React Native, TypeScript, Supabase, PostgreSQL</em></p>
 </article>
 <article>
-  <div class="row"><h3><a href="https://www.littlearkfoundation.org/">Little Ark Foundation Website</a>, <span>Little Ark Foundation</span></h3><span class="when">2026</span></div>
-  <p class="stack">Next.js, TypeScript, Tailwind CSS, PostgreSQL, PayPal, Xendit</p>
+  <div class="row"><h3><a href="https://www.littlearkfoundation.org/">Little Ark Foundation Website</a>, Little Ark Foundation</h3><span>2026</span></div>
   <ul>
-    <li>Replaced a slow WordPress site that could not take donations online.</li>
-    <li>Takes one-time, monthly and annual gifts, with payment webhooks stored in PostgreSQL.</li>
+    <li>Replaced a slow website with one that accepts one-time, monthly and yearly donations.</li>
   </ul>
+  <p><em>Tools: Next.js, TypeScript, Tailwind CSS, PostgreSQL, PayPal, Xendit</em></p>
 </article>
 <article>
-  <div class="row"><h3><a href="https://github.com/Jay-Scripts/CAPSTONE-SMART-POS">Smart POS System</a>, <span>Capstone project</span></h3><span class="when">Jan 2025 to Nov 2025</span></div>
-  <p class="stack">PHP, MySQL, JavaScript, Tailwind CSS, Chart.js</p>
+  <div class="row"><h3><a href="https://github.com/Jay-Scripts/CAPSTONE-SMART-POS">Smart POS System</a>, Capstone Project</h3><span>Jan 2025 – Nov 2025</span></div>
   <ul>
-    <li>Cashier, self-service kiosk, customer display, barista and manager screens kept in sync on one live order.</li>
-    <li>Real-time queue tracking, QR staff login and a sales dashboard.</li>
+    <li>Connects the cashier, self-order screen, barista and manager, so everyone sees the same order right away.</li>
   </ul>
+  <p><em>Tools: PHP, MySQL, JavaScript, Tailwind CSS, Chart.js</em></p>
 </article>
 <article>
-  <div class="row"><h3><a href="https://github.com/Jay-Scripts/CAR-RENTAL-SYSTEM-">Car Rental System</a>, <span>Freelance project</span></h3><span class="when">Jan 2025 to Jun 2025</span></div>
-  <p class="stack">PHP, MySQL, JavaScript, Tailwind CSS, PHPMailer, Dompdf</p>
+  <div class="row"><h3><a href="https://github.com/Jay-Scripts/CAR-RENTAL-SYSTEM-">Car Rental System</a>, Freelance Project</h3><span>Jan 2025 – Jun 2025</span></div>
   <ul>
-    <li>Separate apps for customers, admins and rental agents, sharing one booking from request to return.</li>
-    <li>Live vehicle availability, an analytics dashboard and email confirmations.</li>
+    <li>Lets customers see which cars are free and book online, while the business tracks bookings and reports.</li>
   </ul>
+  <p><em>Tools: PHP, MySQL, JavaScript, Tailwind CSS, PHPMailer, Dompdf</em></p>
 </article>
 <article>
-  <div class="row"><h3><a href="https://jay-scripts.github.io/My-Website-Portfolio-v2/#work">GRC Queuing System</a>, <span>Global Reciprocal Colleges</span></h3><span class="when">2025</span></div>
-  <p class="stack">PHP, MySQL, JavaScript, Tailwind CSS</p>
+  <div class="row"><h3><a href="https://jay-scripts.github.io/My-Website-Portfolio-v2/#work">GRC Queuing System</a>, Global Reciprocal Colleges</h3><span>2025</span></div>
   <ul>
-    <li>Ticket kiosk, clerk windows and a now-serving display for three offices.</li>
-    <li>Locked database transactions, so two windows never call the same number.</li>
+    <li>Gives students a number and shows who is next, so three offices can serve them in order.</li>
   </ul>
+  <p><em>Tools: PHP, MySQL, JavaScript, Tailwind CSS</em></p>
 </article>
 <article>
-  <div class="row"><h3><a href="https://jay-scripts.github.io/My-Website-Portfolio-v2/#work">TSIS Enrollment System</a>, <span>Freelance project</span></h3><span class="when">2024</span></div>
-  <p class="stack">PHP, MySQL, JavaScript, HTML, CSS</p>
+  <div class="row"><h3><a href="https://jay-scripts.github.io/My-Website-Portfolio-v2/#work">TSIS Enrollment System</a>, Freelance Project</h3><span>2024</span></div>
   <ul>
-    <li>Online enrollment for a public high school, from application and document uploads to the printed certificate.</li>
+    <li>Lets students of a public high school enroll online, from the application to the printed certificate.</li>
   </ul>
+  <p><em>Tools: PHP, MySQL, JavaScript, HTML, CSS</em></p>
 </article>
 <article>
-  <div class="row"><h3><a href="https://github.com/Jay-Scripts/My-Website-Portfolio">Portfolio v1</a>, <span>Next.js, TypeScript, Tailwind CSS, designed for the phone first</span></h3><span class="when">2026</span></div>
-  <div class="row"><h3><a href="https://jay-scripts.github.io/My-Website-Portfolio-v2/#work">Big Brew POS</a>, <span>HTML, CSS, JavaScript, the counter screen that grew into Smart POS</span></h3><span class="when">2024</span></div>
+  <div class="row"><h3><a href="https://github.com/Jay-Scripts/My-Website-Portfolio">Portfolio v1</a>, Personal Project</h3><span>2026</span></div>
+  <ul>
+    <li>Shows my projects and certificates on one page, designed for phones first.</li>
+  </ul>
+  <p><em>Tools: Next.js, TypeScript, Tailwind CSS, shadcn/ui, Framer Motion</em></p>
+</article>
+<article>
+  <div class="row"><h3><a href="https://jay-scripts.github.io/My-Website-Portfolio-v2/#work">Big Brew POS</a>, Personal Project</h3><span>2024</span></div>
+  <ul>
+    <li>An ordering screen for a milk tea shop, which later grew into the Smart POS System.</li>
+  </ul>
+  <p><em>Tools: HTML, CSS, JavaScript</em></p>
 </article>
 </section>
 
 <section>
-<h2>Education</h2>
-<article>
-  <div class="row"><h3>BS Information Technology, <span>Global Reciprocal Colleges, Caloocan City</span></h3><span class="when">Jul 2022 to Jul 2026</span></div>
-  <ul>
-    <li>Presented my capstone at the CCS Research Colloquium, March 2026.</li>
-    <li>2nd place, Programming Battle, College of Computer Studies, June 2023.</li>
-  </ul>
-</article>
+<h2>Skills</h2>
+<p><strong>Programming Languages:</strong> TypeScript, JavaScript, PHP, SQL, HTML, CSS, Python (basic), C# (basic)</p>
+<p><strong>Web and Mobile:</strong> React, Next.js, Node.js, Expo React Native, Vue.js, Tailwind CSS, Bootstrap, REST APIs</p>
+<p><strong>Databases:</strong> PostgreSQL, MySQL, Supabase</p>
+<p><strong>Testing:</strong> Quality assurance (QA), user acceptance testing (UAT), Playwright, Vitest</p>
+<p><strong>AI Tools:</strong> Claude Code, OpenAI Codex, Cursor</p>
+<p><strong>Work Tools:</strong> Git, GitHub, VS Code, Vercel, Android Studio, Agile (Scrum)</p>
+</section>
+
+<section>
+<h2>Additional Experience</h2>
+<div class="row"><p><strong>McDonald’s (Golden Arches Development Corporation)</strong>, <em>Service Crew</em></p><span>Aug 2022 – Oct 2026</span></div>
+<div class="row"><p><strong>Bench (Be Connected Management Services)</strong>, <em>Stock Clerk</em></p><span>Jun 2021 – Jul 2022</span></div>
+<div class="row"><p><strong>Shopwise (Rustan Supercenters, Inc.)</strong>, <em>Bagger</em></p><span>Jun 2020 – Nov 2020</span></div>
+<div class="row"><p><strong>Jollibee (Jollibee Food Corporation)</strong>, <em>Service Crew</em></p><span>Sep 2018 – Sep 2019</span></div>
 </section>
 </body>
 </html>
