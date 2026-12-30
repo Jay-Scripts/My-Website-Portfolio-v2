@@ -5,18 +5,21 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLenis } from "lenis/react";
 import { motion, useAnimationFrame } from "motion/react";
-import { playShockwave, RELEASE } from "@/components/theme-wave";
 import type { Module } from "@/content";
 
 // The hero intro in reverse: the hero spirals a wall of screens into each cover; opening a cover
 // spirals its screens back out into a wall, merges them into one stack in the centre, and the stack
 // bursts into sparks as the gallery pops up. Closing plays the hero's own direction: the screens
-// stack where the gallery was and spiral back into the cover, sparking as they land, and the last one home warps the page.
+// stack where the gallery was and spiral back into the cover, sparking as they land. No page warp and no blur or shadow
+// filters in the gallery: the graphics card stops to prepare those mid-flight, which showed as a stutter.
+
+// One transform string, not x / y / scale: only that runs on the compositor, where a busy page cannot stall it.
+const place = (x: number, y: number, rotate: number, scale: number) => `translate(${x}px, ${y}px) rotate(${rotate}deg) scale(${scale})`;
 
 const io = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 const STAGGER = 0.035;
 const FLY = 0.55;
-const STEPS = 14;
+const STEPS = 28;
 const HOLD = 0.15; // the wall rests this long
 const MERGE = 0.4; // the screens fly into one stack
 const BOOM = 0.45; // the stack bursts; the gallery pops at its start
@@ -55,7 +58,7 @@ export function GalleryLaunch({
     const now = card.getBoundingClientRect();
     const dx = now.left + now.width / 2 - from.left - from.width / 2;
     const dy = now.top + now.height / 2 - from.top - from.height / 2;
-    const shift = (el: HTMLElement | null, by: number) => el && (el.style.translate = `${dx * by}px ${dy * by}px`);
+    const shift = (el: HTMLElement | null, by: number) => el && (dx || dy || el.style.translate) && (el.style.translate = `${dx * by}px ${dy * by}px`);
     shift(sparks.current, 1);
     screens.current.forEach((el, i) => {
       const e = io(Math.min(1, Math.max(0, (ms / 1000 - i * STAGGER) / FLY)));
@@ -74,8 +77,6 @@ export function GalleryLaunch({
   useEffect(() => {
     if (closing) {
       const t = [
-        // The page is squeezed in while the last screens arrive, and let go as they land.
-        setTimeout(() => playShockwave(card, 0.4), homeAt * 1000 - RELEASE),
         setTimeout(() => onLanded?.(), homeAt * 1000),
         setTimeout(onDone, (homeAt + 0.35) * 1000),
       ];
@@ -87,7 +88,7 @@ export function GalleryLaunch({
       setTimeout(onDone, (mergeAt + MERGE + BOOM) * 1000),
     ];
     return () => t.forEach(clearTimeout);
-  }, [card, closing, homeAt, mergeAt, onLanded, onDone]);
+  }, [closing, homeAt, mergeAt, onLanded, onDone]);
 
   // The wall: centred on screen, 3 columns on phones, 4 on wider screens.
   const W = window.innerWidth;
@@ -115,12 +116,12 @@ export function GalleryLaunch({
       const turn = spin * 2.5 * cp;
       const vx = fx - sx;
       const vy = fy - sy;
-      return [
+      return place(
         sx + (vx * Math.cos(turn) - vy * Math.sin(turn)) * (1 - cp) - tw / 2,
         sy + (vx * Math.sin(turn) + vy * Math.cos(turn)) * (1 - cp) - th / 2,
         (spin * cp * 180) / Math.PI,
-        far + (small - far) * cp,
-      ];
+        far + (small - far) * cp
+      );
     });
   const burst = (x: number, y: number, n: number, reach: number, k: string, delay = 0) =>
     Array.from({ length: n }, (_, m) => {
@@ -131,8 +132,8 @@ export function GalleryLaunch({
           key={`${k}${m}`}
           className={`absolute size-1.5 ${m % 3 ? "bg-foreground" : "bg-signal"}`}
           style={{ left: x, top: y }}
-          initial={{ x: 0, y: 0, opacity: 0 }}
-          animate={{ x: Math.cos(dir) * d, y: Math.sin(dir) * d * 0.6, opacity: [1, 0] }}
+          initial={{ transform: "translate(0px, 0px)", opacity: 0 }}
+          animate={{ transform: `translate(${Math.cos(dir) * d}px, ${Math.sin(dir) * d * 0.6}px)`, opacity: [1, 0] }}
           transition={{ duration: 0.7, ease: [0.2, 0.7, 0.2, 1], delay }}
         />
       );
@@ -144,7 +145,7 @@ export function GalleryLaunch({
         className="absolute inset-0 bg-background/75"
         initial={{ opacity: closing ? 1 : 0 }}
         animate={{ opacity: boom || closing ? 0 : 1 }}
-        transition={closing ? { duration: 0.3, delay: homeAt - RELEASE / 1000 } : { duration: boom ? 0.3 : 0.4 }}
+        transition={closing ? { duration: 0.3, delay: homeAt - 0.3 } : { duration: boom ? 0.3 : 0.4 }}
       />
 
       {/* Sparks where the cover breaks open, or where the screens land back in it. */}
@@ -160,6 +161,7 @@ export function GalleryLaunch({
         const ty = oy + Math.floor(i / cols) * (th + gap) + th / 2;
         const spin = i % 2 ? 0.9 : -0.9;
         const delay = i * STAGGER;
+        const stacked = (scale: number) => place(W / 2 - tw / 2, H / 2 - th / 2, i ? ((i % 3) - 1) * 4 : 0, scale);
         if (closing) {
           // Peels off the top of the stack, one by one, home into the cover.
           const path = spiral(W / 2, H / 2, spin, big, false);
@@ -169,8 +171,8 @@ export function GalleryLaunch({
               ref={(el) => void (screens.current[i] = el)}
               className="absolute top-0 left-0 overflow-hidden rounded-[4px] bg-card shadow-[0_18px_40px_-12px_rgb(0_0_0/0.5)] ring-1 ring-foreground/10"
               style={{ width: tw, height: th, zIndex: shots.length - i }}
-              initial={{ x: path[0][0], y: path[0][1], rotate: i ? ((i % 3) - 1) * 4 : 0, scale: big, opacity: 1 }}
-              animate={{ x: path.map((p) => p[0]), y: path.map((p) => p[1]), rotate: path.map((p) => p[2]), scale: path.map((p) => p[3]), opacity: 0 }}
+              initial={{ transform: stacked(big), opacity: 1 }}
+              animate={{ transform: [stacked(big), ...path.slice(1)], opacity: 0 }}
               transition={{ default: { duration: FLY, ease: "linear", delay }, opacity: { duration: 0.12, delay: delay + FLY - 0.12 } }}
             >
               <Image src={m.src} alt="" fill sizes="280px" className="object-cover object-top" />
@@ -184,19 +186,13 @@ export function GalleryLaunch({
             key={m.src}
             ref={(el) => void (screens.current[i] = el)}
             className="absolute top-0 left-0 overflow-hidden rounded-[4px] bg-card shadow-[0_18px_40px_-12px_rgb(0_0_0/0.5)] ring-1 ring-foreground/10"
-            initial={{ x: path[0][0], y: path[0][1], rotate: path[0][2], scale: small, opacity: 0 }}
+            initial={{ transform: path[0], opacity: 0 }}
             // The first screen ends on top of the stack: it is the one the gallery opens on.
             style={{ width: tw, height: th, zIndex: phase === "fly" ? undefined : shots.length - i }}
             animate={
               phase === "fly"
-                ? { x: path.map((p) => p[0]), y: path.map((p) => p[1]), rotate: path.map((p) => p[2]), scale: path.map((p) => p[3]), opacity: 1 }
-                : {
-                    x: W / 2 - tw / 2,
-                    y: H / 2 - th / 2,
-                    rotate: i ? ((i % 3) - 1) * 4 : 0,
-                    scale: boom ? big * 1.3 : big,
-                    opacity: boom ? 0 : 1,
-                  }
+                ? { transform: path, opacity: 1 }
+                : { transform: stacked(boom ? big * 1.3 : big), opacity: boom ? 0 : 1 }
             }
             transition={
               phase === "fly"

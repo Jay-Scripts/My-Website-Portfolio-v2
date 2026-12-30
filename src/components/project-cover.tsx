@@ -6,7 +6,7 @@ import { motion, useInView } from "motion/react";
 import { useStill } from "@/lib/use-still";
 import { cn } from "@/lib/utils";
 import { Arrival, POP, PopGlow } from "@/components/cover-arrival";
-import { openWithWave, prepareThemeWave, RELEASE } from "@/components/theme-wave";
+import { openWithWave, RELEASE } from "@/components/theme-wave";
 import type { Cover, Module, Project } from "@/content";
 
 const ease = [0.65, 0, 0.35, 1] as const;
@@ -167,10 +167,6 @@ export function ProjectCover({
     return () => row.removeEventListener("reveal", reveal);
   }, []);
   const arriving = inView && revealed && !still;
-  // For the gallery's warp (gallery-launch.tsx): its pictures must be loaded before the click.
-  useEffect(() => {
-    if (near && !still) prepareThemeWave();
-  }, [near, still]);
   // The screens are in and the cover pops: its ground opens from the middle and its cards spring out.
   const [ground, setGround] = useState(false);
   const [popped, setPopped] = useState(false);

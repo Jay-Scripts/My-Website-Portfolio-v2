@@ -49,7 +49,7 @@ export function ProjectGallery({
 
   const popIn = useCallback(
     (el: HTMLElement | null) => {
-      if (el && pop && !still) animate(el, { scale: [0.55, 1], opacity: [0, 1] }, { type: "spring", bounce: 0.45, duration: 0.6 });
+      if (el && pop && !still) animate(el, { transform: ["scale(0.55)", "scale(1)"], opacity: [0, 1] }, { type: "spring", bounce: 0.45, duration: 0.6 });
     },
     [pop, still]
   );
@@ -150,7 +150,7 @@ export function ProjectGallery({
                       alt={`${project.title}: ${current.role}, ${current.title}${current.mobile ? " on desktop" : ""}`}
                       fill
                       sizes="(min-width: 1152px) 1100px, 100vw"
-                      className="pointer-events-none object-contain drop-shadow-xl"
+                      className="pointer-events-none object-contain"
                       priority
                     />
                   </div>
@@ -161,7 +161,7 @@ export function ProjectGallery({
                         alt={`${project.title}: ${current.role}, ${current.title} on a phone`}
                         fill
                         sizes="(min-width: 640px) 260px, 60vw"
-                        className="pointer-events-none rounded-[10px] object-contain drop-shadow-xl"
+                        className="pointer-events-none rounded-[10px] object-contain"
                         priority
                       />
                     </div>
@@ -174,7 +174,7 @@ export function ProjectGallery({
                 size="icon"
                 aria-label="Previous module"
                 onClick={() => go(index - 1)}
-                className="absolute top-1/2 left-2 hidden size-11 -translate-y-1/2 bg-background/80 backdrop-blur sm:left-4 sm:inline-flex"
+                className="absolute top-1/2 left-2 hidden size-11 -translate-y-1/2 bg-background sm:left-4 sm:inline-flex"
               >
                 <ChevronLeft aria-hidden />
               </Button>
@@ -183,7 +183,7 @@ export function ProjectGallery({
                 size="icon"
                 aria-label="Next module"
                 onClick={() => go(index + 1)}
-                className="absolute top-1/2 right-2 hidden size-11 -translate-y-1/2 bg-background/80 backdrop-blur sm:right-4 sm:inline-flex"
+                className="absolute top-1/2 right-2 hidden size-11 -translate-y-1/2 bg-background sm:right-4 sm:inline-flex"
               >
                 <ChevronRight aria-hidden />
               </Button>
