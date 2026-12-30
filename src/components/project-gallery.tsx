@@ -5,12 +5,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { animate, AnimatePresence, motion } from "motion/react";
 import { useStill } from "@/lib/use-still";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { Project } from "@/content";
 import { cn } from "@/lib/utils";
 
 const ease = [0.2, 0.7, 0.2, 1] as const;
+// The whole strip beside the picture is the arrow's button; phones swipe instead.
+const lane =
+  "group/lane absolute inset-y-0 hidden w-16 place-items-center text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-signal focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:grid";
 
 export function ProjectGallery({
   project,
@@ -172,24 +174,12 @@ export function ProjectGallery({
                 </AnimatePresence>
               </div>
 
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label="Previous module"
-                onClick={() => go(index - 1)}
-                className="absolute top-1/2 left-2.5 hidden size-11 -translate-y-1/2 sm:inline-flex"
-              >
-                <ChevronLeft aria-hidden />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label="Next module"
-                onClick={() => go(index + 1)}
-                className="absolute top-1/2 right-2.5 hidden size-11 -translate-y-1/2 sm:inline-flex"
-              >
-                <ChevronRight aria-hidden />
-              </Button>
+              <button type="button" aria-label="Previous module" onClick={() => go(index - 1)} className={cn(lane, "left-0")}>
+                <ChevronLeft aria-hidden strokeWidth={1.5} className="size-9 transition-transform motion-safe:group-hover/lane:-translate-x-1" />
+              </button>
+              <button type="button" aria-label="Next module" onClick={() => go(index + 1)} className={cn(lane, "right-0")}>
+                <ChevronRight aria-hidden strokeWidth={1.5} className="size-9 transition-transform motion-safe:group-hover/lane:translate-x-1" />
+              </button>
             </div>
 
             <div className="border-t px-4 pt-4 sm:px-6">
