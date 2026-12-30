@@ -427,7 +427,7 @@ export const stack = about.stack.map(({ group, items }) => ({
   })),
 }));
 
-export const experienceTitle = "Every badge I have worn";
+export const experienceTitle = "I worked the counter before I wrote the code";
 
 // Months as YYYY-MM; no `to` means the job is current. `better` is what this job added to the one before.
 const jobs: { role: string; company: string; from: string; to?: string; text: string; better: string }[] = [
@@ -436,46 +436,46 @@ const jobs: { role: string; company: string; from: string; to?: string; text: st
     company: "Jollibee",
     from: "2018-09",
     to: "2019-09",
-    text: "Orders, food prep and a clean store.",
-    better: "Learned to keep pace.",
+    text: "At the cashier most days, taking orders and talking with customers.",
+    better: "Learned to listen.",
   },
   {
     role: "Bagger",
     company: "Shopwise",
     from: "2020-06",
     to: "2020-11",
-    text: "Checkout and carry-out support.",
-    better: "Kept the checkout moving.",
+    text: "Bagging at checkout, and seeing how a supermarket keeps stock.",
+    better: "Learned to solve problems.",
   },
   {
     role: "Stock Clerk",
     company: "Bench",
     from: "2021-06",
     to: "2022-07",
-    text: "Stockroom and inventory checks.",
-    better: "First hardware upkeep.",
+    text: "Ordering and tracking stock, and looking after the computers.",
+    better: "Learned how stock moves.",
   },
   {
     role: "Service Crew",
     company: "McDonald's",
     from: "2022-08",
     to: "2026-10",
-    text: "First-line fixes on POS terminals.",
-    better: "Standout Performer, June 2025.",
+    text: "Every order, from the kiosk to the kitchen.",
+    better: "Learned how a store runs.",
   },
   {
     role: "Software Developer & IT Support",
     company: "Global Reciprocal Colleges",
     from: "2022-07",
     to: "2026-07",
-    text: "The queuing system, labs and repairs.",
-    better: "From stock to code.",
+    text: "Its queuing system, and two new labs.",
+    better: "Started building.",
   },
   {
     role: "Software Developer",
     company: "Freelance",
     from: "2024-07",
-    text: "Booking, enrollment and management systems, from phone to desktop.",
+    text: "An enrollment system first, then one for car rentals.",
     better: "Clients of my own.",
   },
   {
@@ -483,15 +483,15 @@ const jobs: { role: string; company: string; from: string; to?: string; text: st
     company: "Little Ark Foundation",
     from: "2025-11",
     to: "2026-04",
-    text: "700+ test cases, web and mobile features, and automatic reports.",
-    better: "Joined a development team.",
+    text: "700+ software tests, and building features two months in.",
+    better: "Earned a bigger role.",
   },
   {
     role: "Software Engineer",
     company: "Little Ark Foundation",
     from: "2026-04",
-    text: "Website rebuild, plus BloodNetwork on web and mobile.",
-    better: "Intern to engineer.",
+    text: "A system that follows blood from donor to patient.",
+    better: "All of it, in one job.",
   },
 ];
 
