@@ -205,7 +205,7 @@ export const projects: Project[] = [
     stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS", "Chart.js"],
     year: "2025",
     cover: { ground: "#2a1b12", accent: "#f3c58f", device: "browser", frames: [18, 34, 0], glow: "#27a552" },
-    video: asset("/videos/smart-pos.mp4"),
+    video: "https://www.youtube-nocookie.com/embed/VxaRG_Mjj7c?rel=0",
     gallery: shots("smart-pos", [
       { role: "Manager", title: "Overview", text: "Daily sales, transactions and products sold, with the sales trend, payment methods, top sellers and order sources." },
       { role: "Manager", title: "Register staff", text: "A new staff member gets a name and one or more roles: Barista, Cashier or Manager." },
@@ -335,6 +335,7 @@ export const projects: Project[] = [
     stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS"],
     year: "2025",
     cover: { ground: "#24261b", accent: "#e9d68c", device: "browser", frames: [4, 3, 8], glow: "#7d7462" },
+    video: "https://www.youtube-nocookie.com/embed/77rdua0QfbI?rel=0",
     gallery: shots("grc-queue", [
       { role: "Visitor", title: "Kiosk", text: "The welcome screen students see before they join a queue." },
       { role: "Visitor", title: "Choose department", text: "Registrar, Cashier or Admission, read from the departments the admin set up." },
