@@ -40,7 +40,12 @@ export function ProjectShowcase({ project }: { project: Project }) {
         away={away}
         onOpen={project.gallery ? (el) => (setCard([el, opens + 1]), still ? setOpen(true) : (setAway(true), setLaunching("open"))) : undefined}
       />
-      {project.video && (
+      {project.video === "soon" && (
+        <p data-tag className="mt-3 flex h-11 items-center justify-center rounded-lg border border-dashed text-base text-muted-foreground">
+          Walkthrough coming soon
+        </p>
+      )}
+      {project.video && project.video !== "soon" && (
         <div data-tag className="mt-3">
           <Button variant="outline" aria-haspopup="dialog" onClick={() => setWatching(true)} className="h-11 w-full gap-2 text-base">
             <Play aria-hidden className="fill-current text-signal" />

@@ -102,6 +102,7 @@ export type Project = {
   cover: Cover;
   gallery?: Module[];
   // Walkthrough: a file in /public/videos or a YouTube embed address ending in ?rel=0. Loads when its pop-up opens.
+  // "soon" shows a coming-soon label where the button will be.
   video?: string;
 };
 
@@ -126,6 +127,7 @@ export const projects: Project[] = [
     year: "2026",
     href: "https://www.bloodnetwork.net/",
     cover: { ground: "#2b0b10", accent: "#ff9b9b", device: "browser", frames: [0, 6, 11], glow: "#d8232c" },
+    video: "soon",
     // Roles and grants from the app's Settings → Staff sub-roles. Admin and Full access (every module) and Default are left out.
     gallery: shots("bloodnetwork-web", [
       { phone: true, role: "Management", access: ["BloodBank Staff", "MBD Nurse", "Blood Screening Technician"], title: "Dashboard", text: "Donors, available units, expiring stock and pending requests, with donation-versus-request trends and units by blood type." },
