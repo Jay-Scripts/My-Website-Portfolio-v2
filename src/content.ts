@@ -20,7 +20,7 @@ export const site = {
   },
   // ~155 characters, shown under the name in Google results.
   description:
-    "Cornelio Gatbonton Jr, full-stack developer in Manila building responsive, user-friendly web and mobile apps with Next.js, React, TypeScript and Supabase.",
+    "Cornelio Gatbonton Jr, full-stack software engineer in Manila building responsive web and mobile apps with Next.js, React, TypeScript and Supabase.",
   email: "corneliogatbontonjr21@gmail.com",
   resume: asset("/resume.pdf"),
   links: [
@@ -385,7 +385,7 @@ export const projects: Project[] = [
 ];
 
 export const about = {
-  text: "I'm a full-stack developer from Manila. I build the whole feature: the schema, the API, and an interface that works as well on a budget phone as on a wide monitor. Four years at a support desk is why I design screens that don't need one.",
+  text: "Hi, I'm Cornelio, a full-stack software engineer from Manila. I specialize in responsive web apps with clean, easy-to-use UI/UX, shaped by years of using different systems at work. I also use AI tools in my daily work to build faster, while the design decisions and final checks stay with me.",
   portrait: asset("/portrait.webp"),
   stackTitle: "The stack I keep reaching for",
   stack: [
