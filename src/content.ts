@@ -54,6 +54,20 @@ export const contact = {
   sent: "Your email app should be open. If it is not, copy the letter instead.",
 };
 
+// The flight a visitor takes to the email, GitHub, LinkedIn or résumé (link-flight.tsx). `stuck` shows when no email app came up.
+export const flight = {
+  opening: {
+    email: "Opening your email",
+    github: "Opening GitHub",
+    linkedin: "Opening LinkedIn",
+    view: "Opening the résumé",
+    download: "Downloading the résumé",
+  },
+  stuck: "Your email app is not open yet.",
+  open: "Open email",
+  back: "Back to the page",
+};
+
 // `mobile`: the same screen captured on a 390 px phone, shown beside the desktop one.
 // `access`: every role that can open the module (role-based apps); the gallery filters by it. Defaults to `role`.
 export type Module = { src: string; mobile?: string; role: string; access?: string[]; title: string; text: string };

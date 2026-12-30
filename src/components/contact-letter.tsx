@@ -174,7 +174,9 @@ export function ContactLetter() {
         </p>
         <ul className="letter-links grid grid-cols-[auto_1fr] gap-x-10 sm:flex sm:flex-wrap sm:gap-x-6">
           <li>
-            <a href={site.resume}>Download résumé</a>
+            <a href={site.resume} download>
+              Download résumé
+            </a>
           </li>
           {site.links.map((l) => (
             <li key={l.href}>

@@ -38,6 +38,8 @@ motion, and one 2D-canvas scene in the hero (`projector.tsx`, the slide projecto
   Software Engineer badge lands, then removed), loaded with `next/dynamic` (`ssr: false`), paused
   off-screen, drawn once under reduced motion. The page's opening (`crew.ts`, 3 s: agents build the hero from its pieces) runs on the projector's clock
   and always plays to its end (the owner's choice): no click, scroll or key may cancel it. No new 3D scene or WebGL without asking.
+  The email, GitHub, LinkedIn and résumé links leave through a 3 s full-screen flight (`link-flight.tsx`, `tunnel.ts`, the owner's choice):
+  one listener finds them by `href`, so a new one anywhere on the site gets it by itself.
 - No scroll-triggered fade-in on every block (it reads as a template and delays content).
 - A new dependency needs a reason a few lines of code can't cover.
 

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, League_Spartan, Newsreader } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Cursor } from "@/components/cursor";
+import { LinkFlight } from "@/components/link-flight";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { about, site } from "@/content";
 import "./globals.css";
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SmoothScroll>
             {children}
             <Cursor />
+            <LinkFlight />
           </SmoothScroll>
         </ThemeProvider>
         <script
