@@ -327,27 +327,27 @@ export const projects: Project[] = [
     ]),
   },
   {
-    slug: "grc-queue",
-    title: "GRC Queuing System",
+    slug: "school-queue",
+    title: "School Queueing System",
     kind: "Global Reciprocal Colleges",
-    problem: "Students waited in long, unordered lines at the registrar, cashier and admission offices with no idea when they would be served.",
+    problem: "Students waited in long, unordered lines at the registrar, cashier, admission and student affairs offices with no idea when they would be served.",
     built:
-      "A queuing system with a visitor kiosk, a clerk window that calls the next number, and a now-serving display with a chime. Each department gets numbered tickets in batches; the next ticket is assigned inside a locked database transaction so two windows never take the same number. Super-admins manage departments, windows, staff accounts and filterable reports with Excel export.",
-    result: "Three offices on one live queue, from kiosk to display",
+      "A queueing system with a visitor kiosk, a clerk window that calls the next number, and a now-serving display with a chime. Each department has its own line that starts again at 1 every day; the kiosk takes a database lock before it gives out a number, so two students never get the same one. Super-admins manage departments, windows, staff accounts and filterable reports with Excel export.",
+    result: "Four offices, each with its own live line, from kiosk to display",
     stack: ["PHP", "MySQL", "JavaScript", "Tailwind CSS"],
     year: "2025",
     cover: { ground: "#24261b", accent: "#e9d68c", device: "browser", frames: [4, 3, 8], glow: "#7d7462" },
     video: "https://www.youtube-nocookie.com/embed/77rdua0QfbI?rel=0",
-    gallery: shots("grc-queue", [
+    gallery: shots("school-queue", [
       { role: "Visitor", title: "Kiosk", text: "The welcome screen students see before they join a queue." },
       { role: "Visitor", title: "Choose department", text: "Registrar, Cashier or Admission, read from the departments the admin set up." },
-      { role: "Visitor", title: "Ticket", text: "The ticket screen design a student sees once they have joined a department's line." },
-      { role: "Clerk", title: "Service window", text: "The clerk starts a session, then moves to the next number or calls the current one again." },
+      { role: "Visitor", title: "Ticket", text: "The student's number in that department's line, given out the moment they pick it." },
+      { role: "Clerk", title: "Service window", text: "The clerk starts a session, then moves to the next student waiting or calls the current number again." },
       { role: "Display", title: "Now serving", text: "A screen in the office shows each window's current number, refreshes every second and chimes on a call." },
       { role: "Admin", title: "Windows", text: "Every service window with its department and the clerk assigned to it." },
       { role: "Admin", title: "Departments", text: "Offices with their ticket batch size and the image shown on the kiosk." },
       { role: "Admin", title: "Staff accounts", text: "Super-admin and clerk accounts with hashed passwords, a department and an active status." },
-      { role: "Admin", title: "Reports", text: "Every served ticket, filterable by window, batch, date and department, with Excel export." },
+      { role: "Admin", title: "Reports", text: "Every ticket, waiting or served, filterable by window, batch, date and department, with Excel export." },
     ]),
   },
   {
@@ -486,7 +486,7 @@ const jobs: { role: string; company: string; from: string; to?: string; text: st
     company: "Global Reciprocal Colleges",
     from: "2022-07",
     to: "2026-07",
-    text: "Its queuing system, and two new labs.",
+    text: "Its queueing system, and two new labs.",
     better: "Started building.",
   },
   {
@@ -566,9 +566,9 @@ export const journey = {
     {
       year: "2025",
       title: "Keeping the line in order",
-      name: "GRC Queuing",
-      text: "Gives students a number and shows who is next, across three offices.",
-      image: { src: coverSrc("grc-queue"), alt: "GRC Queuing cover: a brochure with the ticket kiosk and the now-serving display" },
+      name: "School Queueing",
+      text: "Gives students a number and shows who is next, across four offices.",
+      image: { src: coverSrc("school-queue"), alt: "School Queueing cover: a brochure with the ticket kiosk and the now-serving display" },
     },
     {
       year: "2025",
